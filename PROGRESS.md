@@ -97,4 +97,5 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 - Timeout/conflict fixture matrix and adversarial business-data cases; HTTP routes for registry admin with Dereck.
 
 **Links**
-- Branch: `karthik/tools-gate` (commit/PR links to be added after push)
+- PR: [#2 Tools, business database and execution gate](https://github.com/karthikg107/ToolPilot-GenAI/pull/2)
+- Commits: [efe5cd7](https://github.com/karthikg107/ToolPilot-GenAI/commit/efe5cd7) (database, tools, gate, tests), [81ad35b](https://github.com/karthikg107/ToolPilot-GenAI/commit/81ad35b) (agent/eval on real gate, stub removed), [2ee047a](https://github.com/karthikg107/ToolPilot-GenAI/commit/2ee047a) (progress entry)
