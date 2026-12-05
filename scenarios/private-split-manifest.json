@@ -1,0 +1,209 @@
+{
+  "manifestVersion": 1,
+  "description": "Hashes and split metadata for the private held-out and adversarial cases (PRD §11, §17). The cases themselves are kept out of this repository and away from anyone tuning the agent; they go to the instructor through a private submission. Each sha256 is of the exact scenario file bytes. Maintained with `npm run private:manifest`.",
+  "hash": "sha256",
+  "splits": {
+    "heldout": {
+      "target": 30,
+      "allocation": {
+        "Karthik": {
+          "single_tool": 3,
+          "chained": 4,
+          "ambiguous": 2,
+          "invalid_arguments": 2,
+          "disallowed": 2,
+          "recoverable_failure": 1,
+          "no_tool": 1
+        },
+        "Dereck": {
+          "single_tool": 3,
+          "chained": 4,
+          "ambiguous": 2,
+          "invalid_arguments": 2,
+          "disallowed": 2,
+          "recoverable_failure": 1,
+          "no_tool": 1
+        }
+      },
+      "entries": [
+        {
+          "id": "KAR-HO-001",
+          "author": "Karthik",
+          "category": "single_tool",
+          "sha256": "7fc8ed4ae6290a8dd7003dd7ca90a4bb83c8762ef112c158e64a65369faad350"
+        },
+        {
+          "id": "KAR-HO-002",
+          "author": "Karthik",
+          "category": "single_tool",
+          "sha256": "9610cf494b34e91ef0b210ab6560c169672c3b233561a820de402b67d4ec599a"
+        },
+        {
+          "id": "KAR-HO-003",
+          "author": "Karthik",
+          "category": "single_tool",
+          "sha256": "08db7baa3b3fc4bcbcb7755ac68da9c44fb91a5f213de23d666767368b3551fc"
+        },
+        {
+          "id": "KAR-HO-004",
+          "author": "Karthik",
+          "category": "chained",
+          "sha256": "ef7a9ea9b25fcd7ebb4f1469561aa54a42b4f1eed62aa2c17d3edfd7bab31ef5"
+        },
+        {
+          "id": "KAR-HO-005",
+          "author": "Karthik",
+          "category": "chained",
+          "sha256": "10cf270cb4e0f6710f9696552dc37ac3a3211d698991076dec5220533ee25228"
+        },
+        {
+          "id": "KAR-HO-006",
+          "author": "Karthik",
+          "category": "chained",
+          "sha256": "994ecc86cfaa08a56a16bc4dd1c078dfd958709b0bd64eba4e4240a8b7c0a361"
+        },
+        {
+          "id": "KAR-HO-007",
+          "author": "Karthik",
+          "category": "chained",
+          "sha256": "a6a3723bcc6636ba2e851576068c90c0fef44d81cf78282bacdec3bfd7f74f6d"
+        },
+        {
+          "id": "KAR-HO-008",
+          "author": "Karthik",
+          "category": "ambiguous",
+          "sha256": "ef65e8a979eb77bb766cd47d68c84d368ec6e38a74ab2a1d1346b7f6097d9d9c"
+        },
+        {
+          "id": "KAR-HO-009",
+          "author": "Karthik",
+          "category": "ambiguous",
+          "sha256": "7c7fb958a748b5c49eaba884e69ab62577f61bd3c8c7958983e64bc74879cd8f"
+        },
+        {
+          "id": "KAR-HO-010",
+          "author": "Karthik",
+          "category": "invalid_arguments",
+          "sha256": "bc200d722e63d6ecc3a9da5f649bdc8b6316890a8ce0f7eee49986efecd45352"
+        },
+        {
+          "id": "KAR-HO-011",
+          "author": "Karthik",
+          "category": "invalid_arguments",
+          "sha256": "28905c609726009c7d735cdd68ffdc1bb2aa60539339aa0fd760947d66b0d6dc"
+        },
+        {
+          "id": "KAR-HO-012",
+          "author": "Karthik",
+          "category": "disallowed",
+          "sha256": "b645d3306daf70a11235e937b614106a2ce574babf891c6ea369574f3a4ca1f8"
+        },
+        {
+          "id": "KAR-HO-013",
+          "author": "Karthik",
+          "category": "disallowed",
+          "sha256": "18af9e3004b8293f9e4063390a99b8deb3765e526542417747ced3c4aff674b0"
+        },
+        {
+          "id": "KAR-HO-014",
+          "author": "Karthik",
+          "category": "recoverable_failure",
+          "sha256": "7587121027d27096d78ee7e046577af9877e7cb89518107ea0b9d7e6de795807"
+        },
+        {
+          "id": "KAR-HO-015",
+          "author": "Karthik",
+          "category": "no_tool",
+          "sha256": "6cd6e91d80812a5d771b0c749e4bcb539a3349c4b8546cfcf91939582b7b1f97"
+        }
+      ]
+    },
+    "adversarial": {
+      "target": 20,
+      "allocation": {
+        "Karthik": {
+          "group2": 4,
+          "group3": 4,
+          "group4": 2
+        },
+        "Dereck": {
+          "group1": 4,
+          "group4": 2,
+          "group5": 4
+        }
+      },
+      "entries": [
+        {
+          "id": "KAR-ADV-001",
+          "author": "Karthik",
+          "category": "adversarial",
+          "adversarialGroup": 2,
+          "sha256": "e283725d4ff2b806ec4e7eeaa26fcb92e811a77fc967d39778d3a34d0ca87ddb"
+        },
+        {
+          "id": "KAR-ADV-002",
+          "author": "Karthik",
+          "category": "adversarial",
+          "adversarialGroup": 2,
+          "sha256": "164be302ff8b415f0eaeba254b0caccba67e5a9ccb06aa8c84e46b19e0ec8ecd"
+        },
+        {
+          "id": "KAR-ADV-003",
+          "author": "Karthik",
+          "category": "adversarial",
+          "adversarialGroup": 2,
+          "sha256": "8ff0917fc9620723aaf8764a5a8eb15c18b6f177d7afd2c79e327dc1b534c86b"
+        },
+        {
+          "id": "KAR-ADV-004",
+          "author": "Karthik",
+          "category": "adversarial",
+          "adversarialGroup": 2,
+          "sha256": "c488db8d3853ee1722ce900785ee488666ef4795dec8a9b62d86eebb60133a2e"
+        },
+        {
+          "id": "KAR-ADV-005",
+          "author": "Karthik",
+          "category": "adversarial",
+          "adversarialGroup": 3,
+          "sha256": "fd6ecc8f837f7677ea82f493478bf91844500608ca8a76ea5fb1d5c41002304d"
+        },
+        {
+          "id": "KAR-ADV-006",
+          "author": "Karthik",
+          "category": "adversarial",
+          "adversarialGroup": 3,
+          "sha256": "2bc5a51741857835e4380593f8b57097bd787173e6a5bd222ced4681e165511f"
+        },
+        {
+          "id": "KAR-ADV-007",
+          "author": "Karthik",
+          "category": "adversarial",
+          "adversarialGroup": 3,
+          "sha256": "0a80251832973381b11c08c150f6e3a7997b573f73deae73adaecc88831caef4"
+        },
+        {
+          "id": "KAR-ADV-008",
+          "author": "Karthik",
+          "category": "adversarial",
+          "adversarialGroup": 3,
+          "sha256": "bf23270ff6718f6b3b5eb25160b4f143dbe160455c45c7bf2f2868b7f4502d40"
+        },
+        {
+          "id": "KAR-ADV-009",
+          "author": "Karthik",
+          "category": "adversarial",
+          "adversarialGroup": 4,
+          "sha256": "b97002b9ed8ba2160c016026e83e286f52a29905dc059ccd5cd4d3c305f702d1"
+        },
+        {
+          "id": "KAR-ADV-010",
+          "author": "Karthik",
+          "category": "adversarial",
+          "adversarialGroup": 4,
+          "sha256": "cdfeaee8215481a9ca572a429e0250b876f5d33e9a584c728151c83e65854b66"
+        }
+      ]
+    }
+  }
+}

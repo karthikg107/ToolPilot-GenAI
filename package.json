@@ -19,6 +19,7 @@
     "eval": "tsx scripts/eval.ts",
     "serve": "tsx scripts/serve.ts",
     "bfcl:verify": "tsx scripts/bfcl-verify.ts",
+    "private:manifest": "tsx scripts/private-manifest.ts",
     "verify": "npm run check && npm test"
   },
   "dependencies": {

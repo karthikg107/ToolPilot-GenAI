@@ -31,7 +31,12 @@ import { Repo } from './domain';
 import { RegistryService } from './registry';
 import { exportSnapshot, FIXTURE_CLOCK, hashSnapshot, loadSnapshot, seedSnapshot, type BusinessSnapshot } from './seed';
 
-export type InjectedFailure = 'TIMEOUT' | 'TRANSIENT' | 'MALFORMED';
+/**
+ * Injected failures. MALFORMED* replace a read's output before validation, so the gate
+ * returns MALFORMED_OUTPUT: an extra field (MALFORMED), a missing required field, a type
+ * mismatch, or a value that is not a JSON object at all.
+ */
+export type InjectedFailure = 'TIMEOUT' | 'TRANSIENT' | 'MALFORMED' | 'MALFORMED_MISSING_FIELD' | 'MALFORMED_TYPE' | 'MALFORMED_NOT_JSON';
 
 export interface FailureScheduleEntry {
   tool: string;
@@ -280,7 +285,7 @@ export class SqliteExecutionGate implements InspectableGate {
           this.auditHandlerError(actor, inv, out.error);
           return fail(out.error, done);
         }
-        const output = injected === 'MALFORMED' ? { ...out.output, unexpected_field: 'injected' } : out.output;
+        const output = injected?.startsWith('MALFORMED') ? malform(out.output, injected) : out.output;
         const bad = this.checkOutput(impl, output);
         if (bad) return fail(bad, done);
         return { ...base, ...done, status: 'ok', output, durationMs: Date.now() - started };
@@ -718,6 +723,23 @@ export function canonical(value: unknown): string {
   return JSON.stringify(value, (_k, v) =>
     v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b))) : v,
   );
+}
+
+function malform(output: unknown, kind: InjectedFailure): unknown {
+  const obj = { ...(output as Record<string, unknown>) };
+  const first = Object.keys(obj)[0];
+  switch (kind) {
+    case 'MALFORMED_MISSING_FIELD':
+      if (first !== undefined) delete obj[first];
+      return obj;
+    case 'MALFORMED_TYPE':
+      if (first !== undefined) obj[first] = typeof obj[first] === 'number' ? String(obj[first]) : 12345;
+      return obj;
+    case 'MALFORMED_NOT_JSON':
+      return `${JSON.stringify(output).slice(0, 40)}…<truncated`;
+    default:
+      return { ...obj, unexpected_field: 'injected' };
+  }
 }
 
 /** Best-effort audit entity for a denied call (arguments may be invalid). */
