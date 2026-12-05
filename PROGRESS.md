@@ -122,3 +122,7 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 
 **Next**
 - Dataset/license review; timeout/conflict fixture matrix; adversarial business-data cases (private).
+
+**Links**
+- PR: [#3 Karthik's 20 development scenarios and state assertions](https://github.com/karthikg107/ToolPilot-GenAI/pull/3) (stacked on #2)
+- Commit: [5d96fe3](https://github.com/karthikg107/ToolPilot-GenAI/commit/5d96fe3) (scenarios, runner assertions, outcome review)
