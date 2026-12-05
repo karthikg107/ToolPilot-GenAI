@@ -553,6 +553,7 @@ export class Orchestrator {
         toolsOffered: tools.map((t) => `${t.name}@${t.version}`),
         estimatedInputTokens: estimatedInput,
         worstCaseCostUsd: worst,
+        sampling: this.deps.model.sampling,
       });
       const started = this.now();
       try {
@@ -566,7 +567,13 @@ export class Orchestrator {
         await this.trace.emit(
           state,
           'model_response',
-          { decisionType: decision.type, usage: response.usage, model: response.model },
+          {
+            decisionType: decision.type,
+            usage: response.usage,
+            model: response.model,
+            requestId: response.requestId,
+            finishReason: response.finishReason,
+          },
           { costUsd: cost, durationMs: this.now() - started },
         );
         return decision;
