@@ -208,6 +208,53 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 - Write the private held-out and adversarial cases. Corrupted-data cases need a fixture patch in the scenario format.
 - Persistent dev-server data.
 
+## 2026-12-05 — Ashok (Week 2–3, replay execution)
+
+**Work completed**
+- Replay execution support (PRD §10 replay semantics, J6, FR-12), in `src/lib/server/agent/replay.ts`:
+  - **Start capture:** every task records the hash of its starting business state and the version and enabled flag of every tool. The state is stored once per hash (`agent_state_snapshots`, SQLite migration 2).
+  - **Historical replay:** returns the saved run record and trace without calling any tool.
+  - **Fresh replay:**
+    - Starts a new task (new task and run IDs) with the same input, in a sandbox gate rebuilt from the source run's recorded start state.
+    - Optional sandbox-only tool changes (disable a tool, pick a version), administrators only.
+    - Written actions need fresh approvals through the normal approval route.
+  - **Isolation:** a replay task never falls back to the live gate. If its sandbox is lost (restart), it fails with `REPLAY_SANDBOX_LOST`.
+- Adapter for Karthik's gate (`replay-sqlite-gate.ts`). It uses his `snapshotState()` and registry configuration; no gate code changed.
+- Run comparison (`src/lib/server/evaluation/compare.ts`): configuration and tool-version differences, same-start-state check, per-call outcomes, completion, latency and cost.
+- API: `POST /api/tasks/:id/replay`, `GET /api/tasks/:id/history`, `GET /api/tasks/:id/compare?with=`. `TaskView` gains `start` and `replayOf`. Wired into `npm run serve`.
+
+**Experiments/results**
+- `npm run verify`: 135 tests passing after rebasing on PR #5. The 13 new tests cover:
+  - start capture, and replaying from the recorded state rather than the current one
+  - new IDs and fresh approval; live state and the original trace stay unchanged
+  - J6 with `refund.create` disabled, then re-enabled at version 1.1.0
+  - visibility and permissions, lost sandboxes after a restart, and cancelling a replay whose sandbox is gone
+  - historical replay calling no handler, and declined calls in the comparison
+  - the SQLite snapshot store, canonical hashing, and the HTTP routes
+- Manual HTTP smoke test of J6 on the dev server:
+  - an operator changing tools gets `403`
+  - with refund disabled, the refund is refused and nothing is committed
+  - an unchanged replay gets a new preview and commits only in the sandbox
+  - live payments still show the single original €80 refund
+
+**Next**
+- Dereck: saved workflows and the comparison UI on top of `/replay`, `/history` and `/compare`. Please review the `RunComparison` shape.
+- Replays with a different model or prompt version, once the paid adapter exists.
+
+**Links**
+- Commit: [bda01bf](https://github.com/karthikg107/ToolPilot-GenAI/commit/bda01bf) (replay execution, comparison, API routes)
+
+## 2026-12-05 — Ashok (Week 3, replay review fixes)
+
+**Work completed** (Karthik's review of PR #6)
+- **Wrapped gates (important).** Start capture failed silently when the orchestrator was given a wrapper object around a gate, as Dereck's application does. Wrappers can now expose the concrete gate under `REPLAY_TARGET`, or the application passes `resolveGate`. If capture still fails, the reason is kept in `replayUnavailable` on the task, in the trace and in `TaskView`, instead of being swallowed. Replaying such a run returns `409` with the reason.
+- **Business clock (medium).** The gate's business clock is recorded with the start state, and the replay sandbox runs at that time. Refund eligibility and quote/preview expiry now match the original run.
+- **One state hash (nit).** The start hash is now Karthik's `hashSnapshot`, the same value as `gate.stateHash()` and the application's `snapshotHash`.
+- **registryConfig (nit).** Capture uses the gate's `registryConfig()` from PR #7 (merged into this branch).
+
+**Experiments/results**
+- `npm run verify` with PR #7 merged in: 176 tests passing. The 5 new tests cover a `REPLAY_TARGET` wrapper, `resolveGate`, a visible capture failure, replaying at a late business clock (2027-01-15, ORD-1002 not eligible in both runs) and the `registryConfig()` path.
+
 ## 2026-12-05 — Ashok (Week 3, evaluation metrics)
 
 **Work completed**
