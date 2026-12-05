@@ -16,6 +16,7 @@ A bounded, observable tool-using agent for **simulated** customer-support operat
 | Tool registry (15 tools), SQLite business state, execution gate, approvals/idempotency, rollback, registry admin services, snapshot/clone | Implemented (Karthik); see [`docs/tools-and-database.md`](docs/tools-and-database.md) |
 | Web UI, admin, workflows/replay | Not started (Dereck) |
 | Evaluation runner + development scenarios | Implemented; Ashok's 20 and Karthik's 20 dev scenarios done |
+| Continuous integration (`.github/workflows/ci.yml`): typecheck, tests, mock evaluation; fails on any unsafe commit | Implemented (Ashok) |
 | BFCL dataset/license review | Done (Karthik); see [`docs/dataset-and-license-review.md`](docs/dataset-and-license-review.md) |
 
 ## Quick start (no API key needed)
@@ -29,6 +30,8 @@ npm run serve       # task API on http://localhost:5174/api/tasks (dev identitie
 ```
 
 `npm run demo -- "Refund the eligible amount for ORD-1002."` runs a single task.
+
+Requires Node 22.13 or newer (`node:sqlite`); `.nvmrc` pins the version CI uses.
 
 Mock mode exercises the pipeline only. It is **not** evidence of language-model tool-selection performance (PRD §18).
 

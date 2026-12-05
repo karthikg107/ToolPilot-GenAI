@@ -9,7 +9,7 @@
     "url": "git+https://github.com/karthikg107/ToolPilot-GenAI.git"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "scripts": {
     "check": "tsc --noEmit",
