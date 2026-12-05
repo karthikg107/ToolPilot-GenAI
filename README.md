@@ -12,7 +12,7 @@ A bounded, observable tool-using agent for **simulated** customer-support operat
 | Agent orchestrator, budgets, traces, B0/B1 baselines | Implemented (Ashok) |
 | Task/trace HTTP API (+ SSE), SQLite task store, project spend ledger | Implemented (Ashok) |
 | Mock model adapter | Implemented |
-| Paid model adapter | **Pending provider decision** |
+| Paid model adapter | Provider-neutral HTTP adapter implemented (Ashok); **provider mapping pending the team's provider decision** |
 | Tool registry (15 tools), SQLite business state, execution gate, approvals/idempotency, rollback, registry admin services, snapshot/clone | Implemented (Karthik); see [`docs/tools-and-database.md`](docs/tools-and-database.md) |
 | Replay execution: start capture, historical and fresh sandbox replay, sandbox-only tool changes, run comparison (`/replay`, `/history`, `/compare`) | Implemented (Ashok) |
 | Web UI, admin, saved workflows, replay/comparison UI | Not started (Dereck) |
@@ -60,3 +60,5 @@ The `src/lib/server` layout is SvelteKit-compatible so the UI and API routes can
 ## Configuration
 
 Copy `.env.example` to `.env`. Never commit keys. `TOOLPILOT_MODEL_MODE=mock` works without credentials.
+
+Paid mode (`TOOLPILOT_MODEL_MODE=paid`) needs `TOOLPILOT_PROVIDER`, `TOOLPILOT_MODEL`, `TOOLPILOT_API_KEY`, `TOOLPILOT_BASE_URL` and the provider's prices with their date. There are no default prices. It also needs a mapping for the provider in `src/lib/server/agent/model/index.ts`; none exists until the team chooses one. `npm run eval` and `npm run serve` use the configured adapter and the project spend ledger. `npm run demo` always uses the mock.

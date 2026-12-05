@@ -44,6 +44,22 @@ The trusted `InvocationEnvelope` (actor, task/run/invocation IDs, deadline, idem
 9. Observations go back to the model as untrusted data (`role: 'observation'`), never into system text.
 10. Final answer, or a server-written stop summary when a budget is exhausted. `failed` after any commit becomes `partially_completed`. Cancelled after commit is never labelled `cancelled`.
 
+## Model adapters
+
+`src/lib/server/agent/model/`. Every adapter implements `ModelAdapter` and returns one decision per request (`tool_call`, `ask_user` or `final`) plus token usage.
+
+- **Mock** (`mock.ts`): deterministic and keyless, used by tests, the demo and pipeline checks.
+- **Paid** (`http.ts`, `HttpModelAdapter`): provider-neutral. The provider-specific part is a `ProviderMapping` with two functions, build the request body and parse the response, registered in `PROVIDER_MAPPINGS` (`index.ts`). The registry is empty until the team chooses the provider.
+  - **Timeouts and cancellation:** each request is bounded by the orchestrator's per-request limit (20 s) and stops when the task is cancelled.
+  - **Error classification:** 429 is `RATE_LIMIT`; 408, 409, 5xx and network failures are `PROVIDER`; a slow answer is `TIMEOUT`. All of these are retryable, and the orchestrator retries once. Other 4xx statuses are not retried. A reply that doesn't fit the protocol is `INVALID_RESPONSE`.
+  - **Cost from reported usage only:** a reply without valid token usage is rejected, so its worst-case reservation stays in the ledger instead of counting as free.
+  - **Response bodies** are capped at 1 MiB.
+  - **Secrets:** error messages are single-line, redacted and never contain the API key. The key is only ever sent in the request header.
+  - **Sampling settings** (temperature, optional top-p and seed) are sent with every request and recorded in each `model_request` trace event and in evaluation results. The provider's request ID and stop reason are recorded in each `model_response` event.
+- **Shared mapping helpers:** `toNeutralTurns` keeps tool observations in their own `tool_result` turns, paired with the call that produced them, for the provider's data channel. They never go into system text. `parseDecision` validates the decision structure, and `DECISION_SCHEMA` serves providers with structured output.
+- **Configuration** (`loadPaidConfig`): paid mode needs the provider, model, key, an https base URL (plain http only for localhost) and explicit prices with their effective date. There are no default prices. All problems are reported at once, without the key.
+- **Ledger:** paid requests need the project spend ledger. The orchestrator refuses them without one, and `npm run eval` opens the SQLite ledger automatically for billable adapters.
+
 ## Hard limits (PRD §8)
 
 Configured in `src/lib/server/agent/budget.ts`: 12 tool dispatches, 2 reconciliation calls, 8 model requests, 90 s active runtime, 5 s per tool attempt, 20 s per model request, 3 mutations, 64 KiB result size, US$0.05 per task.
