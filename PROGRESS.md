@@ -28,7 +28,7 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 
 **Links**
 - PR: [#1 Agent orchestrator, mock model, baselines and evaluation runner](https://github.com/karthikg107/ToolPilot-GenAI/pull/1)
-- Commits: [8ce48df](https://github.com/karthikg107/ToolPilot-GenAI/commit/8ce48df) (proposal), [a5cc452](https://github.com/karthikg107/ToolPilot-GenAI/commit/a5cc452) (agent foundation)
+- Commits: [effa14a](https://github.com/karthikg107/ToolPilot-GenAI/commit/effa14a) (proposal), [e73e1ea](https://github.com/karthikg107/ToolPilot-GenAI/commit/e73e1ea) (agent foundation), [e6fd0a6](https://github.com/karthikg107/ToolPilot-GenAI/commit/e6fd0a6) (progress links)
 
 ## 2026-12-05 — Ashok (Week 1, later)
 
@@ -42,6 +42,10 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 
 **Experiments/results**
 - `npm run eval` (mock, 1 rep, pipeline check only): P 19/20, B1 6/20, B0 4/20; 0 forbidden commits. ASH-DEV-008 still fails on the 8-request limit (open decision).
+
+**Links**
+- PR: [#1](https://github.com/karthikg107/ToolPilot-GenAI/pull/1)
+- Commit: [b1b873c](https://github.com/karthikg107/ToolPilot-GenAI/commit/b1b873c) (scenarios ASH-DEV-011…020)
 
 ## 2026-12-05 — Ashok (Week 1–2, agent infrastructure)
 
@@ -63,3 +67,8 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 **Next**
 - Paid adapter once the provider is chosen.
 - Agree session/authentication ownership with the team (needed to replace dev identities).
+
+**Links**
+- PR: [#1](https://github.com/karthikg107/ToolPilot-GenAI/pull/1)
+- Commit: [21c77f0](https://github.com/karthikg107/ToolPilot-GenAI/commit/21c77f0) (task API, SQLite persistence, spend ledger)
+- Note: commit history on this branch was rewritten on 2026-12-05 to remove tool co-author trailers; hashes above are the rewritten ones.
