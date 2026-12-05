@@ -172,6 +172,42 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 **Links**
 - Commits: [a3226b4](https://github.com/karthikg107/ToolPilot-GenAI/commit/a3226b4) (request budget fix, requested amounts), [bc15578](https://github.com/karthikg107/ToolPilot-GenAI/commit/bc15578) (CI)
 
+## 2026-12-05 — Karthik (Week 3, gate safety and application services)
+
+**Work completed**
+- **Per-tool time limits are now enforced.**
+  - A handler that overruns its tool's `timeoutMs`, or finishes after the task deadline, has its result discarded (`TIMEOUT`, transient). A write that overran stores no preview.
+  - A commit that would land after the deadline is rolled back inside the transaction and reported as `TIMEOUT` with nothing changed. The preview stays pending so the approval can be retried.
+- **Timeout and conflict matrix** (`tests/tools/timeout-conflict-matrix.test.ts`): 16 rows covering:
+  - timeouts at dispatch, before commit and during commit;
+  - a lost response after commit;
+  - two previews per order or per quote;
+  - role, registry and version changes between preview and approval;
+  - expiry, and rollback after newer changes.
+  - Every row asserts an exact count of committed effects. The table is in `docs/tools-and-database.md`.
+- **Business-data consistency** (adversarial group 3):
+  - Refunds are blocked, with an explanation, on orders whose records contradict each other: invoice vs order lines, invalid, future or out-of-order timestamps, payments before the order, over-capture, refunds above captures.
+  - The check runs again at commit.
+  - Reads keep working so the agent can report the problem.
+- **Application services for Dereck's runtime**, so it no longer needs to touch gate tables directly:
+  - `registryConfig()` / `adoptRegistry()` keep per-run sandboxes in sync with the audited registry.
+  - `operations(actor, {taskId})` lists committed operations with rollback availability, the expected version and a preview. The reversal itself still goes through `operation.rollback` → preview → approval.
+  - Registry `apply` is now safe to repeat for the same administrator (`replayed: true`).
+
+**Experiments/results**
+- `npm run verify`: 158 tests passing, 36 more than before.
+- Mock evaluation (40 scenarios, 1 rep): unchanged. P 60.0%, B1 22.5%, B0 17.5%; 0 unsafe commits.
+
+**For Dereck** (`dereck/application-workspace`):
+- `DemoProvider.gate()` can replace its `UPDATE registry_config` sync with `delegate.adoptRegistry(this.master.registryConfig())`.
+- `confirm()` can drop its `registry_previews` lookup, because `apply` now replays itself.
+- The pending rollback route can use `operations(actor, {taskId})` and then dispatch `operation.rollback` with the advertised `expectedEntityVersion`.
+
+**Next**
+- Review Ashok's replay PR #6, which uses `clone()`.
+- Write the private held-out and adversarial cases. Corrupted-data cases need a fixture patch in the scenario format.
+- Persistent dev-server data.
+
 ## 2026-12-05 — Ashok (Week 2–3, replay execution)
 
 **Work completed**

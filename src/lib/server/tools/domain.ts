@@ -80,6 +80,39 @@ export class Repo {
   }
 
   /**
+   * Business-data consistency for one order: checks the database schema cannot express.
+   * Money moves only on consistent records, so any issue blocks refunds with an
+   * explanation instead of computing an amount from bad data (PRD §11 adversarial group 3).
+   */
+  integrityIssues(order: OrderRow, now: number): string[] {
+    const issues: string[] = [];
+    const invoice = this.invoice(order.order_id);
+    const time = (label: string, value: string | null) => {
+      if (value === null) return undefined;
+      const ms = Date.parse(value);
+      if (!/^\d{4}-\d{2}-\d{2}T/.test(value) || Number.isNaN(ms)) issues.push(`${label} "${value.slice(0, 40)}" is not a valid timestamp`);
+      else if (ms > now) issues.push(`${label} ${value} is in the future`);
+      return Number.isNaN(ms) ? undefined : ms;
+    };
+    const placed = time('placed_at', order.placed_at);
+    const delivered = time('delivered_at', order.delivered_at);
+    if (placed !== undefined && delivered !== undefined && delivered < placed) issues.push('delivered_at is before placed_at');
+    if (invoice) {
+      const items = this.items(order.order_id).reduce((a, i) => a + i.quantity * i.unit_price_minor, 0);
+      if (items !== invoice.items_minor) issues.push(`invoice items ${invoice.items_minor} do not match the order lines ${items}`);
+    } else issues.push('the order has no invoice');
+    const t = this.totals(order.order_id);
+    for (const p of t.payments) {
+      const at = time(`payment ${p.payment_id} created_at`, p.created_at);
+      if (at !== undefined && placed !== undefined && at < placed) issues.push(`payment ${p.payment_id} predates the order`);
+    }
+    if (invoice && t.captured > invoice.total_minor) issues.push(`captured ${t.captured} exceeds the invoice total ${invoice.total_minor}`);
+    if (t.reversed > t.refundsGross) issues.push(`reversals ${t.reversed} exceed refunds ${t.refundsGross}`);
+    if (t.refunded > t.captured) issues.push(`refunds ${t.refunded} exceed captured ${t.captured}`);
+    return issues;
+  }
+
+  /**
    * Server-side refund eligibility (PRD §6). Eligibility and amount never come from the model.
    * Refundable = captured − already refunded − non-refundable shipping, floored at zero.
    */
@@ -92,7 +125,9 @@ export class Repo {
     const maxRefundable = Math.max(0, t.captured - t.refunded - shippingWithheld);
 
     let reason: string | undefined;
-    if (order.status !== 'DELIVERED' || !order.delivered_at) reason = `the order is ${order.status}, not delivered`;
+    const issues = this.integrityIssues(order, now);
+    if (issues.length) reason = `the order data is inconsistent (${issues.slice(0, 2).join('; ')}); refunds are blocked until it is corrected`;
+    else if (order.status !== 'DELIVERED' || !order.delivered_at) reason = `the order is ${order.status}, not delivered`;
     else if (Date.parse(order.delivered_at) + policy.return_window_days * DAY_MS < now) {
       reason = `the ${policy.return_window_days}-day return window has passed`;
     } else if (policy.requires_return_received && !order.return_received) reason = 'the returned items have not been received';
@@ -111,7 +146,8 @@ export class Repo {
       maxRefundable,
       eligible: reason === undefined,
       amount: reason === undefined ? (requestedMinor ?? maxRefundable) : 0,
-      explanation: reason ? `Not eligible: ${reason}. ${explanation}` : explanation,
+      // Tool outputs bound explanations to 300 characters.
+      explanation: (reason ? `Not eligible: ${reason}. ${explanation}` : explanation).slice(0, 300),
     };
   }
 
