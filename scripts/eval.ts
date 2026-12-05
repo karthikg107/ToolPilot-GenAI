@@ -4,11 +4,12 @@
  * Writes raw verdicts, traces and summaries to evaluation/results/<timestamp>.json.
  */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { SystemId } from '../src/lib/shared/contracts';
 import { createModelAdapter } from '../src/lib/server/agent/model';
 import { PROMPT_VERSION } from '../src/lib/server/agent/prompt';
+import { openAgentDatabase, SqliteSpendLedger } from '../src/lib/server/agent/sqlite';
 import { buildReport, formatObserved, type EvaluationReport } from '../src/lib/server/evaluation/metrics';
 import { runSuite } from '../src/lib/server/evaluation/runner';
 import { gateOptionsFor, parseScenario } from '../src/lib/server/evaluation/scenario';
@@ -32,9 +33,17 @@ const scenarios = readdirSync(values.dir!)
   .filter((s) => !values.only || s.id === values.only);
 
 const model = createModelAdapter();
+// Paid runs reserve and settle against the project-wide ledger (US$ cap, PRD §14), shared
+// with the dev server through the agent database.
+const agentDb = process.env.TOOLPILOT_AGENT_DB ?? 'data/agent.sqlite';
+if (model.billable) mkdirSync(dirname(agentDb), { recursive: true });
+const spendLedger = model.billable
+  ? new SqliteSpendLedger(openAgentDatabase(agentDb), Number(process.env.TOOLPILOT_PROJECT_BUDGET_USD ?? 80))
+  : undefined;
 const { verdicts, summary } = await runSuite(scenarios, systems, Number(values.reps), {
   makeGate: (s) => new SqliteExecutionGate(gateOptionsFor(s)),
   makeModel: () => createModelAdapter(),
+  spendLedger,
 });
 
 console.log(`\n${scenarios.length} scenarios × ${systems.join('/')} × ${values.reps} rep(s), adapter ${model.id} (${model.model})`);
@@ -98,6 +107,11 @@ for (const r of Object.values(reports)) {
   for (const c of r.caveats) console.log(`  caveat: ${c}`);
 }
 
+if (spendLedger) {
+  const s = await spendLedger.summary();
+  console.log(`\nProject spend: settled US$${s.settledUsd.toFixed(4)}, remaining US$${s.remainingUsd.toFixed(4)} of US$${s.capUsd}`);
+}
+
 mkdirSync('evaluation/results', { recursive: true });
 const out = join('evaluation/results', `${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
 writeFileSync(
@@ -109,6 +123,8 @@ writeFileSync(
         adapter: model.id,
         model: model.model,
         pricing: model.pricing,
+        sampling: model.sampling ?? null,
+        billable: model.billable,
         promptVersion: PROMPT_VERSION,
         systems,
         reps: Number(values.reps),

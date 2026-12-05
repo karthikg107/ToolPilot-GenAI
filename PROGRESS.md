@@ -309,6 +309,41 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 - Exchange and review private cases with Dereck.
 - Seal the held-out set after the model and prompt configuration is frozen (Week 6).
 
+## 2026-12-05 — Ashok (Week 3, paid adapter scaffolding)
+
+**Work completed**
+- Provider-neutral paid adapter (`src/lib/server/agent/model/http.ts`). Choosing the provider now means writing one small `ProviderMapping` (build the request, parse the response) and registering it. The adapter handles:
+  - timeouts and cancellation
+  - error classification: 429, 408/409, 5xx, network failures and timeouts are retried once by the orchestrator; other 4xx are not
+  - rejecting replies without valid token usage, so cost is never under-counted
+  - a 1 MiB response cap
+  - redacted, key-free error messages
+- Shared mapping helpers: `toNeutralTurns` (tool results stay in the data channel, paired with their call), `parseDecision` and `DECISION_SCHEMA`.
+- Sampling settings are recorded in `model_request` trace events and in evaluation results. Provider request IDs and stop reasons are recorded in `model_response` events.
+- Paid configuration validation (`loadPaidConfig`):
+  - requires provider, model, key and an https base URL, plus explicit prices and their date (no defaults)
+  - reports every problem at once, without the key
+  - `.env.example` updated to match
+- Evaluation runner: accepts the project spend ledger, and `npm run eval` opens it automatically for billable adapters. Without this, every paid evaluation run would have been refused.
+
+**Experiments/results**
+- `npm run verify`: 223 tests passing on top of PR #8. The 23 new tests in `tests/http-adapter.test.ts` run against a real local HTTP server:
+  - a dependent task billed from reported usage, with ledger settlement, observations in the data channel, and sampling and request IDs in the trace
+  - refusal without a ledger
+  - a single retry after 429; a resumable stop after two 503s
+  - no retry on 401, and the key never appearing even when the provider echoes it
+  - timeouts, caller aborts and unreachable hosts
+  - invalid bodies, decisions and usage; oversized responses, declared and streamed
+  - the status classification table, the helpers, configuration validation and the paid evaluation runner
+- The mock evaluation is unchanged.
+
+**Next**
+- Add the chosen provider's mapping, then a capped paid smoke test and the first real B0/B1/P baselines for v0.1.
+
+
+**Links**
+- Commit: [b69155b](https://github.com/karthikg107/ToolPilot-GenAI/commit/b69155b) (paid adapter scaffolding)
+
 ## 2026-12-05 — Ashok (Week 3, argument accuracy)
 
 **Work completed**
@@ -319,7 +354,7 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 - Expected arguments for 16 of my 20 development scenarios. The other four are no-tool cases. `refund.create` is left out because its quote token is minted at run time.
 
 **Experiments/results**
-- `npm run verify`: 208 tests passing, 8 new in `tests/arguments.test.ts`, including an end-to-end case where a wrong first entity counts as wrong even though the run recovers.
+- `npm run verify`: 231 tests passing with PR #10 merged, 8 new in `tests/arguments.test.ts`, including an end-to-end case where a wrong first entity counts as wrong even though the run recovers.
 - Mock evaluation: P 45 of 45 first proposals correct. Completion rates unchanged.
 
 **Next**

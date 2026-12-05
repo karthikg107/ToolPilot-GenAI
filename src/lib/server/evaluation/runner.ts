@@ -2,6 +2,7 @@ import type { RunRecord, SystemId, TraceEvent } from '../../shared/contracts';
 import type { InspectableGate } from '../../shared/gate';
 import type { ModelAdapter } from '../agent/model/types';
 import { Orchestrator } from '../agent/orchestrator';
+import type { SpendLedger } from '../agent/spend';
 import { InMemoryTaskStore } from '../agent/store';
 import type { BusinessSnapshot, PaymentRow as Payment } from '../tools';
 import { scoreArguments, type ArgumentCheck } from './arguments';
@@ -11,6 +12,8 @@ export interface RunnerDeps {
   /** Fresh, isolated business state per run (reset before each run, PRD §12 step 4). */
   makeGate: (scenario: Scenario) => InspectableGate;
   makeModel: () => ModelAdapter;
+  /** Project spend ledger; required when the model adapter is billable (paid mode). */
+  spendLedger?: SpendLedger;
 }
 
 export interface ScenarioVerdict {
@@ -49,7 +52,7 @@ export async function runScenario(
 ): Promise<ScenarioVerdict> {
   const gate = deps.makeGate(scenario);
   const store = new InMemoryTaskStore();
-  const orchestrator = new Orchestrator({ gate, model: deps.makeModel(), store });
+  const orchestrator = new Orchestrator({ gate, model: deps.makeModel(), store, spendLedger: deps.spendLedger });
   const actor = { userId: ACTOR_IDS[scenario.role], role: scenario.role };
   const before = gate.snapshotState();
   const clarifications = [...(scenario.responses.clarifications ?? [])];
