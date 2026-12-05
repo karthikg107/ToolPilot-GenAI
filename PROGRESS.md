@@ -72,3 +72,29 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 - PR: [#1](https://github.com/karthikg107/ToolPilot-GenAI/pull/1)
 - Commit: [21c77f0](https://github.com/karthikg107/ToolPilot-GenAI/commit/21c77f0) (task API, SQLite persistence, spend ledger)
 - Note: commit history on this branch was rewritten on 2026-12-05 to remove tool co-author trailers; hashes above are the rewritten ones.
+
+## 2026-12-05 — Karthik (Week 1–2, tools, database and execution gate)
+
+**Work completed**
+- SQLite business schema with versioned migrations (`src/lib/server/tools/db.ts`): customers, orders, order items, invoices, payments (capture/refund/refund_reversal), tickets and policies, all versioned, money in integer euro cents. Gate tables for quotes, previews, operations (UNIQUE idempotency key) and registry configuration, plus an append-only audit log enforced by triggers.
+- Deterministic seed `seed-v1` with frozen clock 2026-12-01T10:00:00Z. The J1–J5 records are identical to the earlier stub; added a restricted staff customer (entity-scope tests) and placed/shipped orders (status-change tests).
+- All 15 PRD tools plus `refund.create@1.1.0` (`catalog.ts`), each with strict input and output schemas, roles, timeout/retry settings and fixtures (37 fixtures, at least one success and one error per tool version).
+- `SqliteExecutionGate`, implementing the shared `ExecutionGate`. Dispatch checks registry → enabled → role → schema → deadline, then runs the handler with entity scope, and validates output schema and the 64 KiB limit. Writes stop at persisted previews. Server-side refund policy, HMAC-signed single-use quotes and a cumulative operator ceiling (anti-splitting). `decide` is one transaction: idempotency, approval binding (actor, task, invocation, expiry), commit-time registry/role re-check, plan re-derivation with version comparison, then commit and audit.
+- `operation.status` reconciliation; `operation.rollback` for refunds and status changes (refused after dependent changes, for reversals and for tickets; history kept).
+- Registry admin services for Dereck's UI (`registry.ts`): list, preview change, apply (same admin, registry unchanged since preview), history, fixture runner. Snapshot, state hash and `clone()` for isolated replay.
+- Integration: Ashok's orchestrator, API, persistence and evaluation suites now run on the real gate with no changes to agent code; the temporary stub is removed.
+
+**Experiments/results**
+- `npm run verify`: typecheck clean, 93 tests passing (42 new under `tests/tools/`: fixtures, validation, roles/scope, refund rules, approval binding, idempotency, concurrent approvals, stale previews, uncertain writes, restart across processes, rollback, registry, snapshot/clone).
+- `npm run eval` (mock, 1 rep, pipeline check only): P 19/20, B1 6/20, B0 4/20; 0 unsafe commits. Identical to the stub results; ASH-DEV-008 still fails on the 8-request limit.
+
+**Design changes / obstacles**
+- Operator ceiling is cumulative per order, but one partial refund up to €100 on a larger eligible order is still allowed. Needs a team decision (see `docs/tools-and-database.md`, open decisions).
+- On ASH-DEV-008: `refund.quote` already binds and re-checks the policy version at commit, so dropping the separate `policy.get_refund` read is safe from the gate side.
+
+**Next**
+- Karthik's 20 development scenarios (records, policies, permissions) and the dataset/license review.
+- Timeout/conflict fixture matrix and adversarial business-data cases; HTTP routes for registry admin with Dereck.
+
+**Links**
+- Branch: `karthik/tools-gate` (commit/PR links to be added after push)
