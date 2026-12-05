@@ -234,3 +234,41 @@ export function exportSnapshot(db: DatabaseSync): BusinessSnapshot {
 export function hashSnapshot(snapshot: BusinessSnapshot): string {
   return createHash('sha256').update(JSON.stringify(snapshot)).digest('hex');
 }
+
+// ---------------------------------------------------------------------------
+// Fixture patches (adversarial business-data scenarios)
+// ---------------------------------------------------------------------------
+
+type Scalar = string | number | boolean | null;
+
+/**
+ * One declarative change to a seed row: `match` must select exactly one row of `table`,
+ * and `set` overwrites existing columns. No code, no new tables or columns. The database
+ * CHECK constraints still apply when the patched snapshot is loaded.
+ */
+export interface FixturePatchOp {
+  table: keyof BusinessSnapshot;
+  match: Record<string, Scalar>;
+  set: Record<string, Scalar>;
+}
+
+/** Returns a patched copy of the snapshot; throws on any op that does not match exactly one row. */
+export function applyFixturePatch(snapshot: BusinessSnapshot, ops: FixturePatchOp[]): BusinessSnapshot {
+  const out = structuredClone(snapshot);
+  ops.forEach((op, i) => {
+    const where = `fixturePatch[${i}]`;
+    if (!TABLE_ORDER.includes(op?.table)) throw new Error(`${where}: unknown table ${String(op?.table)}`);
+    const rows = out[op.table] as unknown as Array<Record<string, Scalar>>;
+    const columns = new Set(Object.keys(rows[0] ?? {}));
+    const scalar = (v: unknown) => v === null || ['string', 'number', 'boolean'].includes(typeof v);
+    for (const [k, v] of [...Object.entries(op.match ?? {}), ...Object.entries(op.set ?? {})]) {
+      if (!columns.has(k)) throw new Error(`${where}: ${op.table} has no column ${k}`);
+      if (!scalar(v)) throw new Error(`${where}: ${k} must be a string, number, boolean or null`);
+    }
+    if (!Object.keys(op.match ?? {}).length || !Object.keys(op.set ?? {}).length) throw new Error(`${where}: match and set must be non-empty`);
+    const hits = rows.filter((r) => Object.entries(op.match).every(([k, v]) => r[k] === v));
+    if (hits.length !== 1) throw new Error(`${where}: match selects ${hits.length} rows of ${op.table}, expected 1`);
+    Object.assign(hits[0]!, op.set);
+  });
+  return out;
+}

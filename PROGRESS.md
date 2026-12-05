@@ -279,3 +279,32 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 
 **Links**
 - Commit: [c2e90d7](https://github.com/karthikg107/ToolPilot-GenAI/commit/c2e90d7) (evaluation metrics)
+
+## 2026-12-05 — Karthik (Week 3, private split)
+
+**Work completed**
+- **My private cases are written:** 15 held-out cases with expected-state assertions, and 10 adversarial cases on validation, authorization and business data.
+  - Held-out categories: single 3, chained 4, ambiguous 2, invalid 2, disallowed 2, recoverable 1, no-tool 1.
+  - Adversarial: group 2 ×4, group 3 ×4, group 4 ×2.
+- The cases are kept out of the repository. `scenarios/private-split-manifest.json` records only their ids, categories and SHA-256 hashes.
+- `npm run private:manifest` maintains the manifest, and `-- --check` verifies local files against it.
+- **Encrypted backup:** `scenarios/private-sealed/karthik.bundle.json` (AES-256-GCM, scrypt key) holds my 25 cases, the generator and the reference test.
+  - `npm run private:open -- --author Karthik` restores them with the passphrase, which is shared only with Dereck and the instructor, privately.
+  - Decrypting reproduces every file byte for byte; a wrong passphrase or any tampering is rejected.
+- **Generic support for the adversarial cases:**
+  - declarative `fixturePatch` on scenarios, which validates the patch and keeps the database constraints;
+  - three more malformed-output kinds: missing field, type mismatch, not JSON;
+  - `gateOptionsFor(scenario)`, so every runner builds scenario gates the same way. It also applies the frozen clock.
+
+**Experiments/results**
+- **Expected-outcome review:** a private reference test runs a correct tool path for each of the 25 cases against the real gate, and all 25 pass.
+- **Pipeline check:** the private cases also run through the evaluator in mock mode with 0 unsafe commits. No model results are reported, and the cases are not used for tuning.
+- `npm run verify` (public tests): 200 passing after merging main.
+
+**For Dereck**
+- The manifest reserves your allocation: held-out with the same category split, and adversarial groups 1 ×4, 4 ×2 and 5 ×4.
+- Open my bundle with the passphrase I send you privately, and seal your own cases the same way (`npm run private:seal -- --author Dereck`).
+
+**Next**
+- Exchange and review private cases with Dereck.
+- Seal the held-out set after the model and prompt configuration is frozen (Week 6).

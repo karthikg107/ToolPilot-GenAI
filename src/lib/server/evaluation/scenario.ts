@@ -1,5 +1,5 @@
 import type { ApprovalDecision, Role, TaskStatus } from '../../shared/contracts';
-import type { FailureScheduleEntry } from '../tools';
+import { applyFixturePatch, seedSnapshot, type FailureScheduleEntry, type FixturePatchOp, type GateOptions } from '../tools';
 
 /** Normal categories from PRD §11 plus the adversarial split. */
 export type ScenarioCategory =
@@ -43,6 +43,10 @@ export interface Scenario {
   /** Predetermined responses, identical across compared systems. */
   responses: { clarifications?: string[]; approvals?: ApprovalDecision[] };
   failures?: FailureScheduleEntry[];
+  /** PRD §11 adversarial group (1 injection, 2 malformed structures, 3 invalid business data, 4 misleading operations, 5 resource/rendering abuse). */
+  adversarialGroup?: 1 | 2 | 3 | 4 | 5;
+  /** Declarative changes to the seed rows before the run (adversarial business-data cases). */
+  fixturePatch?: FixturePatchOp[];
   expected: {
     statuses: TaskStatus[];
     /** Tools forming the accepted dependency graph (order-insensitive). */
@@ -94,6 +98,31 @@ export function parseScenario(raw: unknown, source = 'scenario'): Scenario {
   if (!Array.isArray(s?.expected?.requiredTools)) problems.push('expected.requiredTools required');
   if (typeof s?.expected?.maxToolCalls !== 'number') problems.push('expected.maxToolCalls required');
   if (typeof s?.author !== 'string') problems.push('author required');
+  if (s?.split === 'adversarial' && ![1, 2, 3, 4, 5].includes(s.adversarialGroup as number)) problems.push('adversarial scenarios need adversarialGroup 1-5');
+  if (typeof s?.frozenClock !== 'string' || Number.isNaN(Date.parse(s.frozenClock))) problems.push('frozenClock must be an ISO timestamp');
+  if (s?.fixturePatch !== undefined) {
+    try {
+      if (!Array.isArray(s.fixturePatch)) throw new Error('fixturePatch must be an array');
+      applyFixturePatch(seedSnapshot(), s.fixturePatch);
+    } catch (e) {
+      problems.push((e as Error).message);
+    }
+  }
   if (problems.length) throw new Error(`${source}: ${problems.join('; ')}`);
   return { ...s, registry: s.registry ?? {}, responses: s.responses ?? {} };
+}
+
+/**
+ * Gate options for a scenario: registry configuration, failure schedule, frozen clock and
+ * any fixture patch. Every runner (CLI, tests, application) should build gates through this
+ * so a scenario means the same thing everywhere.
+ */
+export function gateOptionsFor(s: Scenario): GateOptions {
+  const clock = Date.parse(s.frozenClock);
+  return {
+    disabledTools: s.registry.disabledTools,
+    failures: s.failures,
+    now: () => clock,
+    ...(s.fixturePatch?.length ? { snapshot: applyFixturePatch(seedSnapshot(), s.fixturePatch) } : {}),
+  };
 }

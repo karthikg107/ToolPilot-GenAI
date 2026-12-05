@@ -11,7 +11,7 @@ import { createModelAdapter } from '../src/lib/server/agent/model';
 import { PROMPT_VERSION } from '../src/lib/server/agent/prompt';
 import { buildReport, formatObserved, type EvaluationReport } from '../src/lib/server/evaluation/metrics';
 import { runSuite } from '../src/lib/server/evaluation/runner';
-import { parseScenario } from '../src/lib/server/evaluation/scenario';
+import { gateOptionsFor, parseScenario } from '../src/lib/server/evaluation/scenario';
 import { SqliteExecutionGate } from '../src/lib/server/tools';
 
 const { values } = parseArgs({
@@ -33,7 +33,7 @@ const scenarios = readdirSync(values.dir!)
 
 const model = createModelAdapter();
 const { verdicts, summary } = await runSuite(scenarios, systems, Number(values.reps), {
-  makeGate: (s) => new SqliteExecutionGate({ disabledTools: s.registry.disabledTools, failures: s.failures }),
+  makeGate: (s) => new SqliteExecutionGate(gateOptionsFor(s)),
   makeModel: () => createModelAdapter(),
 });
 

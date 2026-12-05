@@ -118,6 +118,23 @@ The schema rejects non-EUR money, non-positive payment amounts and invoice total
 
 Any issue makes the order ineligible for refunds: `refund.quote` explains the problem and issues no token, and `refund.create` re-checks at commit, so data corrupted after a preview still blocks the write (`POLICY_DENIED`). Reads keep working, so the agent can report the problem. Tests: `tests/tools/business-integrity.test.ts`.
 
+## Scenario support for adversarial cases
+
+- **Fixture patches.** A scenario may carry `fixturePatch: [{table, match, set}]`. `applyFixturePatch` overwrites existing columns of exactly one seed row per op. It rejects unknown tables or columns, non-scalar values and matches that select zero or several rows. The database CHECK constraints still apply, so a patch cannot create non-EUR money or broken invoice totals.
+- **Malformed outputs.** The failure schedule accepts `MALFORMED` (extra field), `MALFORMED_MISSING_FIELD`, `MALFORMED_TYPE` and `MALFORMED_NOT_JSON`. Each replaces a read's output before validation, so the caller always receives `MALFORMED_OUTPUT` and never the corrupted data.
+- **`gateOptionsFor(scenario)`** (`evaluation/scenario.ts`) builds a scenario's gate from its registry configuration, failure schedule, frozen clock and fixture patch. The eval CLI and tests use it, and any other runner should too.
+
+## Private held-out and adversarial cases
+
+PRD §11/§17: the cases stay out of the repository and away from anyone tuning the agent.
+
+- The files live in the git-ignored `scenarios/private/{heldout,adversarial}/`. Each author keeps their own generator and reference test there.
+- `scenarios/private-split-manifest.json` is public. It holds the category allocation per author, and for each case its id, author, category or adversarial group, and the SHA-256 of the file bytes.
+- `npm run private:manifest` adds or updates entries for the files on this machine and leaves other authors' entries alone. `npm run private:manifest -- --check` fails if a local file differs from its published hash.
+- **Encrypted backup and hand-off.** `npm run private:seal -- --author <Name>` writes `scenarios/private-sealed/<name>.bundle.json`: AES-256-GCM, with the key derived via scrypt (N=2^17) from a passphrase and the author bound as authenticated data. Only this encrypted file is committed. `npm run private:open -- --author <Name>` restores the files into `scenarios/private/` and never overwrites a local file that differs.
+- **Passphrase.** It is read from `TOOLPILOT_PRIVATE_PASSPHRASE`, or from the file named by `TOOLPILOT_PRIVATE_PASSPHRASE_FILE` (default `~/.toolpilot-private-passphrase`). It is never taken from the command line or written into the repository. Each author gives it to their co-author and the instructor privately, and not to anyone tuning the agent.
+- **After a review.** Re-seal the bundle and re-run `npm run private:manifest`, so that the published hashes and the bundle match the reviewed versions.
+
 ## Snapshot, clone and replay
 
 - `snapshotState()` returns the full business state in deterministic order. Audit and gate bookkeeping are excluded.
