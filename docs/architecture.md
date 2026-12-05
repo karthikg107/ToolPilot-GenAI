@@ -27,6 +27,10 @@ flowchart TD
 
 The trusted `InvocationEnvelope` (actor, task/run/invocation IDs, deadline, idempotency key) is set by the orchestrator from the authenticated session. The model only supplies `tool`, `arguments` and a short `reason`.
 
+## Execution gate
+
+`SqliteExecutionGate` (`src/lib/server/tools/gate.ts`) is the only `ExecutionGate` implementation; the temporary in-memory stub was removed once the agent suite passed against it unchanged. Pipeline, schema, registry services and open decisions: [`tools-and-database.md`](tools-and-database.md).
+
 ## Orchestrator loop
 
 1. Validate input (non-empty, ≤ 4,000 chars); create task, `planning` → `running`.
@@ -93,8 +97,8 @@ Limitations: live SSE events come from the in-process trace recorder, so a multi
 
 The SvelteKit 3 application lives in `src/routes`, with shared interaction components under `src/lib/components`. Its same-origin API wraps the task handler above and adds application-owned workflow, comparison and registry routes. Live views consume named SSE events with sequence deduplication and a polling fallback. Confirmations submit the exact displayed preview ID, and stale responses refresh the retained task. Native dialogs handle keyboard focus; outputs remain escaped text.
 
-`src/lib/server/application` owns persistence/services and a deliberately temporary demo-provider boundary. The `app_*` tables retain workflows, starting seed/hash contexts, task request deduplication, registry revisions, change previews and audit records alongside `agent_*` tables. Each run has its own unchanged stub gate and seeded state. Replays verify the captured starting fixture, use current availability rules, create fresh identities and require new approval. Disabling a tool also blocks its pending approval.
+`src/lib/server/application` owns persistence/services and an adapter to the real gate and authorized registry services. The `app_*` tables retain workflows, starting seed/hash contexts, task request deduplication, registry revisions, change previews and audit records alongside `agent_*` tables. Each run has its own real SqliteExecutionGate and seeded state. Replays verify the captured starting fixture, use current availability rules, create fresh identities and require new approval. Disabling a tool also blocks its pending approval.
 
-The stub has no supported business-state hydration interface. The application therefore refuses old pending approvals/clarifications after process restart instead of silently reconstructing a fresh gate. Retained history/workflows remain accessible and new replays work. Durable snapshots, real registry/version services and rollback remain Karthik's handoffs. The local demo role selector is enabled in development or by explicit `TOOLPILOT_DEMO=1`; production session integration remains pending.
+Although the real gate supports durable databases, the web runtime still creates in-memory per-run gates. It therefore refuses old pending approvals/clarifications after process restart instead of silently reconstructing a fresh gate. Retained history/workflows remain accessible and new replays work. The app now uses the real registry preview/apply/fixture services with a durable master registry. Persistent per-run reopening, version selection and rollback controls remain application integration work. The local demo role selector is enabled in development or by explicit `TOOLPILOT_DEMO=1`; production session integration remains pending.
 
 See [application handoff](application-handoff.md) for routes, ownership, integration boundaries and checks; [usability review](usability-review.md) for observed improvements and the pending participant protocol; [evaluation report](evaluation-report.md) for measured mock pipeline results and disclosed failures.

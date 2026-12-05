@@ -23,6 +23,7 @@
     "eval": "tsx scripts/eval.ts",
     "report": "tsx scripts/report.ts",
     "serve": "tsx scripts/serve.ts",
+    "bfcl:verify": "tsx scripts/bfcl-verify.ts",
     "verify": "npm run check && npm test",
     "test:e2e": "playwright test"
   },

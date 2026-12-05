@@ -39,7 +39,7 @@ Acceptance target: at least two of three participants complete the read and appr
 
 ## Scenario ownership and private evaluation
 
-Dereck's public development cases are `DRK-DEV-001` through `DRK-DEV-020`: seven ambiguous, four invalid/missing-reference, three single-tool, three chained and three disallowed scenarios. They complement Ashok's allocation without using additional recoverable-failure or no-tool category slots. Karthik's remaining proposed 20 slots are single-tool 6, chained 6, invalid/missing 4 and disallowed 4. Team agreement and independent review remain pending; `reviewedBy` is intentionally unset.
+Dereck's public development cases are `DRK-DEV-001` through `DRK-DEV-020`: seven ambiguous, four invalid/missing-reference, three single-tool, four chained and two disallowed scenarios. This matches the remaining allocation after Ashok’s and Karthik’s 20 cases and uses no additional recoverable-failure or no-tool slots. Independent review remains pending; `reviewedBy` is intentionally unset.
 
 Application administration/replay cannot be expressed fully by the current single-task scenario schema. Those are tested through application services and Playwright rather than incorrectly claiming coverage from a prompt-only evaluation.
 

@@ -4,7 +4,7 @@ import { RuleBasedMockAdapter } from '../src/lib/server/agent/model';
 import { Orchestrator } from '../src/lib/server/agent/orchestrator';
 import { InMemoryTaskStore } from '../src/lib/server/agent/store';
 import { createTaskApi, type TaskView } from '../src/lib/server/api/tasks';
-import { StubExecutionGate } from '../src/lib/server/tools-stub/gate';
+import { SqliteExecutionGate } from '../src/lib/server/tools';
 
 const ORIGIN = 'http://app.test';
 const USERS: Record<string, Actor> = {
@@ -14,7 +14,7 @@ const USERS: Record<string, Actor> = {
 
 function setup() {
   const store = new InMemoryTaskStore();
-  const gate = new StubExecutionGate();
+  const gate = new SqliteExecutionGate();
   const orchestrator = new Orchestrator({ gate, store, model: new RuleBasedMockAdapter() });
   const errors: unknown[] = [];
   const api = createTaskApi({

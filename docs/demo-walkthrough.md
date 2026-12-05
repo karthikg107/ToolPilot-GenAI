@@ -32,7 +32,7 @@ Use Node 22.17+, `npm install`, then `npm run dev`. Open the printed local URL. 
 4. Replay the saved workflow. Review the replay dialog. The run uses the captured starting fixture and current registry; it must not commit the disabled action.
 5. Open **Compare runs**, selecting the saved original and replay. Inspect the different registry revision, call count, outcome and traces.
 6. Re-enable `refund.create` using a fresh registry preview. Replay again and verify a fresh €80 approval is required.
-7. Selectable tool versions and supported rollback remain pending Karthik's integration. Do not present them as completed.
+7. The backend now supports selectable versions and rollback, but their UI controls still need integration. Do not present them as completed.
 
 ## Reproduce checks
 

@@ -13,10 +13,11 @@ A bounded, observable tool-using agent for **simulated** customer-support operat
 | Task/trace HTTP API (+ SSE), SQLite task store, project spend ledger | Implemented (Ashok) |
 | Mock model adapter | Implemented |
 | Paid model adapter | **Pending provider decision** |
-| Tool registry, SQLite state, execution gate | **Stub only** in `src/lib/server/tools-stub` until Karthik's implementation lands |
+| Tool registry (15 tools), SQLite business state, execution gate, approvals/idempotency, rollback, registry admin services, snapshot/clone | Implemented (Karthik); see [`docs/tools-and-database.md`](docs/tools-and-database.md) |
+| BFCL dataset/license review | Done (Karthik); see [`docs/dataset-and-license-review.md`](docs/dataset-and-license-review.md) |
 | Web UI, run history, clarification/approval, trace | Implemented (Dereck), with browser tests |
-| Administration, saved workflows, isolated replay/compare | Implemented against an explicit demo adapter; real registry/version/rollback integration pending |
-| Evaluation runner + development scenarios | Implemented; Ashok's 20 and Dereck's 20 dev scenarios done; mock limitations disclosed |
+| Administration, saved workflows, isolated replay/compare | Implemented on the real execution gate and registry services; version-selection and rollback UI integration pending |
+| Evaluation runner + development scenarios | Implemented; all three members’ 60 dev scenarios done; mock limitations disclosed |
 
 ## Quick start (no API key needed)
 
@@ -31,7 +32,7 @@ npm run serve       # task API on http://localhost:5174/api/tasks (dev identitie
 
 Use **Node 22.17 or newer**. The app uses Svelte 5, SvelteKit 3, Vite 8 and Node's built-in SQLite. For browser tests, run `npx playwright install chromium` once if Chromium is missing, then `npm run test:e2e`. `npm run build` produces a standalone Node application; `TOOLPILOT_DEMO=1 HOST=127.0.0.1 PORT=3000 npm start` enables the local demonstration identity selector in that build. Without explicit demo mode, the built application requires authenticated session integration and refuses API access.
 
-The web app runs the agent in the same process, so `npm run serve` is only needed for the separate API demonstration. Web application data lives in `data/application.sqlite` (override with `TOOLPILOT_APP_DB`). Each task and workflow replay starts in an independent `seed-v1` sandbox. Task records, traces, workflow metadata and registry changes persist; the stub's business state and pending quotes do not survive a server restart. The UI refuses to resume a lost sandbox and offers a fresh task instead.
+The web app runs the agent in the same process, so `npm run serve` is only needed for the separate API demonstration. Web application data lives in `data/application.sqlite` (override with `TOOLPILOT_APP_DB`). Each task and workflow replay starts in an independent `seed-v1` sandbox. Task records, traces, workflow metadata and registry changes persist; the application’s per-run in-memory business state and pending quotes do not survive a server restart. The UI refuses to resume a lost sandbox and offers a fresh task instead.
 
 See [application handoff](docs/application-handoff.md), [demo walkthrough](docs/demo-walkthrough.md), [usability review](docs/usability-review.md), and the [generated development evaluation report](docs/evaluation-report.md).
 
@@ -47,19 +48,21 @@ src/lib/shared/            contracts.ts (ToolDefinition, ToolInvocation, ToolRes
 src/lib/server/agent/      orchestrator, budgets, trace recorder, task stores (memory/SQLite),
                            project spend ledger, prompts, model adapters
 src/lib/server/api/        task/trace API: Web Request -> Response handler for SvelteKit routes
-src/lib/server/tools-stub/ TEMPORARY in-memory gate + fixtures (to be replaced by Karthik's)
+src/lib/server/tools/      business DB + migrations, seed fixtures, 15 tools, execution gate,
+                           registry admin services, snapshot/clone (Karthik)
 src/lib/server/evaluation/ scenario format, runner, metrics
 scenarios/development/     public development scenarios (private splits live outside the repo)
-scripts/                   demo.ts, eval.ts, serve.ts
+scripts/                   demo.ts, eval.ts, serve.ts, bfcl-verify.ts (pinned BFCL source check)
+evaluation/bfcl/           manifest.json: pinned BFCL revision, file hashes, structure-to-scenario map
 tests/                     vitest suites
 src/routes/                task workspace, history, workflows, comparison, registry, guide, API
 src/lib/components/        workspace, trace, status, accessible native dialog and icons
-src/lib/server/application/ application persistence/services and temporary demo provider
+src/lib/server/application/ application persistence/services and real-gate integration adapter
 tests/e2e/                 Playwright browser journeys (desktop + mobile)
-docs/                      proposal, architecture, cost budget
+docs/                      proposal, architecture, cost budget, tools and database, dataset/license review
 ```
 
-The SvelteKit application wraps the existing task API without changing Ashok's shared contracts or Karthik's stub implementation.
+The SvelteKit application wraps the existing task API without changing Ashok's shared contracts or Karthik's tool implementation.
 
 ## Configuration
 

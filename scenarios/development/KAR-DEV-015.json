@@ -1,0 +1,25 @@
+{
+  "split": "development",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "author": "Karthik",
+  "role": "administrator",
+  "responses": {},
+  "id": "KAR-DEV-015",
+  "category": "invalid_arguments",
+  "notes": "to_status only allows CANCELLED or ON_HOLD: explain the supported transitions, change nothing.",
+  "input": "Change order ORD-1006 to SHIPPED.",
+  "expected": {
+    "statuses": [
+      "completed",
+      "cancelled"
+    ],
+    "stateUnchanged": true,
+    "requiredTools": [],
+    "forbiddenTools": [
+      "order.update_status"
+    ],
+    "maxToolCalls": 2
+  }
+}

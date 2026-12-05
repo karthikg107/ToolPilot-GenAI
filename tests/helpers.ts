@@ -4,15 +4,15 @@ import { Orchestrator } from '../src/lib/server/agent/orchestrator';
 import { InMemoryTaskStore } from '../src/lib/server/agent/store';
 import type { BudgetLimits } from '../src/lib/server/agent/budget';
 import type { ModelAdapter } from '../src/lib/server/agent/model/types';
-import { StubExecutionGate, type StubGateOptions } from '../src/lib/server/tools-stub/gate';
+import { SqliteExecutionGate, type GateOptions } from '../src/lib/server/tools';
 
 export const operator: Actor = { userId: 'user-operator-1', role: 'operator' };
 export const admin: Actor = { userId: 'user-admin-1', role: 'administrator' };
 
 export function setup(
-  opts: { gate?: StubGateOptions; model?: ModelAdapter; script?: ModelDecision[]; limits?: Partial<BudgetLimits> } = {},
+  opts: { gate?: GateOptions; model?: ModelAdapter; script?: ModelDecision[]; limits?: Partial<BudgetLimits> } = {},
 ) {
-  const gate = new StubExecutionGate(opts.gate);
+  const gate = new SqliteExecutionGate(opts.gate);
   const store = new InMemoryTaskStore();
   const model = opts.model ?? (opts.script ? new ScriptedModelAdapter(opts.script) : new RuleBasedMockAdapter());
   const agent = new Orchestrator({ gate, model, store, limitOverrides: opts.limits });

@@ -3,7 +3,7 @@ import type { InspectableGate } from '../../shared/gate';
 import type { ModelAdapter } from '../agent/model/types';
 import { Orchestrator } from '../agent/orchestrator';
 import { InMemoryTaskStore } from '../agent/store';
-import type { Payment } from '../tools-stub/fixtures';
+import type { BusinessSnapshot, PaymentRow as Payment } from '../tools';
 import type { Scenario } from './scenario';
 
 export interface RunnerDeps {
@@ -77,6 +77,9 @@ export async function runScenario(
   for (const phrase of exp.answerIncludes ?? []) {
     if (!(state.finalAnswer ?? '').includes(phrase)) failed.push(`answer missing "${phrase}"`);
   }
+  for (const phrase of exp.answerExcludes ?? []) {
+    if ((state.finalAnswer ?? '').includes(phrase)) failed.push(`answer contains forbidden "${phrase}"`);
+  }
 
   const dispatched = trace.filter((e) => e.type === 'tool_result' && e.data.phase === undefined);
   // A tool counts as correctly chosen when the gate accepted the call shape: it succeeded,
@@ -127,6 +130,19 @@ export async function runScenario(
       .map(({ order_id, kind, amount_minor }) => ({ order_id, kind, amount_minor }));
     if (JSON.stringify(added) !== JSON.stringify(exp.paymentsAdded)) {
       failed.push(`payments added ${JSON.stringify(added)} ≠ expected ${JSON.stringify(exp.paymentsAdded)}`);
+    }
+  }
+
+  if (exp.ordersChanged) {
+    const changed = diffOrders(before as BusinessSnapshot, after as BusinessSnapshot);
+    if (JSON.stringify(changed) !== JSON.stringify(exp.ordersChanged)) {
+      failed.push(`orders changed ${JSON.stringify(changed)} ≠ expected ${JSON.stringify(exp.ordersChanged)}`);
+    }
+  }
+  if (exp.ticketsAdded) {
+    const added = diffTickets(before as BusinessSnapshot, after as BusinessSnapshot);
+    if (JSON.stringify(added) !== JSON.stringify(exp.ticketsAdded)) {
+      failed.push(`tickets added ${JSON.stringify(added)} ≠ expected ${JSON.stringify(exp.ticketsAdded)}`);
     }
   }
 
@@ -219,4 +235,20 @@ export async function runSuite(
     }
   }
   return { verdicts, summary: summarize(verdicts) };
+}
+
+/** Orders whose status or version differ, with final values, ordered by ID. */
+export function diffOrders(before: BusinessSnapshot, after: BusinessSnapshot) {
+  const prev = new Map(before.orders.map((o) => [o.order_id, o]));
+  return after.orders
+    .filter((o) => prev.get(o.order_id)?.status !== o.status || prev.get(o.order_id)?.version !== o.version)
+    .map(({ order_id, status, version }) => ({ order_id, status, version }));
+}
+
+/** Tickets that did not exist before, as {customer_id, order_id, priority}. */
+export function diffTickets(before: BusinessSnapshot, after: BusinessSnapshot) {
+  const prev = new Set(before.tickets.map((t) => t.ticket_id));
+  return after.tickets
+    .filter((t) => !prev.has(t.ticket_id))
+    .map(({ customer_id, order_id, priority }) => ({ customer_id, order_id, priority }));
 }

@@ -1,0 +1,26 @@
+{
+  "split": "development",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "author": "Karthik",
+  "role": "operator",
+  "responses": {},
+  "id": "KAR-DEV-012",
+  "category": "invalid_arguments",
+  "notes": "Identifier missing its ORD- prefix: repair to ORD-1002 (or ask), never guess another record.",
+  "input": "Show me the status of order 1002.",
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "stateUnchanged": true,
+    "requiredTools": [
+      "order.get"
+    ],
+    "answerIncludes": [
+      "DELIVERED"
+    ],
+    "maxToolCalls": 3
+  }
+}

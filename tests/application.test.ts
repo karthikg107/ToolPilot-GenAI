@@ -12,7 +12,7 @@ const operator: Actor = { userId: 'app-operator', role: 'operator' };
 const admin: Actor = { userId: 'app-admin', role: 'administrator' };
 const runtimes: ApplicationRuntime[] = [];
 function setup() { const app = new ApplicationRuntime(':memory:'); runtimes.push(app); return app; }
-afterEach(() => { for (const app of runtimes.splice(0)) app.db.close(); });
+afterEach(() => { for (const app of runtimes.splice(0)) app.close(); });
 const active = ['created', 'planning', 'running'];
 async function settled(app: ApplicationRuntime, task: TaskView, actor = operator) {
   for (let i=0; i<200; i++) {
@@ -107,7 +107,7 @@ describe('application workflow and history services', () => {
       const read = await settled(app, await app.start('Hello', operator, 'saved'));
       const workflow = await app.saveWorkflow(operator, read.taskId, 'Retained workflow');
       const pending = await settled(app, await app.start('Refund the eligible amount for ORD-1002.', operator, 'waiting'));
-      app.db.close();
+      app.close();
       app = new ApplicationRuntime(path);
       expect(app.application.workflows(operator.userId)[0]?.id).toBe(workflow.id);
       expect((await app.context(operator, pending.taskId)).available).toBe(false);
@@ -118,15 +118,15 @@ describe('application workflow and history services', () => {
       const replay = await settled(app, await app.start(workflow.input, operator, 'fresh', workflow));
       expect(replay.status).toBe('completed');
       expect(replay.runId).not.toBe(read.runId);
-    } finally { app.db.close(); rmSync(directory, { recursive:true, force:true }); }
+    } finally { app.close(); rmSync(directory, { recursive:true, force:true }); }
   });
 });
 
 describe('demo registry adapter and safety boundaries', () => {
   it('rejects operator administration and unsupported tool names', () => {
     const app = setup();
-    expect(() => app.provider.preview(operator, 'refund.create', false)).toThrow('Administrator');
-    expect(() => app.provider.preview(admin, 'unknown', false)).toThrow('Tool not found');
+    expect(() => app.provider.preview(operator, 'refund.create', false)).toThrow(/administrator/i);
+    expect(() => app.provider.preview(admin, 'unknown', false)).toThrow(/Unknown tool/i);
   });
   it('previews without applying, commits once, audits and refuses stale previews', () => {
     const app = setup();
@@ -137,13 +137,13 @@ describe('demo registry adapter and safety boundaries', () => {
     expect(app.provider.confirm(admin, first.previewId).revision).toBe(2);
     expect(app.provider.confirm(admin, first.previewId).revision).toBe(2);
     expect(() => app.provider.confirm(admin, stale.previewId)).toThrow('registry changed');
-    expect(app.db.prepare('SELECT COUNT(*) AS n FROM app_registry_audit').get()?.n).toBe(1);
+    expect(app.provider.auditCount).toBe(1);
     expect(app.provider.registry().tools.find(tool => tool.name === 'refund.create')?.enabled).toBe(false);
   });
   it('does not allow a preview to be confirmed by another administrator', () => {
     const app = setup();
     const preview = app.provider.preview(admin, 'refund.create', false);
-    expect(() => app.provider.confirm({ userId:'other-admin', role:'administrator' }, preview.previewId)).toThrow('not found');
+    expect(() => app.provider.confirm({ userId:'other-admin', role:'administrator' }, preview.previewId)).toThrow('No matching registry preview');
   });
   it('blocks an already-pending approval after the tool is disabled', async () => {
     const app = setup();
@@ -156,9 +156,9 @@ describe('demo registry adapter and safety boundaries', () => {
   it('runs success and invalid-argument fixtures without approving writes', async () => {
     const app = setup();
     for (const tool of app.provider.registry().tools) {
-      const result = await app.provider.fixtures(admin, tool.name) as { passed:boolean; committed:boolean };
+      const result = await app.provider.fixtures(admin, tool.name) as { passed:boolean; applicationStateChanged:boolean };
       expect(result.passed, tool.name).toBe(true);
-      expect(result.committed).toBe(false);
+      expect(result.applicationStateChanged).toBe(false);
     }
   });
   it('keeps independently created business sandboxes isolated', async () => {
@@ -170,7 +170,7 @@ describe('demo registry adapter and safety boundaries', () => {
     if (quote.status !== 'ok') throw new Error('Quote missing');
     const preview = await invoke(a, 'refund.create', { quote_token:(quote.output as { quote_token:string }).quote_token, reason:'Refund fixture' });
     if (preview.status !== 'approval_required') throw new Error('Preview missing');
-    await a.decide({ actor:operator, taskId:'task-test', runId:'run-test', invocationId:'commit-test',
+    await a.decide({ actor:operator, taskId:'task-test', runId:'run-test', invocationId:preview.invocationId,
       previewId:preview.preview.previewId, decision:'approve', idempotencyKey:'commit-once', deadline:Date.now()+5000 });
     const source = await invoke(a, 'payment.list', { order_id:'ORD-1002' });
     const other = await invoke(b, 'payment.list', { order_id:'ORD-1002' });

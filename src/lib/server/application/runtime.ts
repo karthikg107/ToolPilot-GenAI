@@ -33,10 +33,11 @@ export class ApplicationRuntime {
     this.db = openAgentDatabase(path);
     this.store = new SqliteTaskStore(this.db);
     this.application = new ApplicationStore(this.db);
-    this.provider = new DemoProvider(this.application);
+    this.provider = new DemoProvider(this.application, path === ':memory:' ? undefined : `${path}.registry.sqlite`);
     this.ledger = new SqliteSpendLedger(this.db, Number(process.env.TOOLPILOT_PROJECT_BUDGET_USD ?? 80));
     this.model = createModelAdapter();
   }
+  close() { this.provider.close(); this.db.close(); }
   private agent(gate: ExecutionGate) {
     return new Orchestrator({ gate, model: this.model, store: this.store, spendLedger: this.ledger });
   }
@@ -63,9 +64,9 @@ export class ApplicationRuntime {
     // Reserve identity synchronously before starting asynchronous agent work.
     const taskId = randomUUID();
     this.db.prepare('INSERT INTO app_task_requests VALUES (?, ?, ?, ?)').run(actor.userId, requestKey, taskId, fingerprint);
-    const registry = this.application.registry();
+    const registry = this.provider.registry();
     const context: SandboxContext = { taskId, sandboxId: randomUUID(), fixtureSeed: 'seed-v1', snapshotHash: seedHash(),
-      registry: { version: this.provider.version, disabledTools: registry.disabled }, sourceWorkflowId: workflow?.id };
+      registry: { version: this.provider.version, disabledTools: registry.tools.filter(tool => !tool.enabled).map(tool => tool.name) }, sourceWorkflowId: workflow?.id };
     this.application.saveSandbox(context);
     const agent = this.agent(this.provider.gate());
     this.agents.set(taskId, agent);
@@ -110,7 +111,7 @@ export class ApplicationRuntime {
   async context(actor: Actor, taskId: string) {
     await this.task(taskId, actor);
     return { snapshot: this.application.sandbox(taskId), available: this.agents.has(taskId),
-      rollback: { available: false, reason: 'Rollback awaits Karthik’s operation.rollback service. No reversal has been performed.' } };
+      rollback: { available: false, reason: 'Rollback UI integration with operation.rollback is pending. No reversal has been performed.' } };
   }
 }
 

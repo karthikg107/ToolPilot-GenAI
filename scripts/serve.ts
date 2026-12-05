@@ -17,7 +17,7 @@ import { createModelAdapter } from '../src/lib/server/agent/model';
 import { Orchestrator } from '../src/lib/server/agent/orchestrator';
 import { openAgentDatabase, SqliteSpendLedger, SqliteTaskStore } from '../src/lib/server/agent/sqlite';
 import { createTaskApi } from '../src/lib/server/api/tasks';
-import { StubExecutionGate } from '../src/lib/server/tools-stub/gate';
+import { SqliteExecutionGate } from '../src/lib/server/tools';
 
 const port = Number(process.env.PORT ?? 5174);
 const origin = `http://localhost:${port}`;
@@ -25,7 +25,7 @@ mkdirSync('data', { recursive: true });
 const db = openAgentDatabase(process.env.TOOLPILOT_AGENT_DB ?? 'data/agent.sqlite');
 const store = new SqliteTaskStore(db);
 const spendLedger = new SqliteSpendLedger(db, Number(process.env.TOOLPILOT_PROJECT_BUDGET_USD ?? 80));
-const orchestrator = new Orchestrator({ gate: new StubExecutionGate(), model: createModelAdapter(), store, spendLedger });
+const orchestrator = new Orchestrator({ gate: new SqliteExecutionGate(), model: createModelAdapter(), store, spendLedger });
 
 const DEMO_USERS: Record<string, Actor> = {
   operator: { userId: 'user-operator-1', role: 'operator' },
