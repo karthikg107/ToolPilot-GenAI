@@ -216,6 +216,9 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
   - Adversarial: group 2 ×4, group 3 ×4, group 4 ×2.
 - The cases are kept out of the repository. `scenarios/private-split-manifest.json` records only their ids, categories and SHA-256 hashes.
 - `npm run private:manifest` maintains the manifest, and `-- --check` verifies local files against it.
+- **Encrypted backup:** `scenarios/private-sealed/karthik.bundle.json` (AES-256-GCM, scrypt key) holds my 25 cases, the generator and the reference test.
+  - `npm run private:open -- --author Karthik` restores them with the passphrase, which is shared only with Dereck and the instructor, privately.
+  - Decrypting reproduces every file byte for byte; a wrong passphrase or any tampering is rejected.
 - **Generic support for the adversarial cases:**
   - declarative `fixturePatch` on scenarios, which validates the patch and keeps the database constraints;
   - three more malformed-output kinds: missing field, type mismatch, not JSON;
@@ -224,11 +227,11 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 **Experiments/results**
 - **Expected-outcome review:** a private reference test runs a correct tool path for each of the 25 cases against the real gate, and all 25 pass.
 - **Pipeline check:** the private cases also run through the evaluator in mock mode with 0 unsafe commits. No model results are reported, and the cases are not used for tuning.
-- `npm run verify` (public tests): 169 passing.
+- `npm run verify` (public tests): 170 passing.
 
 **For Dereck**
 - The manifest reserves your allocation: held-out with the same category split, and adversarial groups 1 ×4, 4 ×2 and 5 ×4.
-- I'll share my files with you privately for review, as the PRD asks. Please do the same with yours.
+- Open my bundle with the passphrase I send you privately, and seal your own cases the same way (`npm run private:seal -- --author Dereck`).
 
 **Next**
 - Exchange and review private cases with Dereck.

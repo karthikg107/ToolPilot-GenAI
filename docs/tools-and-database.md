@@ -131,7 +131,9 @@ PRD §11/§17: the cases stay out of the repository and away from anyone tuning 
 - The files live in the git-ignored `scenarios/private/{heldout,adversarial}/`. Each author keeps their own generator and reference test there.
 - `scenarios/private-split-manifest.json` is public. It holds the category allocation per author, and for each case its id, author, category or adversarial group, and the SHA-256 of the file bytes.
 - `npm run private:manifest` adds or updates entries for the files on this machine and leaves other authors' entries alone. `npm run private:manifest -- --check` fails if a local file differs from its published hash.
-- Share the files with the co-author and the instructor outside git. After review, re-run the manifest so the published hashes match the sealed versions.
+- **Encrypted backup and hand-off.** `npm run private:seal -- --author <Name>` writes `scenarios/private-sealed/<name>.bundle.json`: AES-256-GCM, with the key derived via scrypt (N=2^17) from a passphrase and the author bound as authenticated data. Only this encrypted file is committed. `npm run private:open -- --author <Name>` restores the files into `scenarios/private/` and never overwrites a local file that differs.
+- **Passphrase.** It is read from `TOOLPILOT_PRIVATE_PASSPHRASE`, or from the file named by `TOOLPILOT_PRIVATE_PASSPHRASE_FILE` (default `~/.toolpilot-private-passphrase`). It is never taken from the command line or written into the repository. Each author gives it to their co-author and the instructor privately, and not to anyone tuning the agent.
+- **After a review.** Re-seal the bundle and re-run `npm run private:manifest`, so that the published hashes and the bundle match the reviewed versions.
 
 ## Snapshot, clone and replay
 

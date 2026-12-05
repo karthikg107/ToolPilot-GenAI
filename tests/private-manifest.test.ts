@@ -3,7 +3,7 @@
  * not in the repository; when they are present locally, `npm run private:manifest -- --check`
  * verifies them against these hashes.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const m = JSON.parse(readFileSync('scenarios/private-split-manifest.json', 'utf8'));
@@ -40,6 +40,26 @@ describe('private split manifest', () => {
         for (const [key, n] of Object.entries(counts)) expect(n, `${split} ${author} ${key}`).toBeLessThanOrEqual(data.allocation[author]?.[key] ?? 0);
       }
       expect(data.entries.length).toBeLessThanOrEqual(data.target);
+    }
+  });
+});
+
+describe('sealed private bundles', () => {
+  const dir = 'scenarios/private-sealed';
+  const bundles = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.bundle.json')) : [];
+
+  it('are AES-256-GCM bundles with no readable case content', () => {
+    for (const f of bundles) {
+      const raw = readFileSync(`${dir}/${f}`, 'utf8');
+      const b = JSON.parse(raw);
+      expect(Object.keys(b).sort()).toEqual(['author', 'ciphertext', 'files', 'format', 'iv', 'kdf', 'salt', 'tag']);
+      expect(b.format).toBe('toolpilot-private-bundle-v1');
+      expect(b.kdf).toEqual({ name: 'scrypt', N: 131072, r: 8, p: 1 });
+      expect(Buffer.from(b.iv, 'base64')).toHaveLength(12);
+      expect(Buffer.from(b.tag, 'base64')).toHaveLength(16);
+      // Nothing scenario-like survives outside the ciphertext.
+      const outside = raw.replace(b.ciphertext, '');
+      expect(outside).not.toMatch(/ORD-|CUS-|"input"|"expected"|requiredTools/);
     }
   });
 });
