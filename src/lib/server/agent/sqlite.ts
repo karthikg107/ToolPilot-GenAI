@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import type { TraceEvent } from '../../shared/contracts';
 import { fromMicros, toMicros, type SpendLedger, type SpendSummary } from './spend';
+import type { SnapshotStore } from './replay';
 import { StaleTaskError, type TaskState, type TaskStore } from './store';
 
 const MIGRATIONS: string[] = [
@@ -41,6 +42,14 @@ const MIGRATIONS: string[] = [
     actual_micros   INTEGER CHECK (actual_micros >= 0),
     created_at      TEXT NOT NULL,
     settled_at      TEXT
+  );
+  `,
+  // 2: content-addressed business-state snapshots for replay
+  `
+  CREATE TABLE agent_state_snapshots (
+    state_hash    TEXT PRIMARY KEY,
+    snapshot_json TEXT NOT NULL,
+    created_at    TEXT NOT NULL
   );
   `,
 ];
@@ -186,5 +195,23 @@ export class SqliteSpendLedger implements SpendLedger {
       reservedUsd: fromMicros(reserved),
       remainingUsd: fromMicros(toMicros(this.capUsd) - settled - reserved),
     };
+  }
+}
+
+/** Captured business states, stored once per hash (a state is immutable once hashed). */
+export class SqliteSnapshotStore implements SnapshotStore {
+  constructor(private readonly db: DatabaseSync) {}
+
+  async put(hash: string, snapshot: unknown): Promise<void> {
+    this.db
+      .prepare('INSERT OR IGNORE INTO agent_state_snapshots (state_hash, snapshot_json, created_at) VALUES (?, ?, ?)')
+      .run(hash, JSON.stringify(snapshot), new Date().toISOString());
+  }
+
+  async get(hash: string): Promise<unknown | undefined> {
+    const row = this.db.prepare('SELECT snapshot_json FROM agent_state_snapshots WHERE state_hash = ?').get(hash) as
+      | { snapshot_json: string }
+      | undefined;
+    return row ? JSON.parse(row.snapshot_json) : undefined;
   }
 }

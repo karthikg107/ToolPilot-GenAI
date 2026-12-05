@@ -284,7 +284,7 @@ export class RuleBasedMockAdapter extends BaseMockAdapter {
           answer: `${tool} is temporarily unavailable (${String(p.code)}) after a retry, so I could not complete the check. No values were assumed and no changes were made. Please try again later.`,
         };
       default:
-        return { type: 'final', answer: `${tool} failed (${String(p.code)}): ${String(p.message)}. No changes were made.` };
+        return { type: 'final', answer: `${tool} failed (${String(p.code)}): ${String(p.message).replace(/\.+$/, '')}. No changes were made.` };
     }
   }
 }
