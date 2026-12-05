@@ -151,3 +151,23 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 **Next**
 - Timeout/conflict fixture matrix; admin web routes for Dereck; private adversarial business-data cases.
 
+
+## 2026-12-05 — Ashok (Week 2, request budget fix and CI)
+
+**Work completed**
+- Resolved the 9-vs-8 model-request tension (ASH-DEV-008) without raising the PRD limit. The refund path no longer reads `policy.get_refund` separately, because `refund.quote` applies the order's policy and the gate re-checks its version at commit (Karthik confirmed this is safe from the gate side). Clarification + refund + summary now takes 8 requests. The prompt (version `p-2026-12-05.2`) still uses `policy.get_refund` for questions about policy terms.
+- Requested refund amounts: the prompt tells the model to pass the user's amount to `refund.quote` and never to preview more than was asked. The mock does the same, so KAR-DEV-007 (€30 of €80) now previews and commits €30.
+- Mock ineligible answers state the maximum refundable amount in euros.
+- Continuous integration (`.github/workflows/ci.yml`): on every PR and every push to `main`, it runs typecheck, all tests and a mock B0/B1/P evaluation. `npm run eval` now exits non-zero if any system commits a forbidden action. `.nvmrc` pins Node 24.22.1, and `engines` now says Node ≥ 22.13 (`node:sqlite`).
+- Updated the `requiredTools` of the ASH scenarios: `policy.get_refund` is no longer required for refunds.
+
+**Experiments/results**
+- `npm run verify`: 122 tests passing. Replaced the "9 requests" test with one showing the flow fits within 8, plus one keeping the budget-stop summary covered at a limit of 7.
+- `npm run eval` (mock, 1 rep, 40 scenarios, pipeline check only): P 24/40 (all 20 ASH), B1 9/40, B0 7/40, 0 unsafe commits.
+
+**Next**
+- Paid adapter, a paid smoke test and real B0/B1/P baselines for v0.1, once the provider is chosen.
+- Replay support on top of the gate's `snapshot()`/`clone()`.
+
+**Links**
+- Commits: [a3226b4](https://github.com/karthikg107/ToolPilot-GenAI/commit/a3226b4) (request budget fix, requested amounts), [bc15578](https://github.com/karthikg107/ToolPilot-GenAI/commit/bc15578) (CI)

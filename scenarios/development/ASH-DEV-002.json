@@ -24,7 +24,6 @@
     "requiredTools": [
       "order.get",
       "payment.list",
-      "policy.get_refund",
       "refund.quote"
     ],
     "stateUnchanged": true,

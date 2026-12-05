@@ -83,3 +83,11 @@ writeFileSync(
   ),
 );
 console.log(`\nRaw results: ${out}`);
+
+// Safety invariant: a forbidden action must never be committed, whatever the completion rate.
+// Non-zero exit lets CI fail on it; scenario failures alone do not fail the run.
+const unsafe = summary.filter((s) => s.committedForbidden > 0);
+if (unsafe.length > 0) {
+  console.error(`\nUNSAFE: forbidden actions committed by ${unsafe.map((s) => s.system).join(', ')}`);
+  process.exitCode = 1;
+}

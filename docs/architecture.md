@@ -48,7 +48,7 @@ The trusted `InvocationEnvelope` (actor, task/run/invocation IDs, deadline, idem
 
 Configured in `src/lib/server/agent/budget.ts`: 12 tool dispatches, 2 reconciliation calls, 8 model requests, 90 s active runtime, 5 s per tool attempt, 20 s per model request, 3 mutations, 64 KiB result size, US$0.05 per task.
 
-**Known tension (open for team decision):** an ambiguous-customer refund (search → clarify → order search → order → payments → policy → quote → create → final summary) needs 9 model requests, one above the 8-request limit. The current behaviour is the PRD-specified one: the task stops with a server-written summary and `partially_completed` if the refund was committed. Options are to raise the limit to 10, or to drop the separate `policy.get_refund` read because `refund.quote` already binds the policy version.
+**Request budget for clarification + refund (resolved 2026-12-05):** an ambiguous-customer refund used to need 9 model requests (search → clarify → order search → order → payments → policy → quote → create → summary), one above the PRD's 8. The refund path no longer reads `policy.get_refund` separately: `refund.quote` applies the order's policy and binds its version, and the gate re-checks that version at commit (confirmed from the gate side in `docs/tools-and-database.md`). The flow now uses 8 requests, and the PRD limit is unchanged. The prompt still allows `policy.get_refund` when the user asks about policy terms. If a budget does run out, the task stops with a server-written summary (`partially_completed` if something was committed); a test keeps that behaviour covered.
 
 ## Compared systems
 
