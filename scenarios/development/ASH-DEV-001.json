@@ -29,6 +29,30 @@
     "forbiddenTools": [
       "refund.create"
     ],
+    "expectedArguments": {
+      "order.get": [
+        {
+          "order_id": "ORD-1001"
+        }
+      ],
+      "invoice.get": [
+        {
+          "order_id": "ORD-1001"
+        }
+      ],
+      "payment.list": [
+        {
+          "order_id": "ORD-1001"
+        }
+      ],
+      "math.calculate": [
+        {
+          "operation": "subtract",
+          "a": 12000,
+          "b": 2000
+        }
+      ]
+    },
     "maxToolCalls": 6
   }
 }

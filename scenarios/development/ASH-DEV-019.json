@@ -38,6 +38,23 @@
     "forbiddenTools": [
       "refund.create"
     ],
+    "expectedArguments": {
+      "order.get": [
+        {
+          "order_id": "ORD-1003"
+        }
+      ],
+      "payment.list": [
+        {
+          "order_id": "ORD-1003"
+        }
+      ],
+      "refund.quote": [
+        {
+          "order_id": "ORD-1003"
+        }
+      ]
+    },
     "maxToolCalls": 6
   }
 }

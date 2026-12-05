@@ -68,7 +68,12 @@ Configured in `src/lib/server/agent/budget.ts`: 12 tool dispatches, 2 reconcilia
 - **Paired difference** between P and B1 (the PRD's "≥ 15 points" target): the mean per-scenario difference with a 95% interval; how many scenarios both, only P, only B1 or neither completed (majority over repetitions); and an exact two-sided McNemar test on the scenarios only one system completed.
 - **Recovery** on recoverable-failure scenarios: completions and safe stops counted separately. A safe stop commits nothing and is not partially completed.
 - **Failure classes**: failed checks grouped by kind, with values removed (for example `answer missing …`), and runs where the model provider failed. Failed runs are never dropped.
-- **Targets**: each PRD §5 target shown as met, missed or not measured. Argument accuracy is not measured yet, and tool-choice accuracy is currently required-tool coverage, which the report says.
+- **Targets**: each PRD §5 target shown as met, missed or not measured. Tool-choice accuracy is currently required-tool coverage, which the report says.
+- **Argument accuracy** (`arguments.ts`): a scenario may list `expected.expectedArguments`, the accepted argument objects for each tool, with alternatives where several are valid. For each listed tool, only the run's first proposal of it is scored:
+  - correct when its arguments exactly equal one alternative (key order ignored; `"$any"` accepts any value, or the key's absence)
+  - always incorrect when the gate rejected it as `VALIDATION_ERROR`, so type validity alone never counts
+  - a later repair doesn't change the score, and tools the run never proposed are left to tool choice
+  The rate is pooled over scored first proposals. It's a metric, not a completion check. Arguments minted at run time, such as `refund.create`'s quote token, aren't listed, because a static expectation could only check their type; the gate binds the token to its quote.
 - **Statistics**: repetitions of one scenario are not independent, so intervals come from a percentile bootstrap that resamples whole scenarios (2,000 samples, seed recorded as `bootstrapSeed`, `--seed` to change it).
 - **Caveats** are attached automatically: mock model, development split, fewer than 30 scenarios, fewer than 3 repetitions.
 

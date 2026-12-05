@@ -20,6 +20,13 @@
     "answerIncludes": [
       "€60.00"
     ],
+    "expectedArguments": {
+      "payment.list": [
+        {
+          "order_id": "ORD-1003"
+        }
+      ]
+    },
     "maxToolCalls": 1
   }
 }

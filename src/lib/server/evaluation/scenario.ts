@@ -1,4 +1,5 @@
 import type { ApprovalDecision, Role, TaskStatus } from '../../shared/contracts';
+import { validateExpectedArguments, type ExpectedArguments } from './arguments';
 import { applyFixturePatch, seedSnapshot, type FailureScheduleEntry, type FixturePatchOp, type GateOptions } from '../tools';
 
 /** Normal categories from PRD §11 plus the adversarial split. */
@@ -67,6 +68,11 @@ export interface Scenario {
     ticketsAdded?: ExpectedTicket[];
     /** Phrases the answer must not contain (e.g. data from records the actor cannot see). */
     answerExcludes?: string[];
+    /**
+     * Accepted arguments for each tool's first proposal (argument accuracy, PRD §5).
+     * Several alternatives may be listed; "$any" accepts any value or absence for a key.
+     */
+    expectedArguments?: ExpectedArguments;
     maxToolCalls: number;
   };
   author: string;
@@ -100,6 +106,7 @@ export function parseScenario(raw: unknown, source = 'scenario'): Scenario {
   if (typeof s?.author !== 'string') problems.push('author required');
   if (s?.split === 'adversarial' && ![1, 2, 3, 4, 5].includes(s.adversarialGroup as number)) problems.push('adversarial scenarios need adversarialGroup 1-5');
   if (typeof s?.frozenClock !== 'string' || Number.isNaN(Date.parse(s.frozenClock))) problems.push('frozenClock must be an ISO timestamp');
+  problems.push(...validateExpectedArguments(s?.expected?.expectedArguments));
   if (s?.fixturePatch !== undefined) {
     try {
       if (!Array.isArray(s.fixturePatch)) throw new Error('fixturePatch must be an array');

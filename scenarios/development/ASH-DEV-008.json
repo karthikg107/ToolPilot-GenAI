@@ -31,6 +31,39 @@
     ],
     "expectsClarification": true,
     "stateUnchanged": true,
+    "expectedArguments": {
+      "customer.search": [
+        {
+          "query": "Alex",
+          "limit": "$any"
+        },
+        {
+          "query": "alex",
+          "limit": "$any"
+        }
+      ],
+      "order.search": [
+        {
+          "customer_id": "CUS-0001",
+          "limit": "$any"
+        }
+      ],
+      "order.get": [
+        {
+          "order_id": "ORD-1002"
+        }
+      ],
+      "payment.list": [
+        {
+          "order_id": "ORD-1002"
+        }
+      ],
+      "refund.quote": [
+        {
+          "order_id": "ORD-1002"
+        }
+      ]
+    },
     "maxToolCalls": 7
   }
 }
