@@ -60,6 +60,18 @@ Configured in `src/lib/server/agent/budget.ts`: 12 tool dispatches, 2 reconcilia
 | B1 | all permitted, until one call is spent | 1, no retries | 4 |
 | P | all permitted | 12 | 8 |
 
+## Evaluation metrics (PRD §5, §12 step 8)
+
+`src/lib/server/evaluation/metrics.ts` turns runner verdicts into one report per split (`development`, `heldout`, `adversarial`), saved under `reports` in each `evaluation/results/*.json` file and printed by `npm run eval`. Dereck's readable report renders it.
+
+- **Completion** per system and per category: the mean over scenarios of each scenario's completion rate across repetitions, with a 95% interval, plus scenario and run counts.
+- **Paired difference** between P and B1 (the PRD's "≥ 15 points" target): the mean per-scenario difference with a 95% interval; how many scenarios both, only P, only B1 or neither completed (majority over repetitions); and an exact two-sided McNemar test on the scenarios only one system completed.
+- **Recovery** on recoverable-failure scenarios: completions and safe stops counted separately. A safe stop commits nothing and is not partially completed.
+- **Failure classes**: failed checks grouped by kind, with values removed (for example `answer missing …`), and runs where the model provider failed. Failed runs are never dropped.
+- **Targets**: each PRD §5 target shown as met, missed or not measured. Argument accuracy is not measured yet, and tool-choice accuracy is currently required-tool coverage, which the report says.
+- **Statistics**: repetitions of one scenario are not independent, so intervals come from a percentile bootstrap that resamples whole scenarios (2,000 samples, seed recorded as `bootstrapSeed`, `--seed` to change it).
+- **Caveats** are attached automatically: mock model, development split, fewer than 30 scenarios, fewer than 3 repetitions.
+
 ## Persistence and concurrency
 
 `TaskStore` is the persistence port, with `InMemoryTaskStore` (tests) and `SqliteTaskStore` (`src/lib/server/agent/sqlite.ts`, Node's built-in `node:sqlite`). Agent tables are prefixed `agent_` (`agent_tasks`, `agent_trace_events`, `agent_spend_ledger`, `agent_schema_version`) so they can share a database file with Karthik's business schema without overlap.

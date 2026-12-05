@@ -254,3 +254,28 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 
 **Experiments/results**
 - `npm run verify` with PR #7 merged in: 176 tests passing. The 5 new tests cover a `REPLAY_TARGET` wrapper, `resolveGate`, a visible capture failure, replaying at a late business clock (2027-01-15, ORD-1002 not eligible in both runs) and the `registryConfig()` path.
+
+## 2026-12-05 — Ashok (Week 3, evaluation metrics)
+
+**Work completed**
+- Report-level metrics (`src/lib/server/evaluation/metrics.ts`), one report per split, saved in each results file under `reports` and printed by `npm run eval`:
+  - completion per system and per category, with 95% intervals and scenario/run counts
+  - the paired P−B1 completion difference with an interval, the four concordance counts and an exact McNemar test
+  - recovery, with completions and safe stops counted separately
+  - failure classes and provider failures
+  - a PRD §5 target table showing met, missed or not measured
+- Intervals use a scenario-level bootstrap, because repetitions of one scenario are not independent. The seed is recorded, so reports reproduce exactly.
+- Verdicts now carry their scenario's split, so development results are reported separately from held-out ones.
+- The results file stays backward compatible: `reports` is a new field, and Dereck's `scripts/report.ts` reads the same fields as before.
+
+**Experiments/results**
+- `npm run verify`: 170 tests passing (13 new); 188 after merging PR #6: repetition averaging, per-category rates, bootstrap reproducibility and bounds, pairing only shared scenarios, exact sign-test values, recovery vs safe stops, failure classes, target checks and caveats, and a report built from a real mock run.
+- `npm run eval -- --systems B0,B1,P --reps 3` (mock, 40 development scenarios): P 60.0% (95% CI 45.0–75.0%), B1 22.5%, B0 17.5%. P−B1 +37.5 points (95% CI +17.5 to +55.0); 17 scenarios only P completed, 2 only B1; exact McNemar p = 0.0007; 0 unsafe commits. Mock and development split only, so this is not evidence of model performance.
+
+**Next**
+- Argument accuracy (needs expected arguments in the scenario format).
+- Adversarial failure injection and private-split support.
+
+
+**Links**
+- Commit: [c2e90d7](https://github.com/karthikg107/ToolPilot-GenAI/commit/c2e90d7) (evaluation metrics)

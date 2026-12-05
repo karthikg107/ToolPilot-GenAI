@@ -15,6 +15,7 @@ export interface RunnerDeps {
 export interface ScenarioVerdict {
   scenarioId: string;
   category: Scenario['category'];
+  split: Scenario['split'];
   system: SystemId;
   repetition: number;
   completed: boolean;
@@ -149,6 +150,7 @@ export async function runScenario(
   return {
     scenarioId: scenario.id,
     category: scenario.category,
+    split: scenario.split,
     system,
     repetition,
     completed: failed.length === 0,
