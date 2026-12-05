@@ -112,20 +112,30 @@ export class Orchestrator {
   }
 
   /**
-   * Record the business state and tool configuration a task starts from. Synchronous, so it
-   * runs before any other task can dispatch. A gate that cannot be captured leaves the task
-   * non-replayable rather than failing it.
+   * Record the business state, tool configuration and business clock a task starts from.
+   * Synchronous, so it runs before any other task can dispatch. A gate that cannot be
+   * captured does not fail the task: the reason is kept on the task (`replayUnavailable`)
+   * and in its `task_created` trace event, and the task cannot be replayed.
    */
-  private captureStart(gate: ExecutionGate, nowIso: string): { start: StartCapture; snapshot: unknown } | undefined {
+  private captureStart(
+    gate: ExecutionGate,
+    nowIso: string,
+  ): { start: StartCapture; snapshot: unknown } | { unavailable: string } | undefined {
     if (!this.deps.replay) return undefined;
     try {
-      const { snapshot, registry } = this.deps.replay.environment.capture(gate);
+      const c = this.deps.replay.environment.capture(gate);
       return {
-        snapshot,
-        start: { stateHash: hashState(snapshot), registryVersion: gate.registryVersion, registry, capturedAt: nowIso },
+        snapshot: c.snapshot,
+        start: {
+          stateHash: c.stateHash ?? hashState(c.snapshot),
+          registryVersion: gate.registryVersion,
+          registry: c.registry,
+          businessClock: c.clockMs === undefined ? undefined : new Date(c.clockMs).toISOString(),
+          capturedAt: nowIso,
+        },
       };
-    } catch {
-      return undefined;
+    } catch (err) {
+      return { unavailable: `start capture failed: ${String((err as Error)?.message ?? err).slice(0, 300)}` };
     }
   }
 
@@ -182,20 +192,24 @@ export class Orchestrator {
       startedAt: nowIso,
       updatedAt: nowIso,
       traceSeq: 0,
-      start: captured?.start,
+      start: captured && 'start' in captured ? captured.start : undefined,
+      replayUnavailable: captured && 'unavailable' in captured ? captured.unavailable : undefined,
       replay: req.replay,
     };
     this.claim(state.taskId);
     // Visible to getTask (and cancellable) from the moment it is accepted.
     this.live.set(state.taskId, { state, abort: new AbortController() });
     const completion = this.runClaimed(state.taskId, async () => {
-      if (captured) await this.deps.replay!.snapshots.put(captured.start.stateHash, captured.snapshot);
+      if (captured && 'start' in captured) await this.deps.replay!.snapshots.put(captured.start.stateHash, captured.snapshot);
       await this.trace.emit(state, 'task_created', {
         input,
         system,
         actor: state.actor,
         config: state.config,
-        start: state.start ? { stateHash: state.start.stateHash, registryVersion: state.start.registryVersion } : undefined,
+        start: state.start
+          ? { stateHash: state.start.stateHash, registryVersion: state.start.registryVersion, businessClock: state.start.businessClock }
+          : undefined,
+        replayUnavailable: state.replayUnavailable,
         replayOf: state.replay ? { taskId: state.replay.sourceTaskId, runId: state.replay.sourceRunId, registryChanges: state.replay.registryChanges } : undefined,
       });
       await this.setStatus(state, 'planning');

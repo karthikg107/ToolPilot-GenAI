@@ -20,6 +20,8 @@ import { createTaskApi, type TaskView } from '../src/lib/server/api/tasks';
 import { callDecisions, compareRuns, type RunComparison } from '../src/lib/server/evaluation/compare';
 import { SqliteExecutionGate } from '../src/lib/server/tools';
 import { admin, operator } from './helpers';
+import type { ExecutionGate } from '../src/lib/shared/gate';
+import { REPLAY_TARGET } from '../src/lib/server/agent/replay';
 
 const J2 = 'Refund the eligible amount for ORD-1002.';
 const otherOperator: Actor = { userId: 'user-operator-2', role: 'operator' };
@@ -47,7 +49,7 @@ describe('start capture', () => {
   it('records the starting state hash and full tool configuration, and stores the state once', async () => {
     const { gate, agent, snapshots } = setup();
     const snapshotBefore = JSON.parse(JSON.stringify(gate.snapshotState()));
-    const before = hashState(snapshotBefore);
+    const before = gate.stateHash(); // the gate's own hash format (Karthik's hashSnapshot)
     const done = await runJ2(agent);
     expect(done.start?.stateHash).toBe(before);
     expect(done.start?.registry['refund.create']).toEqual({ version: '1.0.0', enabled: true });
@@ -57,7 +59,8 @@ describe('start capture', () => {
     // The refund changed live state, so the next task starts from a different hash.
     const next = await agent.startTask({ input: 'What is the net paid for ORD-1001?', actor: operator });
     expect(next.start?.stateHash).not.toBe(before);
-    expect(next.start?.stateHash).toBe(hashState(gate.snapshotState()));
+    expect(next.start?.stateHash).toBe(gate.stateHash());
+    expect(next.start?.businessClock).toBe(new Date(gate.now()).toISOString());
   });
 });
 
@@ -304,5 +307,86 @@ describe('replay API', () => {
     expect(t.start).toBeUndefined();
     const r = await api(new Request(`http://app.test/api/tasks/${t.taskId}/history`));
     expect(r.status).toBe(404);
+  });
+});
+
+describe('review fixes (PR #6)', () => {
+  /** Orchestrator + replay over an arbitrary gate object, as an application would wire it. */
+  function wire(gate: ExecutionGate, environment = sqliteGateReplayEnvironment()) {
+    const store = new InMemoryTaskStore();
+    const support: ReplaySupport = { environment, snapshots: new InMemorySnapshotStore(), gates: new SandboxGates(gate) };
+    let n = 0;
+    const newId = () => `w-${++n}`;
+    const agent = new Orchestrator({ gate, store, model: new RuleBasedMockAdapter(), replay: support, newId });
+    return { agent, store, replay: new ReplayService({ orchestrator: agent, store, support, newId }) };
+  }
+  /** A plain wrapper object like the application's per-run gate adapter. */
+  const wrap = (inner: SqliteExecutionGate, extra: object = {}): ExecutionGate => ({
+    get registryVersion() {
+      return inner.registryVersion;
+    },
+    listTools: (a) => inner.listTools(a),
+    dispatch: (i) => inner.dispatch(i),
+    decide: (d) => inner.decide(d),
+    ...extra,
+  });
+
+  it('captures a wrapped gate that exposes REPLAY_TARGET, and replays it', async () => {
+    const inner = new SqliteExecutionGate();
+    const { agent, replay } = wire(wrap(inner, { [REPLAY_TARGET]: inner }));
+    const original = await runJ2(agent);
+    expect(original.start?.stateHash).toBeDefined();
+    expect(original.replayUnavailable).toBeUndefined();
+    const replayed = await replay.startFresh({ sourceTaskId: original.taskId, actor: admin });
+    expect(replayed.status).toBe('waiting_for_approval');
+  });
+
+  it('captures a wrapped gate through resolveGate', async () => {
+    const inner = new SqliteExecutionGate();
+    const gate = wrap(inner);
+    const { agent } = wire(gate, sqliteGateReplayEnvironment({ resolveGate: (g) => (g === gate ? inner : undefined) }));
+    const t = await agent.startTask({ input: 'List payments for ORD-1002.', actor: operator });
+    expect(t.start?.stateHash).toBe(inner.stateHash());
+  });
+
+  it('does not hide a failed capture: the task records why it cannot be replayed', async () => {
+    const { agent, store, replay } = wire(wrap(new SqliteExecutionGate()));
+    const t = await runJ2(agent);
+    expect(t.status).toBe('completed'); // the task itself is unaffected
+    expect(t.start).toBeUndefined();
+    expect(t.replayUnavailable).toMatch(/^start capture failed: .*REPLAY_TARGET/);
+    const created = (await store.listTrace(t.taskId)).find((e) => e.type === 'task_created');
+    expect(created?.data.replayUnavailable).toBe(t.replayUnavailable);
+    await expect(replay.startFresh({ sourceTaskId: t.taskId, actor: admin })).rejects.toThrow(/start capture failed/);
+  });
+
+  it('replays at the recorded business clock, so eligibility matches the original run', async () => {
+    // ORD-1002 was delivered on 2026-11-26; on 2027-01-15 it is outside the 30-day window.
+    const late = Date.parse('2027-01-15T10:00:00Z');
+    const gate = new SqliteExecutionGate({ now: () => late });
+    const { agent, replay } = wire(gate);
+    const original = await agent.startTask({ input: J2, actor: operator });
+    expect(original.start?.businessClock).toBe('2027-01-15T10:00:00.000Z');
+    expect(original.status).toBe('completed');
+    expect(original.committed).toHaveLength(0);
+    expect(original.finalAnswer).toMatch(/not eligible/);
+
+    // Without the recorded clock the sandbox would use the fixture clock (2026-12-01),
+    // where the same order is eligible.
+    const replayed = await replay.startFresh({ sourceTaskId: original.taskId, actor: admin });
+    expect(replayed.status).toBe('completed');
+    expect(replayed.committed).toHaveLength(0);
+    expect(replayed.finalAnswer).toMatch(/not eligible/);
+  });
+
+  it("uses the gate's registryConfig() when it has one", async () => {
+    class WithConfig extends SqliteExecutionGate {
+      registryConfig() {
+        return [{ tool: 'refund.create', version: '1.1.0', enabled: false }];
+      }
+    }
+    const { agent } = wire(new WithConfig());
+    const t = await agent.startTask({ input: 'List payments for ORD-1002.', actor: operator });
+    expect(t.start?.registry).toEqual({ 'refund.create': { version: '1.1.0', enabled: false } });
   });
 });

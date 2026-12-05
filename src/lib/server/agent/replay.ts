@@ -36,10 +36,26 @@ export interface RegistryChange {
 
 /** What a run started from: enough to rebuild the same environment later. */
 export interface StartCapture {
+  /** Hash of the starting business state, in the gate's own format when it provides one. */
   stateHash: string;
   registryVersion: string;
   registry: RegistryConfig;
+  /**
+   * The gate's business clock at the start (ISO). Refund eligibility and quote/preview
+   * expiry depend on it, so a fresh replay's sandbox runs at this time.
+   */
+  businessClock?: string;
   capturedAt: string;
+}
+
+/** What a gate-specific capture returns. */
+export interface CapturedState {
+  snapshot: unknown;
+  registry: RegistryConfig;
+  /** The gate's own state hash; `hashState(snapshot)` is used when omitted. */
+  stateHash?: string;
+  /** The gate's business clock, epoch ms. */
+  clockMs?: number;
 }
 
 /** Link from a fresh replay back to the run it replays. */
@@ -56,13 +72,35 @@ export type SandboxGate = ExecutionGate & { close?(): void };
 
 /** Gate-specific capture and isolation, supplied by the application wiring. */
 export interface ReplayEnvironment {
-  /** Business state and full tool configuration of `gate`, read synchronously before any dispatch. */
-  capture(gate: ExecutionGate): { snapshot: unknown; registry: RegistryConfig };
   /**
-   * A new gate over its own copy of `snapshot`, configured with `registry`. It must share
-   * no state with any other gate. Throw for an unknown tool or version.
+   * Business state, full tool configuration and business clock of `gate`, read
+   * synchronously before any dispatch. Throw with a readable reason when the gate cannot
+   * be captured; the task then runs normally but is marked as not replayable.
    */
-  isolate(snapshot: unknown, registry: RegistryConfig): SandboxGate;
+  capture(gate: ExecutionGate): CapturedState;
+  /**
+   * A new gate over its own copy of `snapshot`, configured with `registry`, whose business
+   * clock is `context.clockMs` when given. It must share no state with any other gate.
+   * Throw for an unknown tool or version.
+   */
+  isolate(snapshot: unknown, registry: RegistryConfig, context: { clockMs?: number }): SandboxGate;
+}
+
+/**
+ * A gate wrapper (for example an application adapter around a per-run gate) can expose the
+ * concrete gate it delegates to under this key, so replay capture can reach it.
+ */
+export const REPLAY_TARGET: unique symbol = Symbol.for('toolpilot.replay.target');
+
+/** The concrete gate behind `gate`, following REPLAY_TARGET links. */
+export function replayTarget(gate: ExecutionGate): ExecutionGate {
+  let current: ExecutionGate = gate;
+  for (let i = 0; i < 5; i++) {
+    const next = (current as { [REPLAY_TARGET]?: ExecutionGate })[REPLAY_TARGET];
+    if (!next || next === current) break;
+    current = next;
+  }
+  return current;
 }
 
 /** Content-addressed storage for captured business states. */
@@ -256,7 +294,9 @@ export class ReplayService {
       throw new ReplayPermissionError('Only administrators can change the tool configuration of a replay.');
     }
     if (!source.start) {
-      throw new TaskConflictError('This run cannot be replayed: its starting state was not recorded.');
+      throw new TaskConflictError(
+        `This run cannot be replayed: its starting state was not recorded${source.replayUnavailable ? ` (${source.replayUnavailable})` : ''}.`,
+      );
     }
     const snapshot = await this.deps.support.snapshots.get(source.start.stateHash);
     if (snapshot === undefined) {
@@ -266,7 +306,8 @@ export class ReplayService {
 
     let sandbox: SandboxGate;
     try {
-      sandbox = this.deps.support.environment.isolate(snapshot, registry);
+      const clockMs = source.start.businessClock ? Date.parse(source.start.businessClock) : undefined;
+      sandbox = this.deps.support.environment.isolate(snapshot, registry, { clockMs });
     } catch (err) {
       throw new TaskInputError(`Replay configuration rejected: ${(err as Error).message}`);
     }

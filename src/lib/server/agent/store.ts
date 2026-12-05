@@ -58,6 +58,8 @@ export interface TaskState {
   traceSeq: number;
   /** Business-state hash and tool configuration the run started from (replay support). */
   start?: StartCapture;
+  /** Why the starting state could not be recorded, when replay support is on but capture failed. */
+  replayUnavailable?: string;
   /** Set on a fresh replay: the run it replays and the sandbox that executes it. */
   replay?: ReplayOrigin;
 }

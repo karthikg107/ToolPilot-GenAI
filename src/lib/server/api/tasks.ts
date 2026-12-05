@@ -77,7 +77,9 @@ export interface TaskView {
   finishedAt?: string;
   lastTraceSeq: number;
   /** Starting business state and tool configuration; present when the run can be replayed. */
-  start?: { stateHash: string; registryVersion: string };
+  start?: { stateHash: string; registryVersion: string; businessClock?: string };
+  /** Why this run cannot be replayed, when replay is enabled but its start was not recorded. */
+  replayUnavailable?: string;
   /** Set on a fresh replay. */
   replayOf?: { taskId: string; runId: string; registryChanges: Array<{ tool: string; enabled?: boolean; version?: string }> };
 }
@@ -127,7 +129,10 @@ export function toTaskView(s: TaskState): TaskView {
     updatedAt: s.updatedAt,
     finishedAt: s.finishedAt,
     lastTraceSeq: s.traceSeq,
-    start: s.start ? { stateHash: s.start.stateHash, registryVersion: s.start.registryVersion } : undefined,
+    start: s.start
+      ? { stateHash: s.start.stateHash, registryVersion: s.start.registryVersion, businessClock: s.start.businessClock }
+      : undefined,
+    replayUnavailable: s.replayUnavailable,
     replayOf: s.replay
       ? { taskId: s.replay.sourceTaskId, runId: s.replay.sourceRunId, registryChanges: s.replay.registryChanges }
       : undefined,

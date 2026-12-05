@@ -100,9 +100,15 @@ Limitations: live SSE events come from the in-process trace recorder, so a multi
 
 `src/lib/server/agent/replay.ts` (gate-agnostic) and `replay-sqlite-gate.ts` (adapter for Karthik's gate).
 
-- **Start capture.** When replay support is configured, every task records `start`: the SHA-256 of the business state (canonical JSON), the registry version and every tool's version and enabled flag, taken synchronously before its first dispatch. The state itself is stored once per hash in `agent_state_snapshots` (migration 2).
+- **Start capture.** When replay support is configured, every task records `start`, taken synchronously before its first dispatch:
+  - the business-state hash, in the gate's own format (`hashSnapshot`, the same value as `gate.stateHash()` and Dereck's workflow `snapshotHash`)
+  - the registry version, and every tool's version and enabled flag (`registryConfig()` when the gate has it)
+  - the gate's business clock
+
+  The state itself is stored once per hash in `agent_state_snapshots` (migration 2).
+- **Wrapped gates.** An application that gives the orchestrator a wrapper object around a per-run gate sets `[REPLAY_TARGET]: concreteGate` on the wrapper, or passes `resolveGate` to `sqliteGateReplayEnvironment`. If capture still fails, the task runs normally, but the reason is kept in `replayUnavailable`: on the task, in its `task_created` trace event and in `TaskView`. Replaying it returns `409` with that reason.
 - **Historical replay** (`ReplayService.historical`, `GET /history`) returns the saved run record and trace. It never calls a tool or the model.
-- **Fresh replay** (`ReplayService.beginFresh`, `POST /replay`) builds a sandbox gate from the source run's recorded start state and configuration, then starts a new task with the same input: new task and run IDs, owned by the replaying user. The source run may have changed live state since; the replay still starts from what the source saw.
+- **Fresh replay** (`ReplayService.beginFresh`, `POST /replay`) builds a sandbox gate from the source run's recorded start state and configuration, then starts a new task with the same input: new task and run IDs, owned by the replaying user. The source run may have changed live state since; the replay still starts from what the source saw. The sandbox's clock is frozen at the recorded business time, so refund eligibility and expiry are decided as in the original run.
 - **Tool changes are sandbox-only.** `registryChanges` (`[{tool, enabled?, version?}]`) changes the sandbox's configuration, never the live registry. Administrators only (`403` otherwise); an unknown tool or version is `400`.
 - **Fresh approvals.** The sandbox issues its own previews, so a replayed write needs a new approval through the normal approval route. Nothing from the source run can approve it.
 - **Isolation.** `SandboxGates` routes each task to its gate. A replay task never falls back to the live gate: if its sandbox is gone (sandboxes are in memory and do not survive a restart), the task fails with `REPLAY_SANDBOX_LOST` and the live state is untouched. Cancel still works. Sandboxes are released when the replay finishes; at most 50 run at once.

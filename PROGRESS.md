@@ -207,3 +207,14 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 
 **Links**
 - Commit: [bda01bf](https://github.com/karthikg107/ToolPilot-GenAI/commit/bda01bf) (replay execution, comparison, API routes)
+
+## 2026-12-05 — Ashok (Week 3, replay review fixes)
+
+**Work completed** (Karthik's review of PR #6)
+- **Wrapped gates (important).** Start capture failed silently when the orchestrator was given a wrapper object around a gate, as Dereck's application does. Wrappers can now expose the concrete gate under `REPLAY_TARGET`, or the application passes `resolveGate`. If capture still fails, the reason is kept in `replayUnavailable` on the task, in the trace and in `TaskView`, instead of being swallowed. Replaying such a run returns `409` with the reason.
+- **Business clock (medium).** The gate's business clock is recorded with the start state, and the replay sandbox runs at that time. Refund eligibility and quote/preview expiry now match the original run.
+- **One state hash (nit).** The start hash is now Karthik's `hashSnapshot`, the same value as `gate.stateHash()` and the application's `snapshotHash`.
+- **registryConfig (nit).** Capture uses the gate's `registryConfig()` when it has one (PR #7), and falls back to `activeConfig` otherwise.
+
+**Experiments/results**
+- `npm run verify`: 140 tests passing. The 5 new tests cover a `REPLAY_TARGET` wrapper, `resolveGate`, a visible capture failure, replaying at a late business clock (2027-01-15, ORD-1002 not eligible in both runs) and the `registryConfig()` path.
