@@ -150,6 +150,22 @@ describe('application workflow and history services', () => {
 });
 
 describe('demo registry adapter and safety boundaries', () => {
+  it('previews code-defined versions and invalidates a preview pinned to the old tool version', async () => {
+    const app = setup();
+    const pending = await settled(app,await app.start('Refund the eligible amount for ORD-1002.',operator,'version-pending'));
+    expect(app.provider.registry().availableVersions['refund.create']).toEqual(['1.0.0','1.1.0']);
+    expect(() => app.provider.preview(operator,'refund.create',undefined,'1.1.0')).toThrow(/administrator/i);
+    expect(() => app.provider.preview(admin,'refund.create',undefined,'file:///tmp/evil.js')).toThrow(/code-defined/i);
+    const preview = app.provider.preview(admin,'refund.create',undefined,'1.1.0');
+    expect(preview).toMatchObject({ beforeVersion:'1.0.0', afterVersion:'1.1.0', before:true, after:true });
+    expect(app.provider.registry().tools.find(tool => tool.name === 'refund.create')?.version).toBe('1.0.0');
+    app.provider.confirm(admin,preview.previewId);
+    expect(app.provider.registry().tools.find(tool => tool.name === 'refund.create')?.version).toBe('1.1.0');
+    const result = await approve(app,pending);
+    expect(result.committed).toHaveLength(0);
+    const commit = (await app.store.listTrace(result.taskId)).find(event => event.type === 'tool_result' && event.data.phase === 'commit');
+    expect(commit?.data.error).toMatchObject({ code:'APPROVAL_INVALID', message:expect.stringContaining('registry now uses refund.create@1.1.0') });
+  });
   it('rejects operator administration and unsupported tool names', () => {
     const app = setup();
     expect(() => app.provider.preview(operator, 'refund.create', false)).toThrow(/administrator/i);

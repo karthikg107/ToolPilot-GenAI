@@ -21,11 +21,13 @@ export class DemoProvider {
     this.master = new SqliteExecutionGate({ dbPath: registryPath });
   }
   get version() { return this.master.registryVersion; }
-  get auditCount() { return this.master.registry.history(inspector, 200).length; }
+  get auditCount() { return Number(this.master.db.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE action='registry.configure'").get()!.n); }
   registry(): RegistryView {
+    const entries = this.master.registry.list(inspector);
     return { mode:'demo', revision:this.auditCount+1, version:this.version,
-      tools:this.master.registry.list(inspector).map(entry => entry.definition),
-      capabilities:{ fixtureTests:true, versionSelection:false, rollback:true } };
+      tools:entries.map(entry => entry.definition),
+      availableVersions:Object.fromEntries(entries.map(entry => [entry.name,entry.availableVersions])),
+      capabilities:{ fixtureTests:true, versionSelection:true, rollback:true } };
   }
   gate(): ExecutionGate {
     const entries = this.master.registry.list(inspector);
@@ -62,11 +64,12 @@ export class DemoProvider {
     if (!order) throw new ApplicationError(404,'Record not found.');
     return { operationId, available:true, version:order.version };
   }
-  preview(actor: Actor, name: string, enabled: boolean): RegistryChange {
+  preview(actor: Actor, name: string, enabled?: boolean, version?: string): RegistryChange {
     try {
-      const native = this.master.registry.previewChange(actor,[{ tool:name, enabled }]);
+      const native = this.master.registry.previewChange(actor,[{ tool:name, enabled, version }]);
       const change = native.changes[0]!;
       return { previewId:native.previewId, tool:name, before:change.before.enabled, after:change.after.enabled,
+        beforeVersion:change.before.version, afterVersion:change.after.version,
         revision:this.auditCount+1, expiresAt:native.expiresAt };
     } catch(error) { throw this.error(error); }
   }

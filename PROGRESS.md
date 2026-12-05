@@ -208,3 +208,10 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 - Added per-operation controls, actionable unavailable/already-reversed messages, decline/cancel behavior, request deduplication and preserved original trace/audit history. Standalone replay of operation-dependent reversal commands is refused.
 - Validation: `npm run verify` passes 134 tests; all 10 Playwright journeys pass, including decline, fresh reversal confirmation, duplicate clicks and a refused second reversal.
 - Commit and push this feature before starting tool-version selection, per AGENTS.md.
+
+## 2026-12-05 — Dereck (tool version selection feature)
+
+- Added available-version lists, administrator version selectors and before/after version previews. Confirmation uses Karthik's authorized RegistryService and preserves enabled state unless explicitly changed.
+- Rejected unsupported versions/non-administrator changes; checked that pending business approvals pinned to an old version fail safely. Fresh replay and run comparison expose the new registry configuration.
+- Validation: `npm run verify` passes 135 tests; all 11 browser journeys pass, including version preview/confirmation and replay comparison. The native version-change rejection code is APPROVAL_INVALID and is asserted with its actionable message.
+- Commit and push before starting durable task state and captured snapshot replay.

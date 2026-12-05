@@ -32,7 +32,7 @@ Use Node 22.17+, `npm install`, then `npm run dev`. Open the printed local URL. 
 4. Replay the saved workflow. Review the replay dialog. The run uses the captured starting fixture and current registry; it must not commit the disabled action.
 5. Open **Compare runs**, selecting the saved original and replay. Inspect the different registry revision, call count, outcome and traces.
 6. Re-enable `refund.create` using a fresh registry preview. Replay again and verify a fresh €80 approval is required.
-7. Rollback controls are integrated. Tool version selection remains the next application feature. Do not present them as completed.
+7. To compare versions, choose refund.create 1.1.0 in the registry, preview and confirm the version change, then replay with a fresh approval. Restore 1.0.0 through a new preview afterward. Do not present them as completed.
 
 ## Reproduce checks
 

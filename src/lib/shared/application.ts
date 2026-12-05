@@ -5,6 +5,7 @@ export interface RegistryView {
   revision: number;
   version: string;
   tools: ToolDefinition[];
+  availableVersions: Record<string, string[]>;
   mode: 'demo';
   capabilities: { fixtureTests: boolean; versionSelection: boolean; rollback: boolean };
 }
@@ -13,6 +14,8 @@ export interface RegistryChange {
   tool: string;
   before: boolean;
   after: boolean;
+  beforeVersion: string;
+  afterVersion: string;
   revision: number;
   expiresAt: string;
 }

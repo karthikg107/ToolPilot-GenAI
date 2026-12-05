@@ -14,3 +14,5 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
 .modal{padding:0;color:inherit;position:fixed;inset:0;border:1px solid var(--border)}.modal::backdrop{background:#0b1c36a6;backdrop-filter:blur(4px)}
+
+.version-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0 20px 47px;font-size:.875rem;color:#758194}.version-controls select{min-width:110px}@media(max-width:950px){.version-controls{margin-left:0}}

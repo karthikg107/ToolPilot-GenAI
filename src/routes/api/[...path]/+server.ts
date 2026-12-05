@@ -66,8 +66,10 @@ const handle: RequestHandler = async ({ request, url, locals, cookies }) => {
       if (parts.length === 3 && request.method === 'POST') {
         const data = await body();
         if (parts[2] === 'preview') {
-          if (typeof data.enabled !== 'boolean') throw new ApplicationError(400, 'Enabled must be a boolean.');
-          return json(runtime.provider.preview(actor, string(data.tool, 'Tool'), data.enabled));
+          if (data.enabled !== undefined && typeof data.enabled !== 'boolean') throw new ApplicationError(400, 'Enabled must be a boolean.');
+          if (data.version !== undefined && typeof data.version !== 'string') throw new ApplicationError(400, 'Version must be a string.');
+          if (data.enabled === undefined && data.version === undefined) throw new ApplicationError(400,'Choose an availability or version change.');
+          return json(runtime.provider.preview(actor, string(data.tool, 'Tool'), data.enabled as boolean | undefined, data.version as string | undefined));
         }
         if (parts[2] === 'confirm') return json(runtime.provider.confirm(actor, string(data.previewId, 'Preview ID')));
         if (parts[2] === 'fixtures') return json(await runtime.provider.fixtures(actor, string(data.tool, 'Tool')));

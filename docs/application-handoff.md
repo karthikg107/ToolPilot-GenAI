@@ -33,7 +33,7 @@ The application reuses `createTaskApi` for task retrieval, traces/SSE and resume
 | `/api/workflows/:id/replay` | POST | `{requestKey}`; verify saved seed/hash and start under current registry |
 | `/api/compare` | GET | `left`, `right`; ownership checked on both runs |
 | `/api/registry` | GET | Registry revision and available tool definitions (administrator only) |
-| `/api/registry/preview` | POST | `{tool, enabled}`; actor-bound, expiring preview with expected revision |
+| `/api/registry/preview` | POST | `{tool, enabled?, version?}`; actor-bound, expiring preview with expected revision |
 | `/api/registry/confirm` | POST | `{previewId}`; transactional revision check, one audited change, duplicate confirmation has no duplicate effect |
 | `/api/registry/fixtures` | POST | `{tool}`; native deterministic fixtures in independent copies; task state is unchanged |
 | `/api/session` | POST | Local demo identity selection only; HTTP-only SameSite cookie |
@@ -56,7 +56,7 @@ Karthik's gate supports durable files and snapshots, but the web runtime current
 
 | Provider | Required handoff | Consumer change |
 | --- | --- | --- |
-| Dereck + Karthik | Backend versions, rollback and durable gate files are available | Integrate version-selection controls and persistent per-run gate reopening |
+| Dereck + Karthik | Backend versions, rollback and durable gate files are available | Integrate persistent per-run gate reopening |
 | Ashok | Paid model adapter and genuine model results | Keep UI/API contracts; regenerate evaluation evidence |
 | Team | Authenticated sessions and identity ownership | Replace demo-local identity resolution in `hooks.server.ts` |
 | Dereck + participants | Outside-team usability sessions | Record observations and retest a concrete improvement |
@@ -72,3 +72,7 @@ Framework configuration follows the [SvelteKit 3 migration guide](https://svelte
 ## Rollback UI completed
 
 Committed operations expose reversal eligibility. Prepare rollback starts a separate server-command run using the normal orchestrator and operation.rollback gate. It captures the current record version, shows the compensating before/after state and requires a fresh explicit confirmation. Decline/cancel performs no reversal. Original task traces remain immutable, while the native gate retains original and compensating operation/audit records. Duplicate requests return the same reversal task; duplicate confirmations cannot create duplicate effects. Unsupported, disabled, stale and already reversed operations explain why they cannot proceed. Reversal commands cannot be saved as standalone replay workflows because operation bookkeeping is deliberately absent from cloned business snapshots.
+
+## Tool version selection completed
+
+The registry lists available code-defined versions per tool. Administrators select a version, inspect the enabled/version before/after preview and confirm through RegistryService. No configuration is applied while selecting or previewing. Unknown versions and non-administrator mutations are rejected. Existing business previews pinned to a different tool version are refused without committing; fresh replays use the current registry and comparison shows its changed hash.

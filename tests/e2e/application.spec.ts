@@ -168,3 +168,36 @@ test('rollback requires a separate approval, can be declined, and reverses only 
   await expect(page.getByRole('button', { name:'Prepare rollback', exact:true })).toBeDisabled();
   await expect(page.locator('.committed-list')).toContainText('Already reversed');
 });
+
+test('administrator version selection previews before applying and appears in replay comparison', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Demo identity').selectOption('administrator');
+  await expect(page.getByLabel('Demo identity')).toHaveValue('administrator');
+  await start(page,'Refund the eligible amount for ORD-1002.');
+  await page.getByRole('button',{ name:'Decline change' }).click();
+  const originalId = page.url().split('/').at(-1);
+  await page.getByRole('button',{ name:'Save workflow', exact:true }).click();
+  await page.getByLabel('Workflow name').fill('Version comparison workflow');
+  await page.getByRole('button',{ name:'Save', exact:true }).click();
+  await expect(page.getByRole('status')).toContainText('Workflow saved');
+  await page.goto('/registry');
+  const tool = page.locator('.registry-tool').filter({ has:page.getByRole('heading',{ name:'refund.create', exact:false }) });
+  await tool.getByLabel('Version for refund.create').selectOption('1.1.0');
+  await tool.getByRole('button',{ name:'Preview version' }).click();
+  await expect(page.getByRole('dialog')).toContainText('v1.0.0');
+  await expect(page.getByRole('dialog')).toContainText('v1.1.0');
+  await page.getByRole('button',{ name:'Confirm registry change' }).click();
+  await expect(tool.getByRole('heading')).toContainText('v1.1.0');
+  await page.goto('/workflows');
+  await page.locator('.workflow-card').filter({ hasText:'Version comparison workflow' }).getByRole('button',{ name:'Replay workflow' }).click();
+  await page.getByRole('button',{ name:'Start isolated replay' }).click();
+  await expect(page.getByRole('heading',{ name:'Review the proposed change' })).toBeVisible();
+  const replayId = page.url().split('/').at(-1);
+  await page.goto(`/compare?left=${originalId}&right=${replayId}`);
+  await expect(page.locator('.differences-panel')).toContainText('Registry');
+  await page.goto('/registry');
+  await tool.getByLabel('Version for refund.create').selectOption('1.0.0');
+  await tool.getByRole('button',{ name:'Preview version' }).click();
+  await page.getByRole('button',{ name:'Confirm registry change' }).click();
+  await expect(tool.getByRole('heading')).toContainText('v1.0.0');
+});
