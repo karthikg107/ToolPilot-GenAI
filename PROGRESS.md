@@ -171,3 +171,36 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 
 **Links**
 - Commits: [a3226b4](https://github.com/karthikg107/ToolPilot-GenAI/commit/a3226b4) (request budget fix, requested amounts), [bc15578](https://github.com/karthikg107/ToolPilot-GenAI/commit/bc15578) (CI)
+
+## 2026-12-05 — Ashok (Week 2–3, replay execution)
+
+**Work completed**
+- Replay execution support (PRD §10 replay semantics, J6, FR-12), in `src/lib/server/agent/replay.ts`:
+  - **Start capture:** every task records the hash of its starting business state and the version and enabled flag of every tool. The state is stored once per hash (`agent_state_snapshots`, SQLite migration 2).
+  - **Historical replay:** returns the saved run record and trace without calling any tool.
+  - **Fresh replay:**
+    - Starts a new task (new task and run IDs) with the same input, in a sandbox gate rebuilt from the source run's recorded start state.
+    - Optional sandbox-only tool changes (disable a tool, pick a version), administrators only.
+    - Written actions need fresh approvals through the normal approval route.
+  - **Isolation:** a replay task never falls back to the live gate. If its sandbox is lost (restart), it fails with `REPLAY_SANDBOX_LOST`.
+- Adapter for Karthik's gate (`replay-sqlite-gate.ts`). It uses his `snapshotState()` and registry configuration; no gate code changed.
+- Run comparison (`src/lib/server/evaluation/compare.ts`): configuration and tool-version differences, same-start-state check, per-call outcomes, completion, latency and cost.
+- API: `POST /api/tasks/:id/replay`, `GET /api/tasks/:id/history`, `GET /api/tasks/:id/compare?with=`. `TaskView` gains `start` and `replayOf`. Wired into `npm run serve`.
+
+**Experiments/results**
+- `npm run verify`: 132 tests passing. The 13 new tests cover:
+  - start capture, and replaying from the recorded state rather than the current one
+  - new IDs and fresh approval; live state and the original trace stay unchanged
+  - J6 with `refund.create` disabled, then re-enabled at version 1.1.0
+  - visibility and permissions, lost sandboxes after a restart, and cancelling a replay whose sandbox is gone
+  - historical replay calling no handler, and declined calls in the comparison
+  - the SQLite snapshot store, canonical hashing, and the HTTP routes
+- Manual HTTP smoke test of J6 on the dev server:
+  - an operator changing tools gets `403`
+  - with refund disabled, the refund is refused and nothing is committed
+  - an unchanged replay gets a new preview and commits only in the sandbox
+  - live payments still show the single original €80 refund
+
+**Next**
+- Dereck: saved workflows and the comparison UI on top of `/replay`, `/history` and `/compare`. Please review the `RunComparison` shape.
+- Replays with a different model or prompt version, once the paid adapter exists.
