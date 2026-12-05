@@ -39,8 +39,8 @@ const handle: RequestHandler = async ({ request, url, locals, cookies }) => {
       }
       if (parts.length === 4 && parts[3] === 'context' && request.method === 'GET') return json(await runtime.context(actor, parts[2]!));
       if (parts.length === 4 && parts[3] === 'rollback' && request.method === 'POST') {
-        await runtime.task(parts[2]!, actor);
-        throw new ApplicationError(503, 'Rollback controls have not yet been integrated with operation.rollback. Nothing has been reversed.');
+        const data = await body();
+        return json(await runtime.prepareRollback(actor,parts[2]!,string(data.operationId,'Operation ID'),string(data.requestKey,'Request key')), { status:202 });
       }
       return await runtime.taskApi(request, actor);
     }

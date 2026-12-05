@@ -11,6 +11,8 @@ import { createModelAdapter } from '../agent/model';
 import { openAgentDatabase, SqliteSpendLedger, SqliteTaskStore } from '../agent/sqlite';
 import { ApplicationStore } from './store';
 import { ApplicationError, DemoProvider, seedHash } from './demo-provider';
+import { rollbackAdapter } from './rollback';
+import type { ModelAdapter } from '../agent/model/types';
 
 const unavailable: ExecutionGate = {
   registryVersion: 'demo-unavailable-after-restart', listTools: () => [],
@@ -25,6 +27,7 @@ export class ApplicationRuntime {
   readonly application: ApplicationStore;
   readonly provider: DemoProvider;
   private readonly agents = new Map<string, Orchestrator>();
+  private readonly gates = new Map<string, ExecutionGate>();
   private readonly model;
   private readonly ledger: SqliteSpendLedger;
   readonly db;
@@ -38,8 +41,8 @@ export class ApplicationRuntime {
     this.model = createModelAdapter();
   }
   close() { this.provider.close(); this.db.close(); }
-  private agent(gate: ExecutionGate) {
-    return new Orchestrator({ gate, model: this.model, store: this.store, spendLedger: this.ledger });
+  private agent(gate: ExecutionGate, model: ModelAdapter = this.model) {
+    return new Orchestrator({ gate, model, store: this.store, spendLedger: this.ledger });
   }
   async task(taskId: string, actor: Actor): Promise<TaskView> {
     const state = await (this.agents.get(taskId)?.getTask(taskId) ?? this.store.get(taskId));
@@ -68,7 +71,9 @@ export class ApplicationRuntime {
     const context: SandboxContext = { taskId, sandboxId: randomUUID(), fixtureSeed: 'seed-v1', snapshotHash: seedHash(),
       registry: { version: this.provider.version, disabledTools: registry.tools.filter(tool => !tool.enabled).map(tool => tool.name) }, sourceWorkflowId: workflow?.id };
     this.application.saveSandbox(context);
-    const agent = this.agent(this.provider.gate());
+    const gate = this.provider.gate();
+    this.gates.set(taskId, gate);
+    const agent = this.agent(gate);
     this.agents.set(taskId, agent);
     const handle = agent.beginTask({ input, actor, taskId });
     handle.completion.catch(error => console.error('Background application task failed', taskId, error));
@@ -87,6 +92,7 @@ export class ApplicationRuntime {
   async saveWorkflow(actor: Actor, taskId: string, name: string): Promise<Workflow> {
     const task = await this.task(taskId, actor);
     if (!TERMINAL_STATUSES.includes(task.status)) throw new ApplicationError(409, 'Finish or cancel the task before saving a workflow.');
+    if (this.application.sandbox(taskId)?.rollbackOfOperationId) throw new ApplicationError(409, 'Reversal commands depend on their original operation and cannot be saved as standalone replay workflows.');
     const snapshot = this.application.sandbox(taskId);
     if (!snapshot) throw new ApplicationError(409, 'This task has no captured starting snapshot. Create a fresh run first.');
     if (!name.trim() || name.trim().length > 100) throw new ApplicationError(400, 'Workflow names must contain 1–100 characters.');
@@ -109,9 +115,38 @@ export class ApplicationRuntime {
       .map(field => ({ field, left: l[field]!, right: r[field]! })) };
   }
   async context(actor: Actor, taskId: string) {
-    await this.task(taskId, actor);
+    const task = await this.task(taskId, actor);
+    const gate = this.gates.get(taskId);
     return { snapshot: this.application.sandbox(taskId), available: this.agents.has(taskId),
-      rollback: { available: false, reason: 'Rollback UI integration with operation.rollback is pending. No reversal has been performed.' } };
+      rollback: { available: !!gate, operations:task.committed.filter(operation => operation.operationId).map(operation => gate
+        ? this.provider.rollback(gate,actor,operation.operationId!)
+        : { operationId:operation.operationId!, available:false, reason:'This business sandbox is unavailable.' }) } };
+  }
+  async prepareRollback(actor: Actor, sourceId: string, operationId: string, requestKey: string): Promise<TaskView> {
+    const source = await this.task(sourceId, actor);
+    if (!TERMINAL_STATUSES.includes(source.status)) throw new ApplicationError(409,'Finish or cancel the original task before preparing a reversal.');
+    if (!source.committed.some(operation => operation.operationId === operationId)) throw new ApplicationError(404,'Operation not found in this task.');
+    if (!requestKey || requestKey.length > 200) throw new ApplicationError(400,'A request key of at most 200 characters is required.');
+    const fingerprint = createHash('sha256').update(JSON.stringify(['rollback',sourceId,operationId])).digest('hex');
+    const prior = this.db.prepare('SELECT task_id, fingerprint FROM app_task_requests WHERE owner_id=? AND request_key=?')
+      .get(actor.userId,requestKey) as { task_id:string; fingerprint:string } | undefined;
+    if (prior) {
+      if (prior.fingerprint !== fingerprint) throw new ApplicationError(409,'This request key belongs to a different task.');
+      return this.task(prior.task_id,actor);
+    }
+    const gate = this.gates.get(sourceId);
+    if (!gate) throw new ApplicationError(409,'This business sandbox is unavailable.');
+    const eligibility = this.provider.rollback(gate,actor,operationId);
+    if (!eligibility.available || eligibility.version === undefined) throw new ApplicationError(409,eligibility.reason ?? 'Reversal unavailable.');
+    const taskId = randomUUID();
+    const original = this.application.sandbox(sourceId)!;
+    this.db.prepare('INSERT INTO app_task_requests VALUES (?, ?, ?, ?)').run(actor.userId,requestKey,taskId,fingerprint);
+    this.application.saveSandbox({ ...original, taskId, continuationOfTaskId:sourceId, rollbackOfOperationId:operationId });
+    const agent = this.agent(gate,rollbackAdapter(operationId,eligibility.version));
+    this.agents.set(taskId,agent); this.gates.set(taskId,gate);
+    const handle = agent.beginTask({ input:`Reverse operation ${operationId} from task ${sourceId}.`, actor, taskId });
+    handle.completion.catch(error => console.error('Reversal task failed',taskId,error));
+    return this.task(taskId,actor);
   }
 }
 

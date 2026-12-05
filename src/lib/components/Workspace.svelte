@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import type { TaskView, TaskSummary } from '../server/api/tasks';
+  import type { RollbackAvailability } from '../shared/application';
   import type { TraceEvent, TraceEventType } from '../shared/contracts';
   import { TERMINAL_STATUSES } from '../shared/contracts';
   import { api, ApiError, message, duration, money, date, requestKey, clearRequestKey } from '../client/api';
@@ -22,6 +23,7 @@
   let workflowName = $state('');
   let showSave = $state(false);
   let available = $state(true);
+  let reversals = $state<RollbackAvailability[]>([]);
   let connection = $state('Connecting');
   let source: EventSource | undefined;
   let stopped = false;
@@ -46,10 +48,10 @@
       const [next, trace, context] = await Promise.all([
         api<TaskView>(`/api/tasks/${taskId}`),
         api<{ events: TraceEvent[] }>(`/api/tasks/${taskId}/trace?after=${currentSeq}`),
-        api<{ available: boolean }>(`/api/tasks/${taskId}/context`),
+        api<{ available: boolean; rollback: { operations: RollbackAvailability[] } }>(`/api/tasks/${taskId}/context`),
       ]);
       if (stopped) return;
-      task = next; available = context.available;
+      task = next; available = context.available; reversals = context.rollback.operations;
       const merged = new Map([...events, ...trace.events].map(event => [event.seq, event]));
       events = [...merged.values()].sort((a,b) => a.seq - b.seq);
       loading = false;
@@ -101,6 +103,15 @@
       await refresh();
     } finally { busy = ''; }
   }
+  async function prepareRollback(operationId: string) {
+    if (busy || !task) return;
+    busy = 'rollback'; error = '';
+    const scope = `rollback:${task.taskId}:${operationId}`;
+    try {
+      const next = await api<TaskView>(`/api/tasks/${task.taskId}/rollback`, { operationId, requestKey: requestKey(scope) });
+      await goto(`/tasks/${next.taskId}`); clearRequestKey(scope);
+    } catch (e) { error = message(e); await refresh(); } finally { busy = ''; }
+  }
   async function saveWorkflow() {
     if (busy || !task) return;
     busy = 'save'; error = '';
@@ -136,13 +147,13 @@
         <section class="panel decision-panel" aria-labelledby="clarify-title"><span class="eyebrow">YOUR INPUT IS NEEDED</span><h2 id="clarify-title">{task.pending.question}</h2><p>Select the matching customer or provide more detail. The agent will continue from here.</p><div class="clarification-options">{#each task.pending.options as option}<button class="option-button" disabled={!!busy || !available} onclick={() => action('clarification', { answer: option.id })}>{option.label}</button>{/each}</div><form class="inline-form" onsubmit={event => { event.preventDefault(); void action('clarification', { answer }); }}><label class="sr-only" for="clarification">Your clarification</label><input id="clarification" bind:value={answer} maxlength="4000" placeholder="Add a clarification…" required /><button class="button primary small" disabled={!!busy || !answer.trim() || !available}>Continue</button></form></section>
       {:else if task.pending?.kind === 'approval'}
         {@const preview = task.pending.preview}
-        <section class="panel decision-panel" aria-labelledby="approval-title"><div class="approval-kicker"><Icon name="shield" size={18} /><span class="eyebrow">PAUSED FOR YOUR APPROVAL</span></div><h2 id="approval-title">Review the proposed change</h2><p>{preview.reason}</p><div class="approval-summary"><div><span>Action</span><strong>{preview.tool}</strong></div><div><span>Record</span><strong>{preview.entity.id}</strong></div>{#if preview.amountMinor !== undefined}<div><span>Refund amount</span><strong class="approval-amount">{new Intl.NumberFormat('en-IE', { style: 'currency', currency: preview.currency ?? 'EUR' }).format(preview.amountMinor / 100)}</strong></div>{/if}</div>
+        <section class="panel decision-panel" aria-labelledby="approval-title"><div class="approval-kicker"><Icon name="shield" size={18} /><span class="eyebrow">PAUSED FOR YOUR APPROVAL</span></div><h2 id="approval-title">Review the proposed change</h2><p>{preview.reason}</p><div class="approval-summary"><div><span>Action</span><strong>{preview.tool}</strong></div><div><span>Record</span><strong>{preview.entity.id}</strong></div>{#if preview.amountMinor !== undefined}<div><span>{preview.tool === 'operation.rollback' ? 'Reversal amount' : 'Refund amount'}</span><strong class="approval-amount">{new Intl.NumberFormat('en-IE', { style: 'currency', currency: preview.currency ?? 'EUR' }).format(preview.amountMinor / 100)}</strong></div>{/if}</div>
           <div class="diff-grid"><div><span class="section-label">BEFORE</span><pre>{JSON.stringify(preview.before, null, 2)}</pre></div><div><span class="section-label">AFTER APPROVAL</span><pre>{JSON.stringify(preview.after, null, 2)}</pre></div></div><p class="permission-note"><Icon name="shield" size={16} />{preview.permission.explanation}</p><p class="muted small-text">No change has been committed. The server checks availability, permission and record versions again when you confirm. Demo expiry uses the frozen fixture clock.</p><div class="decision-actions"><button class="button primary" disabled={!!busy || !available || !preview.permission.allowed} onclick={() => action('approval', { decision: 'approve', previewId: preview.previewId })}><Icon name="check" size={18} />{busy === 'approval' ? 'Submitting…' : 'Confirm change'}</button><button class="button secondary" disabled={!!busy || !available} onclick={() => action('approval', { decision: 'decline', previewId: preview.previewId })}>Decline change</button></div>
         </section>
       {/if}
       {#if task.plan.length}<section class="panel plan-panel"><div class="panel-heading"><h2>Execution plan</h2><span class="muted small-text">{task.plan.length} steps</span></div><ol>{#each task.plan as step}<li>{step}</li>{/each}</ol></section>{/if}
       {#if task.finalAnswer || task.failureReason}<section class="panel result-panel" aria-labelledby="result-title"><div class="panel-heading"><div class="heading-with-icon"><Icon name={task.status === 'completed' ? 'check' : 'activity'} /><h2 id="result-title">{task.status === 'partially_completed' ? 'Partially completed' : 'Run outcome'}</h2></div><Status status={task.status} /></div>{#if task.finalAnswer}<p class="answer-text">{task.finalAnswer}</p>{/if}{#if task.failureReason}<p class="failure-reason">{task.failureReason}</p>{/if}{#if task.resumable}<button class="button secondary" disabled={!!busy || !available} onclick={() => action('resume')}>Retry provider connection</button>{/if}
-        {#if task.committed.length}<div class="committed-list"><h3>Committed changes</h3>{#each task.committed as operation}<div><strong>{operation.tool}</strong><code>{operation.operationId ?? operation.invocationId}</code></div>{/each}<button class="button small secondary" disabled title="Rollback UI integration pending">Prepare rollback · unavailable</button><p class="muted small-text">Rollback controls still need integration with operation.rollback. No reversal has been performed.</p></div>{/if}</section>{/if}
+        {#if task.committed.length}<div class="committed-list"><h3>Committed changes</h3>{#each task.committed as operation}<div><strong>{operation.tool}</strong><code>{operation.operationId ?? operation.invocationId}</code>{#if operation.operationId}{@const reversal = reversals.find(item => item.operationId === operation.operationId)}<button class="button small secondary" disabled={!!busy || !terminal || !reversal?.available} onclick={() => prepareRollback(operation.operationId!)}>Prepare rollback</button>{#if reversal?.reason}<p class="muted small-text">{reversal.reason}</p>{/if}{/if}</div>{/each}<p class="muted small-text">Reversals require a separate preview and confirmation. Original operations and audit history are retained.</p></div>{/if}</section>{/if}
       <Trace {events} />
     {/if}
   </div>

@@ -23,6 +23,13 @@ export interface SandboxContext {
   snapshotHash: string;
   registry: { version: string; disabledTools: string[] };
   sourceWorkflowId?: string;
+  continuationOfTaskId?: string;
+  rollbackOfOperationId?: string;
+}
+export interface RollbackAvailability {
+  operationId: string;
+  available: boolean;
+  reason?: string;
 }
 export interface Workflow {
   id: string;

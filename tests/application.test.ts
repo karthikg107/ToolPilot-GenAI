@@ -33,6 +33,33 @@ async function approve(app: ApplicationRuntime, task: TaskView, actor = operator
 }
 
 describe('application workflow and history services', () => {
+  it('creates a separately approved rollback, preserves the original trace and refuses a second reversal', async () => {
+    const app = setup();
+    const original = await approve(app, await settled(app, await app.start('Refund the eligible amount for ORD-1002.', operator, 'refund')));
+    const operationId = original.committed[0]!.operationId!;
+    const trace = await app.store.listTrace(original.taskId);
+    const reversal = await settled(app, await app.prepareRollback(operator,original.taskId,operationId,'reverse'));
+    expect(reversal.pending?.kind === 'approval' && reversal.pending.preview.tool).toBe('operation.rollback');
+    expect(reversal.committed).toHaveLength(0);
+    const duplicate = await app.prepareRollback(operator,original.taskId,operationId,'reverse');
+    expect(duplicate.taskId).toBe(reversal.taskId);
+    await expect(app.prepareRollback(admin,original.taskId,operationId,'stolen')).rejects.toMatchObject({ status:404 });
+    await expect(app.saveWorkflow(operator,reversal.taskId,'Unsafe standalone reversal')).rejects.toMatchObject({ status:409 });
+    const done = await approve(app,reversal);
+    expect(done.finalAnswer).toContain('Reversal completed');
+    expect(done.committed).toHaveLength(1);
+    expect(await app.store.listTrace(original.taskId)).toEqual(trace);
+    await expect(app.prepareRollback(operator,original.taskId,operationId,'again')).rejects.toThrow('Already reversed');
+    const context = await app.context(operator,original.taskId);
+    expect(context.rollback.operations[0]?.available).toBe(false);
+  });
+  it('refuses rollback when disabled and does not create an alternate mutation', async () => {
+    const app = setup();
+    const original = await approve(app, await settled(app, await app.start('Refund the eligible amount for ORD-1002.', operator, 'refund-disabled')));
+    app.provider.confirm(admin,app.provider.preview(admin,'operation.rollback',false).previewId);
+    await expect(app.prepareRollback(operator,original.taskId,original.committed[0]!.operationId!,'reverse-disabled')).rejects.toThrow('disabled');
+    expect((await app.task(original.taskId,operator)).committed).toHaveLength(1);
+  });
   it('creates an evidence-backed read run and retains its full trace', async () => {
     const app = setup();
     const run = await settled(app, await app.start('For ORD-1001 show invoice total, payments and net paid.', operator, 'read'));

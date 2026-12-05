@@ -29,7 +29,7 @@ test('J2: approval binds to the displayed preview and double clicks commit once'
   await expect(page.getByRole('heading', { name:'Run outcome' })).toBeVisible();
   await expect(page.locator('.committed-list>div')).toHaveCount(1);
   await expect(page.locator('.run-stats')).toContainText('Committed changes1');
-  await expect(page.getByRole('button', { name:/Prepare rollback/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name:/Prepare rollback/ })).toBeEnabled();
 });
 
 test('a declined preview creates no changes', async ({ page }) => {
@@ -145,4 +145,26 @@ test('mobile workspace is usable without horizontal overflow', async ({ page }) 
   await page.screenshot({ path:'test-results/workspace-mobile.png', fullPage:true });
   await page.setViewportSize({ width:1440, height:1000 });
   await page.screenshot({ path:'test-results/workspace-desktop.png', fullPage:true });
+});
+
+
+test('rollback requires a separate approval, can be declined, and reverses only once', async ({ page }) => {
+  await start(page, 'Refund the eligible amount for ORD-1002.');
+  await page.getByRole('button', { name:'Confirm change', exact:true }).click();
+  await expect(page.getByRole('heading', { name:'Run outcome' })).toBeVisible();
+  const original = page.url();
+  await page.getByRole('button', { name:'Prepare rollback', exact:true }).click();
+  await expect(page).not.toHaveURL(original);
+  await expect(page.getByRole('heading', { name:'Review the proposed change' })).toBeVisible();
+  await expect(page.locator('.approval-summary')).toContainText('operation.rollback');
+  await page.getByRole('button', { name:'Decline change' }).click();
+  await expect(page.locator('.answer-text')).toContainText('No reversal was committed');
+  await page.goto(original);
+  await page.getByRole('button', { name:'Prepare rollback', exact:true }).click();
+  await page.getByRole('button', { name:'Confirm change', exact:true }).evaluate(button => { (button as HTMLButtonElement).click(); (button as HTMLButtonElement).click(); });
+  await expect(page.locator('.answer-text')).toContainText('Reversal completed');
+  await expect(page.locator('.committed-list>div')).toHaveCount(1);
+  await page.goto(original);
+  await expect(page.getByRole('button', { name:'Prepare rollback', exact:true })).toBeDisabled();
+  await expect(page.locator('.committed-list')).toContainText('Already reversed');
 });

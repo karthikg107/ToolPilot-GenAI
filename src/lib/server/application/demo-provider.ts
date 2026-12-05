@@ -1,7 +1,7 @@
 /** Application integration with Karthik's registry services and real execution gate. */
 import type { Actor } from '../../shared/contracts';
 import type { ExecutionGate } from '../../shared/gate';
-import type { RegistryChange, RegistryView } from '../../shared/application';
+import type { RegistryChange, RegistryView, RollbackAvailability } from '../../shared/application';
 import { SqliteExecutionGate, RegistryError, seedSnapshot, hashSnapshot } from '../tools';
 import type { ApplicationStore } from './store';
 
@@ -16,6 +16,7 @@ const inspector: Actor = { userId: 'registry-inspector', role: 'administrator' }
 export class DemoProvider {
   private readonly master: SqliteExecutionGate;
   private readonly gates = new Set<SqliteExecutionGate>();
+  private readonly delegates = new WeakMap<ExecutionGate, SqliteExecutionGate>();
   constructor(_store: ApplicationStore, registryPath?: string) {
     this.master = new SqliteExecutionGate({ dbPath: registryPath });
   }
@@ -24,7 +25,7 @@ export class DemoProvider {
   registry(): RegistryView {
     return { mode:'demo', revision:this.auditCount+1, version:this.version,
       tools:this.master.registry.list(inspector).map(entry => entry.definition),
-      capabilities:{ fixtureTests:true, versionSelection:false, rollback:false } };
+      capabilities:{ fixtureTests:true, versionSelection:false, rollback:true } };
   }
   gate(): ExecutionGate {
     const entries = this.master.registry.list(inspector);
@@ -39,12 +40,27 @@ export class DemoProvider {
       for (const entry of this.master.registry.list(inspector)) update.run(entry.activeVersion, entry.enabled ? 1:0, entry.name);
     };
     const provider = this;
-    return {
+    const gate: ExecutionGate = {
       get registryVersion() { return provider.version; },
       listTools:actor => { sync(); return delegate.listTools(actor); },
       dispatch:invocation => { sync(); return delegate.dispatch(invocation); },
       decide:args => { sync(); return delegate.decide(args); },
     };
+    this.delegates.set(gate, delegate);
+    return gate;
+  }
+  rollback(gate: ExecutionGate, actor: Actor, operationId: string): RollbackAvailability & { version?: number } {
+    const delegate = this.delegates.get(gate);
+    if (!delegate) return { operationId, available:false, reason:'This business sandbox is unavailable.' };
+    const operation = delegate.db.prepare('SELECT actor_user_id, tool, entity_id, rolled_back_by FROM gate_operations WHERE operation_id=?')
+      .get(operationId) as { actor_user_id:string; tool:string; entity_id:string; rolled_back_by:string | null } | undefined;
+    if (!operation || operation.actor_user_id !== actor.userId) throw new ApplicationError(404,'Operation not found.');
+    if (operation.rolled_back_by) return { operationId, available:false, reason:`Already reversed by ${operation.rolled_back_by}.` };
+    if (!['refund.create','order.update_status'].includes(operation.tool)) return { operationId, available:false, reason:'This action does not support reversal.' };
+    if (!this.registry().tools.find(tool => tool.name === 'operation.rollback')?.enabled) return { operationId, available:false, reason:'The administrator disabled operation.rollback.' };
+    const order = delegate.repo.visibleOrder(actor, operation.entity_id);
+    if (!order) throw new ApplicationError(404,'Record not found.');
+    return { operationId, available:true, version:order.version };
   }
   preview(actor: Actor, name: string, enabled: boolean): RegistryChange {
     try {

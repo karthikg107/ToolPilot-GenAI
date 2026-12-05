@@ -201,3 +201,10 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 **Remaining application integration**
 - The backend now provides versions, rollback and durable gate files. Version-selection/rollback controls and persistent per-run reopening remain UI/runtime integration tasks. The current web runtime deliberately retains independent in-memory gates and refuses lost pending approvals after restart.
 - Paid adapter, real authentication, private evaluation after freeze and outside-team usability sessions remain pending.
+
+## 2026-12-05 — Dereck (rollback application feature)
+
+- Integrated supported operation rollback through a separate traced server-command task in the original sandbox. Current record versions and native eligibility are checked; every reversal requires its own bound preview and explicit approval.
+- Added per-operation controls, actionable unavailable/already-reversed messages, decline/cancel behavior, request deduplication and preserved original trace/audit history. Standalone replay of operation-dependent reversal commands is refused.
+- Validation: `npm run verify` passes 134 tests; all 10 Playwright journeys pass, including decline, fresh reversal confirmation, duplicate clicks and a refused second reversal.
+- Commit and push this feature before starting tool-version selection, per AGENTS.md.

@@ -13,7 +13,7 @@ Use Node 22.17+, `npm install`, then `npm run dev`. Open the printed local URL. 
 
 1. Start **Prepare a refund** (ORD-1002).
 2. Inspect the €80 preview, target record, before/after state and permission. Committed changes must still be zero.
-3. Choose **Confirm change**. Verify exactly one operation and one committed change. The rollback control explains the missing service.
+3. Choose **Confirm change**. Verify exactly one operation and one committed change. Choose Prepare rollback to open a separate reversal task. Review its before/after preview and confirm or decline; the original operation and trace remain saved.
 4. Start a fresh refund task and choose **Decline change**. Verify no mutation.
 5. To demonstrate conflict handling, open a pending task in two tabs, approve in one, then submit the stale preview in the other. The stale tab should explain the conflict and refresh to the retained outcome.
 
@@ -32,7 +32,7 @@ Use Node 22.17+, `npm install`, then `npm run dev`. Open the printed local URL. 
 4. Replay the saved workflow. Review the replay dialog. The run uses the captured starting fixture and current registry; it must not commit the disabled action.
 5. Open **Compare runs**, selecting the saved original and replay. Inspect the different registry revision, call count, outcome and traces.
 6. Re-enable `refund.create` using a fresh registry preview. Replay again and verify a fresh €80 approval is required.
-7. The backend now supports selectable versions and rollback, but their UI controls still need integration. Do not present them as completed.
+7. Rollback controls are integrated. Tool version selection remains the next application feature. Do not present them as completed.
 
 ## Reproduce checks
 

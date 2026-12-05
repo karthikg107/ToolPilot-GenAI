@@ -28,7 +28,7 @@ The application reuses `createTaskApi` for task retrieval, traces/SSE and resume
 | --- | --- | --- |
 | `/api/tasks` | POST | `{input, requestKey}`; start a fresh sandbox, return TaskView |
 | `/api/tasks/:id/context` | GET | Starting fixture context, sandbox availability and rollback capability |
-| `/api/tasks/:id/rollback` | POST | Explicit 503 until the real rollback service exists; never claims a reversal |
+| `/api/tasks/:id/rollback` | POST | `{operationId, requestKey}` creates a separate reversal task in the same business sandbox; requires fresh approval |
 | `/api/workflows` | GET / POST | List caller-owned workflows / save `{taskId, name}` from a terminal run |
 | `/api/workflows/:id/replay` | POST | `{requestKey}`; verify saved seed/hash and start under current registry |
 | `/api/compare` | GET | `left`, `right`; ownership checked on both runs |
@@ -56,7 +56,7 @@ Karthik's gate supports durable files and snapshots, but the web runtime current
 
 | Provider | Required handoff | Consumer change |
 | --- | --- | --- |
-| Dereck + Karthik | Backend versions, rollback and durable gate files are available | Integrate version-selection/rollback controls and persistent per-run gate reopening |
+| Dereck + Karthik | Backend versions, rollback and durable gate files are available | Integrate version-selection controls and persistent per-run gate reopening |
 | Ashok | Paid model adapter and genuine model results | Keep UI/API contracts; regenerate evaluation evidence |
 | Team | Authenticated sessions and identity ownership | Replace demo-local identity resolution in `hooks.server.ts` |
 | Dereck + participants | Outside-team usability sessions | Record observations and retest a concrete improvement |
@@ -68,3 +68,7 @@ Shared contracts and the agent's eight-model-request budget were not changed. Th
 `npm run verify` covers the original agent suites plus application ownership, request deduplication, snapshot isolation, replay approvals, registry authorization, stale/idempotent changes, isolated fixtures, disabled pending actions and restart behavior. `npm run test:e2e` covers real browser interaction; `npm run build` creates the standalone Node build. See `docs/evaluation-report.md` for the separate, intentionally non-perfect mock scenario results.
 
 Framework configuration follows the [SvelteKit 3 migration guide](https://svelte.dev/docs/kit/migrating-to-sveltekit-3): Vite plugin configuration, `#lib` imports and `$app/tsconfig`. Dependencies are pinned and the lockfile is included.
+
+## Rollback UI completed
+
+Committed operations expose reversal eligibility. Prepare rollback starts a separate server-command run using the normal orchestrator and operation.rollback gate. It captures the current record version, shows the compensating before/after state and requires a fresh explicit confirmation. Decline/cancel performs no reversal. Original task traces remain immutable, while the native gate retains original and compensating operation/audit records. Duplicate requests return the same reversal task; duplicate confirmations cannot create duplicate effects. Unsupported, disabled, stale and already reversed operations explain why they cannot proceed. Reversal commands cannot be saved as standalone replay workflows because operation bookkeeping is deliberately absent from cloned business snapshots.
