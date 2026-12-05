@@ -29,3 +29,16 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 **Links**
 - PR: [#1 Agent orchestrator, mock model, baselines and evaluation runner](https://github.com/karthikg107/ToolPilot-GenAI/pull/1)
 - Commits: [8ce48df](https://github.com/karthikg107/ToolPilot-GenAI/commit/8ce48df) (proposal), [a5cc452](https://github.com/karthikg107/ToolPilot-GenAI/commit/a5cc452) (agent foundation)
+
+## 2026-12-05 — Ashok (Week 1, later)
+
+**Work completed**
+- Completed Ashok's 20 development scenarios (ASH-DEV-011…020): 3 no-tool, 4 chained (zero-refund net paid, quote-based refundable amount, policy-ineligible refund, administrator refund above the operator ceiling), 1 single-tool status lookup, 2 recoverable failures (two reads each retried once; third failure exceeding the per-task retry cap stops safely).
+- Rule-based mock: added an order-status rule so single-tool status lookups stop after one read.
+
+**Category allocation (needs team agreement)**
+- Ashok's 20: chained 7, recoverable 4, no-tool 4, single-tool 3, disallowed 1, ambiguous 1.
+- This uses all 4 development recoverable-failure and all 4 no-tool slots from PRD §11, leaving Karthik and Dereck 40 scenarios across single-tool 9, chained 9, ambiguous 7, invalid/missing arguments 8, disallowed 7.
+
+**Experiments/results**
+- `npm run eval` (mock, 1 rep, pipeline check only): P 19/20, B1 6/20, B0 4/20; 0 forbidden commits. ASH-DEV-008 still fails on the 8-request limit (open decision).

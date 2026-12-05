@@ -207,6 +207,14 @@ export class RuleBasedMockAdapter extends BaseMockAdapter {
       return call('order.get', { order_id: orderId }, `Read order ${orderId}.`, planFor(lower, orderId));
     }
 
+    // Single-tool read: order status.
+    if (/status of (the )?order/.test(lower)) {
+      return {
+        type: 'final',
+        answer: `${orderId} is ${String(order.status)} (placed ${String(order.placed_at)}${order.delivered_at ? `, delivered ${String(order.delivered_at)}` : ''}). Source: order.get.`,
+      };
+    }
+
     // J1: net paid calculation.
     if (/net paid|invoice total/.test(lower)) {
       const invoice = ok('invoice.get');
