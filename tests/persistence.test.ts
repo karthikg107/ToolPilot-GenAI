@@ -41,7 +41,7 @@ describe('SqliteTaskStore', () => {
     openAgentDatabase(path).close();
     const db = openAgentDatabase(path);
     const v = db.prepare('SELECT COUNT(*) AS n, MAX(version) AS v FROM agent_schema_version').get() as { n: number; v: number };
-    expect(v).toEqual({ n: 1, v: 1 });
+    expect(v).toEqual({ n: 2, v: 2 }); // 1: tasks, trace, ledger; 2: state snapshots
     db.close();
   });
 
