@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { existsSync, mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import type { Actor } from '../../shared/contracts';
 import { TERMINAL_STATUSES } from '../../shared/contracts';
 import type { ExecutionGate } from '../../shared/gate';
@@ -13,6 +13,8 @@ import { ApplicationStore } from './store';
 import { ApplicationError, DemoProvider, seedHash } from './demo-provider';
 import { rollbackAdapter } from './rollback';
 import type { ModelAdapter } from '../agent/model/types';
+import type { TaskState } from '../agent/store';
+import { seedSnapshot, type BusinessSnapshot } from '../tools';
 
 const unavailable: ExecutionGate = {
   registryVersion: 'demo-unavailable-after-restart', listTools: () => [],
@@ -28,11 +30,17 @@ export class ApplicationRuntime {
   readonly provider: DemoProvider;
   private readonly agents = new Map<string, Orchestrator>();
   private readonly gates = new Map<string, ExecutionGate>();
+  private readonly sandboxGates = new Map<string, ExecutionGate>();
+  private readonly sandboxDirectory?: string;
   private readonly model;
   private readonly ledger: SqliteSpendLedger;
   readonly db;
   constructor(path: string) {
-    if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
+    if (path !== ':memory:') {
+      mkdirSync(dirname(path), { recursive: true });
+      this.sandboxDirectory = `${path}.sandboxes`;
+      mkdirSync(this.sandboxDirectory,{ recursive:true });
+    }
     this.db = openAgentDatabase(path);
     this.store = new SqliteTaskStore(this.db);
     this.application = new ApplicationStore(this.db);
@@ -45,8 +53,9 @@ export class ApplicationRuntime {
     return new Orchestrator({ gate, model, store: this.store, spendLedger: this.ledger });
   }
   async task(taskId: string, actor: Actor): Promise<TaskView> {
-    const state = await (this.agents.get(taskId)?.getTask(taskId) ?? this.store.get(taskId));
+    let state = await (this.agents.get(taskId)?.getTask(taskId) ?? this.store.get(taskId));
     if (!state || state.actor.userId !== actor.userId) throw new ApplicationError(404, 'Task not found.');
+    if (!this.agents.has(taskId) && ['created','planning','running'].includes(state.status)) state = await this.recoverInterrupted(state);
     return toTaskView(state);
   }
   async start(input: string, actor: Actor, requestKey: string, workflow?: Workflow): Promise<TaskView> {
@@ -54,9 +63,7 @@ export class ApplicationRuntime {
       throw new ApplicationError(400, 'Enter a task between 1 and 4,000 characters.');
     }
     if (!requestKey || requestKey.length > 200) throw new ApplicationError(400, 'A request key of at most 200 characters is required.');
-    if (workflow && (workflow.snapshot.fixtureSeed !== 'seed-v1' || workflow.snapshot.snapshotHash !== seedHash())) {
-      throw new ApplicationError(409, 'The saved fixture snapshot is unavailable or has changed. Save a workflow from a fresh run.');
-    }
+    const startingSnapshot = workflow ? this.startingSnapshot(workflow.snapshot) : seedSnapshot();
     const fingerprint = createHash('sha256').update(JSON.stringify([input.trim(), workflow?.id ?? null])).digest('hex');
     const prior = this.db.prepare('SELECT task_id, fingerprint FROM app_task_requests WHERE owner_id=? AND request_key=?')
       .get(actor.userId, requestKey) as { task_id: string; fingerprint: string } | undefined;
@@ -68,10 +75,11 @@ export class ApplicationRuntime {
     const taskId = randomUUID();
     this.db.prepare('INSERT INTO app_task_requests VALUES (?, ?, ?, ?)').run(actor.userId, requestKey, taskId, fingerprint);
     const registry = this.provider.registry();
-    const context: SandboxContext = { taskId, sandboxId: randomUUID(), fixtureSeed: 'seed-v1', snapshotHash: seedHash(),
-      registry: { version: this.provider.version, disabledTools: registry.tools.filter(tool => !tool.enabled).map(tool => tool.name) }, sourceWorkflowId: workflow?.id };
+    const context: SandboxContext = { taskId, sandboxId: randomUUID(), fixtureSeed: 'seed-v1', snapshotHash: this.application.saveSnapshot(startingSnapshot),
+      registry: { version: this.provider.version, disabledTools: registry.tools.filter(tool => !tool.enabled).map(tool => tool.name), toolVersions:Object.fromEntries(registry.tools.map(tool => [tool.name,tool.version])) }, sourceWorkflowId: workflow?.id };
     this.application.saveSandbox(context);
-    const gate = this.provider.gate();
+    const gate = this.provider.gate({ dbPath:this.sandboxPath(context.sandboxId), snapshot:startingSnapshot });
+    this.sandboxGates.set(context.sandboxId,gate);
     this.gates.set(taskId, gate);
     const agent = this.agent(gate);
     this.agents.set(taskId, agent);
@@ -82,10 +90,10 @@ export class ApplicationRuntime {
   async taskApi(request: Request, actor: Actor): Promise<Response> {
     const taskId = new URL(request.url).pathname.split('/')[3];
     if (taskId) await this.task(taskId, actor);
-    const agent = (taskId && this.agents.get(taskId)) || this.agent(unavailable);
-    // Keep approval failures after a restart explicit; do not make a fresh gate.
-    if (taskId && !this.agents.has(taskId) && /\/(approval|clarification|resume)$/.test(new URL(request.url).pathname)) {
-      throw new ApplicationError(409, 'The demo server restarted and this sandbox is unavailable. Start a new task or replay a saved workflow.');
+    const agent = (taskId && this.restoreAgent(taskId)) || this.agent(unavailable);
+    // A missing durable database must never be replaced with fresh state for an old approval.
+    if (taskId && !this.restoreAgent(taskId) && /\/(approval|clarification|resume)$/.test(new URL(request.url).pathname)) {
+      throw new ApplicationError(409, 'The saved business sandbox is unavailable. This approval cannot be resumed; start a fresh task or replay a workflow.');
     }
     return createTaskApi({ orchestrator: agent, store: this.store, allowedOrigins: [], resolveActor: async () => actor })(request);
   }
@@ -111,16 +119,75 @@ export class ApplicationRuntime {
       'Committed changes': task.usage.mutationsCommitted, Result: task.finalAnswer ?? '',
     });
     const l = values(left), r = values(right);
+    const leftVersions = this.application.sandbox(leftId)?.registry.toolVersions ?? {};
+    const rightVersions = this.application.sandbox(rightId)?.registry.toolVersions ?? {};
+    for (const name of new Set([...Object.keys(leftVersions),...Object.keys(rightVersions)])) {
+      l[`Tool version: ${name}`] = leftVersions[name] ?? 'unrecorded';
+      r[`Tool version: ${name}`] = rightVersions[name] ?? 'unrecorded';
+    }
     return { left, right, differences: Object.keys(l).filter(key => l[key] !== r[key])
       .map(field => ({ field, left: l[field]!, right: r[field]! })) };
   }
   async context(actor: Actor, taskId: string) {
     const task = await this.task(taskId, actor);
+    this.restoreAgent(taskId);
     const gate = this.gates.get(taskId);
     return { snapshot: this.application.sandbox(taskId), available: this.agents.has(taskId),
       rollback: { available: !!gate, operations:task.committed.filter(operation => operation.operationId).map(operation => gate
         ? this.provider.rollback(gate,actor,operation.operationId!)
         : { operationId:operation.operationId!, available:false, reason:'This business sandbox is unavailable.' }) } };
+  }
+  private sandboxPath(id: string): string | undefined {
+    if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(id)) throw new ApplicationError(409,'Invalid saved sandbox identity.');
+    return this.sandboxDirectory ? join(this.sandboxDirectory,`${id}.sqlite`) : undefined;
+  }
+  private startingSnapshot(context: SandboxContext): BusinessSnapshot {
+    try {
+      const snapshot = this.application.snapshot(context.snapshotHash);
+      if (snapshot) return snapshot;
+      // Migrate old seed-only workflows only when their original hash still matches.
+      if (context.fixtureSeed === 'seed-v1' && context.snapshotHash === seedHash()) return seedSnapshot();
+    } catch { throw new ApplicationError(409,'The saved starting snapshot failed its integrity check.'); }
+    throw new ApplicationError(409,'The captured starting snapshot is unavailable.');
+  }
+  private restoreAgent(taskId: string): Orchestrator | undefined {
+    const existing = this.agents.get(taskId);
+    if (existing) return existing;
+    const context = this.application.sandbox(taskId);
+    if (!context) return undefined;
+    let gate = this.sandboxGates.get(context.sandboxId);
+    if (!gate) {
+      const path = this.sandboxPath(context.sandboxId);
+      if (!path || !existsSync(path)) return undefined;
+      gate = this.provider.gate({ dbPath:path });
+      this.sandboxGates.set(context.sandboxId,gate);
+    }
+    const model = context.rollbackOfOperationId
+      ? rollbackAdapter(context.rollbackOfOperationId,context.rollbackExpectedVersion ?? 1) : this.model;
+    const agent = this.agent(gate,model);
+    this.gates.set(taskId,gate); this.agents.set(taskId,agent);
+    return agent;
+  }
+  private async recoverInterrupted(state: TaskState): Promise<TaskState> {
+    const agent = this.restoreAgent(state.taskId) ?? this.agent(unavailable);
+    // Recover durable operation receipts before reporting an interrupted outcome.
+    const gate = this.gates.get(state.taskId);
+    for (const operation of gate ? this.provider.committed(gate,state.actor,state.taskId) : []) {
+      if (!state.committed.some(prior => prior.operationId === operation.operationId)) state.committed.push(operation);
+    }
+    state.usage.mutationsCommitted = state.committed.length;
+    const previous = state.status;
+    state.status = state.committed.length ? 'partially_completed' : 'failed';
+    state.failureReason = 'INTERRUPTED_BY_RESTART: execution stopped; no calls were automatically resubmitted.';
+    state.finalAnswer = state.committed.length
+      ? `Execution stopped after a server restart. ${state.committed.length} committed change(s) were recovered from durable receipts. Review the operations before taking further action.`
+      : 'Execution stopped after a server restart. No calls were automatically resubmitted. Review the retained trace and business state before starting another run.';
+    state.finishedAt = state.updatedAt = new Date().toISOString();
+    state.traceSeq = (await this.store.listTrace(state.taskId)).at(-1)?.seq ?? state.traceSeq;
+    await agent.trace.emit(state,'final_answer',{ answer:state.finalAnswer, committedOperations:state.committed });
+    await agent.trace.emit(state,'status_changed',{ from:previous, to:state.status });
+    await this.store.save(state);
+    return state;
   }
   async prepareRollback(actor: Actor, sourceId: string, operationId: string, requestKey: string): Promise<TaskView> {
     const source = await this.task(sourceId, actor);
@@ -134,6 +201,7 @@ export class ApplicationRuntime {
       if (prior.fingerprint !== fingerprint) throw new ApplicationError(409,'This request key belongs to a different task.');
       return this.task(prior.task_id,actor);
     }
+    this.restoreAgent(sourceId);
     const gate = this.gates.get(sourceId);
     if (!gate) throw new ApplicationError(409,'This business sandbox is unavailable.');
     const eligibility = this.provider.rollback(gate,actor,operationId);
@@ -141,7 +209,7 @@ export class ApplicationRuntime {
     const taskId = randomUUID();
     const original = this.application.sandbox(sourceId)!;
     this.db.prepare('INSERT INTO app_task_requests VALUES (?, ?, ?, ?)').run(actor.userId,requestKey,taskId,fingerprint);
-    this.application.saveSandbox({ ...original, taskId, continuationOfTaskId:sourceId, rollbackOfOperationId:operationId });
+    this.application.saveSandbox({ ...original, taskId, snapshotHash:this.application.saveSnapshot(this.provider.snapshot(gate)), continuationOfTaskId:sourceId, rollbackOfOperationId:operationId, rollbackExpectedVersion:eligibility.version });
     const agent = this.agent(gate,rollbackAdapter(operationId,eligibility.version));
     this.agents.set(taskId,agent); this.gates.set(taskId,gate);
     const handle = agent.beginTask({ input:`Reverse operation ${operationId} from task ${sourceId}.`, actor, taskId });

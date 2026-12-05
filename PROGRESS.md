@@ -215,3 +215,12 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 - Rejected unsupported versions/non-administrator changes; checked that pending business approvals pinned to an old version fail safely. Fresh replay and run comparison expose the new registry configuration.
 - Validation: `npm run verify` passes 135 tests; all 11 browser journeys pass, including version preview/confirmation and replay comparison. The native version-change rejection code is APPROVAL_INVALID and is asserted with its actionable message.
 - Commit and push before starting durable task state and captured snapshot replay.
+
+## 2026-12-05 — Dereck (durable sandbox and captured replay feature)
+
+- Persisted one real business database per sandbox, including pending quotes, previews, operations and signing secrets. Pending approvals/clarifications and reversal commands reopen the same sandbox after process restart.
+- Captured full initial business snapshots server-side with integrity-checked hashes. Replay loads captured content independently of seed changes, creates fresh bookkeeping/approvals and retains source state. Restricted snapshot bodies are never exposed by the context endpoint.
+- Interrupted active runs recover durable operation receipts and stop as failed/partially completed without automatically repeating calls. Missing sandbox files are refused rather than reseeded for old approvals.
+- Captured per-tool versions and added readable tool-version differences to run comparison.
+- Validation: `npm run verify` passes 138 tests. All 12 browser journeys pass, including a dedicated process that is actually stopped and restarted twice while a refund and reversal await approval. The existing 11 UI journeys also remain passing.
+- Commit and push before starting the final review/evidence preparation feature.

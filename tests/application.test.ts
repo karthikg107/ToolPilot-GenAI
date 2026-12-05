@@ -7,6 +7,7 @@ import type { ExecutionGate } from '../src/lib/shared/gate';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { seedSnapshot } from '../src/lib/server/tools';
 
 const operator: Actor = { userId: 'app-operator', role: 'operator' };
 const admin: Actor = { userId: 'app-admin', role: 'administrator' };
@@ -33,6 +34,56 @@ async function approve(app: ApplicationRuntime, task: TaskView, actor = operator
 }
 
 describe('application workflow and history services', () => {
+  it('replays a captured non-default snapshot without depending on the current seed', async () => {
+    const app = setup();
+    const source = await approve(app,await settled(app,await app.start('Refund the eligible amount for ORD-1002.',operator,'snapshot-source')));
+    const workflow = await app.saveWorkflow(operator,source.taskId,'Captured non-default fixture');
+    const snapshot = seedSnapshot();
+    snapshot.payments.find(payment => payment.order_id === 'ORD-1002')!.amount_minor = 10000;
+    workflow.snapshot.snapshotHash = app.application.saveSnapshot(snapshot);
+    const replay = await settled(app,await app.start(workflow.input,operator,'custom-snapshot',workflow));
+    expect(replay.pending?.kind === 'approval' && replay.pending.preview.amountMinor).toBe(9000);
+    expect(replay.committed).toHaveLength(0);
+    expect((await app.task(source.taskId,operator)).committed).toEqual(source.committed);
+  });
+  it('resumes a pending reversal after restart and recovers interrupted commit receipts', async () => {
+    const directory = mkdtempSync(join(tmpdir(),'toolpilot-durable-'));
+    const path = join(directory,'application.sqlite');
+    let app = new ApplicationRuntime(path);
+    try {
+      const source = await approve(app,await settled(app,await app.start('Refund the eligible amount for ORD-1002.',operator,'durable-refund')));
+      const reversal = await settled(app,await app.prepareRollback(operator,source.taskId,source.committed[0]!.operationId!,'durable-reversal'));
+      app.close(); app = new ApplicationRuntime(path);
+      const done = await approve(app,reversal);
+      expect(done.finalAnswer).toContain('Reversal completed');
+      expect((await app.context(operator,source.taskId)).rollback.operations[0]?.available).toBe(false);
+      // Simulate a crash after the gate commit but before the task checkpoint.
+      const checkpoint = (await app.store.get(done.taskId))!;
+      checkpoint.status = 'running'; checkpoint.committed = []; checkpoint.usage.mutationsCommitted = 0;
+      await app.store.save(checkpoint);
+      app.close(); app = new ApplicationRuntime(path);
+      const recovered = await app.task(done.taskId,operator);
+      expect(recovered.status).toBe('partially_completed');
+      expect(recovered.committed).toHaveLength(1);
+      expect(recovered.failureReason).toContain('INTERRUPTED_BY_RESTART');
+      expect((await app.store.listTrace(done.taskId)).at(-1)?.data.to).toBe('partially_completed');
+    } finally { app.close(); rmSync(directory,{ recursive:true, force:true }); }
+  });
+  it('never recreates a missing sandbox for an old approval', async () => {
+    const directory = mkdtempSync(join(tmpdir(),'toolpilot-missing-'));
+    const path = join(directory,'application.sqlite');
+    let app = new ApplicationRuntime(path);
+    try {
+      const pending = await settled(app,await app.start('Refund the eligible amount for ORD-1002.',operator,'missing'));
+      const context = app.application.sandbox(pending.taskId)!;
+      app.close();
+      rmSync(join(`${path}.sandboxes`,`${context.sandboxId}.sqlite`));
+      app = new ApplicationRuntime(path);
+      expect((await app.context(operator,pending.taskId)).available).toBe(false);
+      const request = new Request(`http://localhost/api/tasks/${pending.taskId}/approval`,{ method:'POST' });
+      await expect(app.taskApi(request,operator)).rejects.toMatchObject({ status:409 });
+    } finally { app.close(); rmSync(directory,{ recursive:true, force:true }); }
+  });
   it('creates a separately approved rollback, preserves the original trace and refuses a second reversal', async () => {
     const app = setup();
     const original = await approve(app, await settled(app, await app.start('Refund the eligible amount for ORD-1002.', operator, 'refund')));
@@ -126,7 +177,7 @@ describe('application workflow and history services', () => {
     workflow.snapshot.snapshotHash = 'tampered';
     await expect(app.start(workflow.input, operator, 'tampered', workflow)).rejects.toMatchObject({ status:409 });
   });
-  it('retains workflow history after restart without reusing lost sandbox state', async () => {
+  it('resumes a pending approval from the original durable sandbox after restart', async () => {
     const directory = mkdtempSync(join(tmpdir(), 'toolpilot-restart-'));
     const path = join(directory, 'application.sqlite');
     let app = new ApplicationRuntime(path);
@@ -137,11 +188,10 @@ describe('application workflow and history services', () => {
       app.close();
       app = new ApplicationRuntime(path);
       expect(app.application.workflows(operator.userId)[0]?.id).toBe(workflow.id);
-      expect((await app.context(operator, pending.taskId)).available).toBe(false);
-      const approval = new Request(`http://localhost/api/tasks/${pending.taskId}/approval`, {
-        method:'POST', headers:{ origin:'http://localhost', 'content-type':'application/json' }, body:JSON.stringify({ decision:'approve' }),
-      });
-      await expect(app.taskApi(approval, operator)).rejects.toMatchObject({ status:409 });
+      expect((await app.context(operator, pending.taskId)).available).toBe(true);
+      const done = await approve(app,pending);
+      expect(done.committed).toHaveLength(1);
+      expect(done.finalAnswer).toContain('€80.00');
       const replay = await settled(app, await app.start(workflow.input, operator, 'fresh', workflow));
       expect(replay.status).toBe('completed');
       expect(replay.runId).not.toBe(read.runId);

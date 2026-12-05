@@ -16,7 +16,7 @@ A bounded, observable tool-using agent for **simulated** customer-support operat
 | Tool registry (15 tools), SQLite business state, execution gate, approvals/idempotency, rollback, registry admin services, snapshot/clone | Implemented (Karthik); see [`docs/tools-and-database.md`](docs/tools-and-database.md) |
 | BFCL dataset/license review | Done (Karthik); see [`docs/dataset-and-license-review.md`](docs/dataset-and-license-review.md) |
 | Web UI, run history, clarification/approval, trace | Implemented (Dereck), with browser tests |
-| Administration, saved workflows, isolated replay/compare | Implemented on the real execution gate and registry services; version-selection and rollback UI integration pending |
+| Administration, saved workflows, isolated replay/compare | Implemented on the real execution gate and registry services; version selection, rollback, durable tasks and captured snapshots integrated |
 | Evaluation runner + development scenarios | Implemented; all three members’ 60 dev scenarios done; mock limitations disclosed |
 
 ## Quick start (no API key needed)
@@ -32,7 +32,7 @@ npm run serve       # task API on http://localhost:5174/api/tasks (dev identitie
 
 Use **Node 22.17 or newer**. The app uses Svelte 5, SvelteKit 3, Vite 8 and Node's built-in SQLite. For browser tests, run `npx playwright install chromium` once if Chromium is missing, then `npm run test:e2e`. `npm run build` produces a standalone Node application; `TOOLPILOT_DEMO=1 HOST=127.0.0.1 PORT=3000 npm start` enables the local demonstration identity selector in that build. Without explicit demo mode, the built application requires authenticated session integration and refuses API access.
 
-The web app runs the agent in the same process, so `npm run serve` is only needed for the separate API demonstration. Web application data lives in `data/application.sqlite` (override with `TOOLPILOT_APP_DB`). Each task and workflow replay starts in an independent `seed-v1` sandbox. Task records, traces, workflow metadata and registry changes persist; the application’s per-run in-memory business state and pending quotes do not survive a server restart. The UI refuses to resume a lost sandbox and offers a fresh task instead.
+The web app runs the agent in the same process, so `npm run serve` is only needed for the separate API demonstration. Web application data lives in `data/application.sqlite` (override with `TOOLPILOT_APP_DB`). Each task and workflow replay starts in an independent `seed-v1` sandbox. Task records, traces, workflows, full starting snapshots, registry configuration and per-run business databases persist. Pending approvals/clarifications and rollback previews reopen the original sandbox after a server restart. Interrupted active runs stop safely and recover durable commit receipts instead of repeating calls. A missing sandbox is never silently recreated for an old approval.
 
 See [application handoff](docs/application-handoff.md), [demo walkthrough](docs/demo-walkthrough.md), [usability review](docs/usability-review.md), and the [generated development evaluation report](docs/evaluation-report.md).
 

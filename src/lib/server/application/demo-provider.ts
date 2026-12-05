@@ -2,7 +2,8 @@
 import type { Actor } from '../../shared/contracts';
 import type { ExecutionGate } from '../../shared/gate';
 import type { RegistryChange, RegistryView, RollbackAvailability } from '../../shared/application';
-import { SqliteExecutionGate, RegistryError, seedSnapshot, hashSnapshot } from '../tools';
+import { SqliteExecutionGate, RegistryError, seedSnapshot, hashSnapshot, type BusinessSnapshot } from '../tools';
+import type { CommittedOperation } from '../agent/store';
 import type { ApplicationStore } from './store';
 
 export class ApplicationError extends Error {
@@ -29,9 +30,9 @@ export class DemoProvider {
       availableVersions:Object.fromEntries(entries.map(entry => [entry.name,entry.availableVersions])),
       capabilities:{ fixtureTests:true, versionSelection:true, rollback:true } };
   }
-  gate(): ExecutionGate {
+  gate(options: { dbPath?: string; snapshot?: BusinessSnapshot } = {}): ExecutionGate {
     const entries = this.master.registry.list(inspector);
-    const delegate = new SqliteExecutionGate({ snapshot:seedSnapshot(),
+    const delegate = new SqliteExecutionGate({ dbPath:options.dbPath, snapshot:options.snapshot ?? seedSnapshot(),
       disabledTools:entries.filter(e => !e.enabled).map(e => e.name),
       toolVersions:Object.fromEntries(entries.map(e => [e.name,e.activeVersion])) });
     this.gates.add(delegate);
@@ -50,6 +51,18 @@ export class DemoProvider {
     };
     this.delegates.set(gate, delegate);
     return gate;
+  }
+  snapshot(gate: ExecutionGate): BusinessSnapshot {
+    const delegate = this.delegates.get(gate);
+    if (!delegate) throw new ApplicationError(409,'Business sandbox unavailable.');
+    return delegate.snapshotState();
+  }
+  committed(gate: ExecutionGate, actor: Actor, taskId: string): CommittedOperation[] {
+    const delegate = this.delegates.get(gate);
+    if (!delegate) return [];
+    return (delegate.db.prepare('SELECT tool, invocation_id, operation_id, preview_id FROM gate_operations WHERE task_id=? AND actor_user_id=? ORDER BY created_at, operation_id')
+      .all(taskId,actor.userId) as { tool:string; invocation_id:string; operation_id:string; preview_id:string }[])
+      .map(row => ({ tool:row.tool, invocationId:row.invocation_id, operationId:row.operation_id, previewId:row.preview_id }));
   }
   rollback(gate: ExecutionGate, actor: Actor, operationId: string): RollbackAvailability & { version?: number } {
     const delegate = this.delegates.get(gate);

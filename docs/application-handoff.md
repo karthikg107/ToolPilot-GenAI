@@ -40,7 +40,7 @@ The application reuses `createTaskApi` for task retrieval, traces/SSE and resume
 
 Mutations require same-origin JSON requests. Caller identity comes from server locals. Production builds deny API access until real session integration or an explicit `TOOLPILOT_DEMO=1` local-demo opt-in. The local role selector is intentionally not an authentication implementation.
 
-`ApplicationStore` owns `app_workflows`, `app_sandboxes`, `app_task_requests`, `app_registry`, `app_registry_previews` and `app_registry_audit`. These coexist with `agent_*` tables without modifying agent/business schema ownership. The app_registry* tables are retained for compatibility with the first application commit but are no longer the active registry. Karthik’s native registry_config, registry_previews and append-only audit_log are authoritative in a separate `<application-db>.registry.sqlite` file. Application metadata persists in SQLite; the current web runtime still allocates independent in-memory business gates per run.
+`ApplicationStore` owns `app_workflows`, `app_sandboxes`, `app_task_requests`, `app_registry`, `app_registry_previews` and `app_registry_audit`. These coexist with `agent_*` tables without modifying agent/business schema ownership. The app_registry* tables are retained for compatibility with the first application commit but are no longer the active registry. Karthik’s native registry_config, registry_previews and append-only audit_log are authoritative in a separate `<application-db>.registry.sqlite` file. Application metadata and full starting snapshots persist in SQLite. Per-run business databases live under `<application-db>.sandboxes/` and reopen by opaque sandbox ID.
 
 ## Snapshot and registry boundary
 
@@ -50,13 +50,15 @@ The application-facing `DemoProvider` name is retained for compatibility, but it
 
 Each application run has its own real gate. Before list/dispatch/decision, the adapter replicates the trusted current registry configuration into that gate, so disabling or changing a tool also affects an existing pending approval. This does not modify historical traces. The registry-service fixture runner uses isolated seed databases; fixture setup may commit inside those disposable databases, never in task state.
 
-Karthik's gate supports durable files and snapshots, but the web runtime currently uses in-memory per-run gates. After restart it refuses old pending approvals rather than reconstructing them from a new seed. Persisting and reopening these per-run databases is a remaining application integration task, not a missing backend capability. Workflows whose captured fixture hash no longer matches the available seed are rejected explicitly.
+Each task persists its original business database, including quotes, approvals, operation receipts and signing secret. Pending clarification/approval and reversal tasks reopen that exact database after restart. Running tasks interrupted by a restart recover durable commit receipts and stop as failed or partially completed; no tool/model call is automatically resubmitted. If a database is missing, old approvals are refused rather than reseeded.
+
+Full starting snapshots are stored by integrity-checked hash in app_snapshots. Replay loads the captured content even if the current seed changes, creates an independent business database and never copies quote/approval/operation bookkeeping. Legacy seed-only workflows migrate only when their original hash still matches. Snapshot bodies remain server-side so restricted records cannot leak through the context endpoint. Captured registry metadata includes tool versions for readable per-tool comparison.
 
 ## Integration tasks for teammates
 
 | Provider | Required handoff | Consumer change |
 | --- | --- | --- |
-| Dereck + Karthik | Backend versions, rollback and durable gate files are available | Integrate persistent per-run gate reopening |
+| Dereck | Version selection, rollback, durable per-run state and captured snapshot replay | Implemented and tested; independent team review remains |
 | Ashok | Paid model adapter and genuine model results | Keep UI/API contracts; regenerate evaluation evidence |
 | Team | Authenticated sessions and identity ownership | Replace demo-local identity resolution in `hooks.server.ts` |
 | Dereck + participants | Outside-team usability sessions | Record observations and retest a concrete improvement |

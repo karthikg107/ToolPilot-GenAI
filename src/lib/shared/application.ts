@@ -24,10 +24,11 @@ export interface SandboxContext {
   sandboxId: string;
   fixtureSeed: 'seed-v1';
   snapshotHash: string;
-  registry: { version: string; disabledTools: string[] };
+  registry: { version: string; disabledTools: string[]; toolVersions?: Record<string, string> };
   sourceWorkflowId?: string;
   continuationOfTaskId?: string;
   rollbackOfOperationId?: string;
+  rollbackExpectedVersion?: number;
 }
 export interface RollbackAvailability {
   operationId: string;
