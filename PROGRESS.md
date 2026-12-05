@@ -188,7 +188,7 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 - API: `POST /api/tasks/:id/replay`, `GET /api/tasks/:id/history`, `GET /api/tasks/:id/compare?with=`. `TaskView` gains `start` and `replayOf`. Wired into `npm run serve`.
 
 **Experiments/results**
-- `npm run verify`: 132 tests passing. The 13 new tests cover:
+- `npm run verify`: 135 tests passing after rebasing on PR #5. The 13 new tests cover:
   - start capture, and replaying from the recorded state rather than the current one
   - new IDs and fresh approval; live state and the original trace stay unchanged
   - J6 with `refund.create` disabled, then re-enabled at version 1.1.0
@@ -204,3 +204,6 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 **Next**
 - Dereck: saved workflows and the comparison UI on top of `/replay`, `/history` and `/compare`. Please review the `RunComparison` shape.
 - Replays with a different model or prompt version, once the paid adapter exists.
+
+**Links**
+- Commit: [bda01bf](https://github.com/karthikg107/ToolPilot-GenAI/commit/bda01bf) (replay execution, comparison, API routes)
