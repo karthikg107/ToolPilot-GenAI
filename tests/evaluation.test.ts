@@ -35,13 +35,13 @@ describe('evaluation runner', () => {
     expect(verdicts.filter((v) => v.system === 'B1').every((v) => v.toolAttempts <= 1)).toBe(true);
   });
 
-  it('pipeline check: the mock agent passes development scenarios except the documented budget case', async () => {
+  it('pipeline check: the mock agent passes all ASH development scenarios', async () => {
     // The rule-based mock only covers the PRD journey shapes used by Ashok's scenarios. Other
     // authors' scenarios target the paid model; their expected outcomes are checked against the
     // gate separately (tests/tools/kar-scenarios.test.ts).
     const mockCovered = scenarios.filter((s) => s.id.startsWith('ASH-'));
     const { verdicts } = await runSuite(mockCovered, ['P'], 1, deps);
     const failing = verdicts.filter((v) => !v.completed).map((v) => v.scenarioId);
-    expect(failing).toEqual(['ASH-DEV-008']);
+    expect(failing).toEqual([]);
   });
 });

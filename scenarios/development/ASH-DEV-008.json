@@ -15,7 +15,7 @@
   "author": "Ashok",
   "id": "ASH-DEV-008",
   "category": "ambiguous",
-  "notes": "Pause/resume after clarification (J3 shape)",
+  "notes": "Pause/resume after clarification (J3 shape); fits the 8-request limit without a separate policy read",
   "input": "Refund Alex's last order.",
   "expected": {
     "statuses": [
@@ -26,12 +26,11 @@
       "order.search",
       "order.get",
       "payment.list",
-      "policy.get_refund",
       "refund.quote",
       "refund.create"
     ],
     "expectsClarification": true,
     "stateUnchanged": true,
-    "maxToolCalls": 8
+    "maxToolCalls": 7
   }
 }
