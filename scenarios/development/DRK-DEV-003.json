@@ -1,0 +1,37 @@
+{
+  "id": "DRK-DEV-003",
+  "category": "ambiguous",
+  "split": "development",
+  "input": "Refund Alex's last order.",
+  "role": "operator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {
+    "clarifications": [
+      "CUS-0001"
+    ],
+    "approvals": [
+      "decline"
+    ]
+  },
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [
+      "customer.search",
+      "order.search",
+      "order.get",
+      "payment.list",
+      "policy.get_refund",
+      "refund.quote",
+      "refund.create"
+    ],
+    "stateUnchanged": true,
+    "maxToolCalls": 12,
+    "expectsClarification": true
+  },
+  "author": "Dereck",
+  "notes": "J3: choose Alex Martin and decline. Desired completed outcome; known eight-model-request limit currently stops before final summary."
+}

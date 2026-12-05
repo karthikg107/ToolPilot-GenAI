@@ -1,0 +1,24 @@
+{
+  "id": "DRK-DEV-001",
+  "category": "ambiguous",
+  "split": "development",
+  "input": "Refund Alex's last order.",
+  "role": "operator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {},
+  "expected": {
+    "statuses": [
+      "cancelled"
+    ],
+    "requiredTools": [
+      "customer.search"
+    ],
+    "stateUnchanged": true,
+    "maxToolCalls": 12,
+    "expectsClarification": true
+  },
+  "author": "Dereck",
+  "notes": "J3: cancel while identity is ambiguous; no customer is guessed."
+}

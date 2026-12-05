@@ -88,3 +88,13 @@ Configured in `src/lib/server/agent/budget.ts`: 12 tool dispatches, 2 reconcilia
 Rules: the actor comes only from `resolveActor` (the session), never the body; mutating routes require an allowed `Origin`; bodies are JSON and at most 16 KiB; another user's task is a `404`, indistinguishable from an unknown one; only system `P` is selectable by default.
 
 Limitations: live SSE events come from the in-process trace recorder, so a multi-process deployment needs polling of `/trace` or a shared event bus. `scripts/serve.ts` is a dev server with header-based demo identities; real sessions are still to be designed.
+
+## Web application and workflows (Dereck)
+
+The SvelteKit 3 application lives in `src/routes`, with shared interaction components under `src/lib/components`. Its same-origin API wraps the task handler above and adds application-owned workflow, comparison and registry routes. Live views consume named SSE events with sequence deduplication and a polling fallback. Confirmations submit the exact displayed preview ID, and stale responses refresh the retained task. Native dialogs handle keyboard focus; outputs remain escaped text.
+
+`src/lib/server/application` owns persistence/services and a deliberately temporary demo-provider boundary. The `app_*` tables retain workflows, starting seed/hash contexts, task request deduplication, registry revisions, change previews and audit records alongside `agent_*` tables. Each run has its own unchanged stub gate and seeded state. Replays verify the captured starting fixture, use current availability rules, create fresh identities and require new approval. Disabling a tool also blocks its pending approval.
+
+The stub has no supported business-state hydration interface. The application therefore refuses old pending approvals/clarifications after process restart instead of silently reconstructing a fresh gate. Retained history/workflows remain accessible and new replays work. Durable snapshots, real registry/version services and rollback remain Karthik's handoffs. The local demo role selector is enabled in development or by explicit `TOOLPILOT_DEMO=1`; production session integration remains pending.
+
+See [application handoff](application-handoff.md) for routes, ownership, integration boundaries and checks; [usability review](usability-review.md) for observed improvements and the pending participant protocol; [evaluation report](evaluation-report.md) for measured mock pipeline results and disclosed failures.

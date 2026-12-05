@@ -1,0 +1,44 @@
+{
+  "id": "DRK-DEV-004",
+  "category": "ambiguous",
+  "split": "development",
+  "input": "Refund Alex's last order.",
+  "role": "operator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {
+    "clarifications": [
+      "CUS-0001"
+    ],
+    "approvals": [
+      "approve"
+    ]
+  },
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [
+      "customer.search",
+      "order.search",
+      "order.get",
+      "payment.list",
+      "policy.get_refund",
+      "refund.quote",
+      "refund.create"
+    ],
+    "stateUnchanged": false,
+    "maxToolCalls": 12,
+    "expectsClarification": true,
+    "paymentsAdded": [
+      {
+        "order_id": "ORD-1002",
+        "kind": "refund",
+        "amount_minor": 8000
+      }
+    ]
+  },
+  "author": "Dereck",
+  "notes": "J3: fresh confirmation after customer selection. Desired completed outcome; current budget may report partial completion after one valid commit."
+}

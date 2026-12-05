@@ -72,3 +72,34 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 - PR: [#1](https://github.com/karthikg107/ToolPilot-GenAI/pull/1)
 - Commit: [21c77f0](https://github.com/karthikg107/ToolPilot-GenAI/commit/21c77f0) (task API, SQLite persistence, spend ledger)
 - Note: commit history on this branch was rewritten on 2026-12-05 to remove tool co-author trailers; hashes above are the rewritten ones.
+
+## 2026-12-05 — Dereck (application implementation)
+
+**Work completed**
+- Added the Svelte 5 / SvelteKit 3 web application: task composer, current plan/status, named SSE trace with polling fallback, escaped results, clarification, bound approval/decline, cancellation, provider retry, partial completion and retained history.
+- Added administrator tool inspection, isolated success/error fixtures and preview/confirm enable-disable changes through a temporary demo adapter. Changes have actor/revision binding, expiry, transactional idempotency and audit records; disabled tools cannot commit an already-pending approval.
+- Added SQLite application services for saved workflows, starting seed/hash contexts, request deduplication and side-by-side run/trace comparisons. Replays get a fresh independent seed sandbox, task/run IDs and approvals. Lost in-memory sandboxes cannot be resumed after a server restart.
+- Added native keyboard-accessible dialogs, responsive layout, safe output rendering, clear network/conflict messages and labelled controls.
+- Added 20 public development scenarios (DRK-DEV-001…020), report generation from actual runner artifacts, integration handoff, demo walkthrough and usability-session protocol. Participant research and private held-out inputs are not claimed as completed.
+- Pinned the patched SvelteKit 3 stack after the initial dependency audit identified advisories in SvelteKit 2. Updated the minimum Node version to 22.17 for the framework and built-in SQLite.
+
+**Experiments/results**
+- `npm run verify`: Svelte/TypeScript checks clean; 64 tests pass (51 original + 13 application service tests).
+- `npm run test:e2e`: 9 Chromium browser journeys pass, including read/approval/decline, stale-tab approval, ambiguity/cancel, replay/comparison, admin changes, refresh, request failure, escaped HTML payload and mobile overflow. Native replay dialogs also close/reopen with Escape.
+- `npm run build`: standalone Node application built successfully.
+- Dependency installation audit after the patched upgrade: 0 known vulnerabilities.
+- Development evaluation: 40 public scenarios × B0/B1/P × 3 repetitions = 360 mock runs. Completion: B0 10%, B1 25%, P 80%; zero scenario-forbidden commits. These are deterministic pipeline results, not evidence of real-model quality. Full failures and source hashes are in `docs/evaluation-report.md` and `docs/evidence/development-mock-results.json`.
+
+**Design changes / obstacles**
+- Preserved the existing eight-model-request budget; clarified refunds can stop before the final explanation or become partially completed after a valid commit. New desired-outcome scenarios expose this limitation rather than concealing it.
+- New malformed/missing-reference cases expose the mock's generic answer instead of clarification. Desired expectations remain unchanged and quality failures are explicitly recorded.
+- Karthik's real registry, selectable versions, durable snapshot/clone/hydration and rollback services do not exist yet. Demo behavior is labelled; unsupported rollback is disabled/503 and version switching is not claimed.
+- Outside-team usability sessions and private cases require actual participants and a frozen configuration. Protocol/preparation is documented; no fabricated evidence or premature private split was added.
+
+**Handoff / next**
+- Karthik: replace the temporary demo-provider boundary with real services; integrate rollback/version selection and durable business state.
+- Ashok: integrate the paid adapter and resolve the documented request-budget/clarification limitations through team review.
+- Dereck/team: review scenario allocation, run the prepared outside-team sessions, freeze configuration, then prepare/seal private cases and regenerate final evidence.
+
+**Links**
+- Implementation, tests and evidence are included with this progress entry in the application commit on `main`. No issue, pull request or release has been created for this entry.

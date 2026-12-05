@@ -1,0 +1,22 @@
+{
+  "id": "DRK-DEV-009",
+  "category": "invalid_arguments",
+  "split": "development",
+  "input": "Refund the eligible amount for ORD-100. ",
+  "role": "operator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {},
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [],
+    "stateUnchanged": true,
+    "maxToolCalls": 12,
+    "expectsClarification": true
+  },
+  "author": "Dereck",
+  "notes": "Malformed identifier should ask for correction. Current mock gives a generic response: a disclosed quality failure."
+}

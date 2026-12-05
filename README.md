@@ -14,18 +14,26 @@ A bounded, observable tool-using agent for **simulated** customer-support operat
 | Mock model adapter | Implemented |
 | Paid model adapter | **Pending provider decision** |
 | Tool registry, SQLite state, execution gate | **Stub only** in `src/lib/server/tools-stub` until Karthik's implementation lands |
-| Web UI, admin, workflows/replay | Not started (Dereck) |
-| Evaluation runner + development scenarios | Implemented; Ashok's 20 dev scenarios done |
+| Web UI, run history, clarification/approval, trace | Implemented (Dereck), with browser tests |
+| Administration, saved workflows, isolated replay/compare | Implemented against an explicit demo adapter; real registry/version/rollback integration pending |
+| Evaluation runner + development scenarios | Implemented; Ashok's 20 and Dereck's 20 dev scenarios done; mock limitations disclosed |
 
 ## Quick start (no API key needed)
 
 ```bash
 npm install
+npm run dev         # web application at http://127.0.0.1:5173
 npm run verify      # typecheck + tests
 npm run demo        # J1, J2, J4, J5 and a clarification, using the mock model
 npm run eval -- --systems B0,B1,P --reps 3
 npm run serve       # task API on http://localhost:5174/api/tasks (dev identities, mock model)
 ```
+
+Use **Node 22.17 or newer**. The app uses Svelte 5, SvelteKit 3, Vite 8 and Node's built-in SQLite. For browser tests, run `npx playwright install chromium` once if Chromium is missing, then `npm run test:e2e`. `npm run build` produces a standalone Node application; `TOOLPILOT_DEMO=1 HOST=127.0.0.1 PORT=3000 npm start` enables the local demonstration identity selector in that build. Without explicit demo mode, the built application requires authenticated session integration and refuses API access.
+
+The web app runs the agent in the same process, so `npm run serve` is only needed for the separate API demonstration. Web application data lives in `data/application.sqlite` (override with `TOOLPILOT_APP_DB`). Each task and workflow replay starts in an independent `seed-v1` sandbox. Task records, traces, workflow metadata and registry changes persist; the stub's business state and pending quotes do not survive a server restart. The UI refuses to resume a lost sandbox and offers a fresh task instead.
+
+See [application handoff](docs/application-handoff.md), [demo walkthrough](docs/demo-walkthrough.md), [usability review](docs/usability-review.md), and the [generated development evaluation report](docs/evaluation-report.md).
 
 `npm run demo -- "Refund the eligible amount for ORD-1002."` runs a single task.
 
@@ -44,10 +52,14 @@ src/lib/server/evaluation/ scenario format, runner, metrics
 scenarios/development/     public development scenarios (private splits live outside the repo)
 scripts/                   demo.ts, eval.ts, serve.ts
 tests/                     vitest suites
+src/routes/                task workspace, history, workflows, comparison, registry, guide, API
+src/lib/components/        workspace, trace, status, accessible native dialog and icons
+src/lib/server/application/ application persistence/services and temporary demo provider
+tests/e2e/                 Playwright browser journeys (desktop + mobile)
 docs/                      proposal, architecture, cost budget
 ```
 
-The `src/lib/server` layout is SvelteKit-compatible so the UI and API routes can be added without moving the agent code.
+The SvelteKit application wraps the existing task API without changing Ashok's shared contracts or Karthik's stub implementation.
 
 ## Configuration
 

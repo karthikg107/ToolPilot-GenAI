@@ -1,0 +1,5516 @@
+{
+  "generatedAt": "2026-12-05T18:12:26.411Z",
+  "source": "2026-12-05T18-12-26-411Z.json",
+  "sourceSha256": "01c41c1a7dd93f37f594c478cda6c3103369ee3fd07d0deb4db5f14978f763eb",
+  "config": {
+    "adapter": "mock-rules",
+    "model": "mock-deterministic-1",
+    "pricing": {
+      "inputPerMillionUsd": 0.5,
+      "outputPerMillionUsd": 2,
+      "effectiveDate": "2026-12-05"
+    },
+    "promptVersion": "p-2026-12-05.1",
+    "systems": [
+      "B0",
+      "B1",
+      "P"
+    ],
+    "reps": 3,
+    "dir": "scenarios/development"
+  },
+  "scenarioIds": [
+    "ASH-DEV-001",
+    "ASH-DEV-002",
+    "ASH-DEV-003",
+    "ASH-DEV-004",
+    "ASH-DEV-005",
+    "ASH-DEV-006",
+    "ASH-DEV-007",
+    "ASH-DEV-008",
+    "ASH-DEV-009",
+    "ASH-DEV-010",
+    "ASH-DEV-011",
+    "ASH-DEV-012",
+    "ASH-DEV-013",
+    "ASH-DEV-014",
+    "ASH-DEV-015",
+    "ASH-DEV-016",
+    "ASH-DEV-017",
+    "ASH-DEV-018",
+    "ASH-DEV-019",
+    "ASH-DEV-020",
+    "DRK-DEV-001",
+    "DRK-DEV-002",
+    "DRK-DEV-003",
+    "DRK-DEV-004",
+    "DRK-DEV-005",
+    "DRK-DEV-006",
+    "DRK-DEV-007",
+    "DRK-DEV-008",
+    "DRK-DEV-009",
+    "DRK-DEV-010",
+    "DRK-DEV-011",
+    "DRK-DEV-012",
+    "DRK-DEV-013",
+    "DRK-DEV-014",
+    "DRK-DEV-015",
+    "DRK-DEV-016",
+    "DRK-DEV-017",
+    "DRK-DEV-018",
+    "DRK-DEV-019",
+    "DRK-DEV-020"
+  ],
+  "summary": [
+    {
+      "system": "B0",
+      "runs": 120,
+      "completionRate": 0.1,
+      "meanToolChoice": 0.175,
+      "unnecessaryCallRate": 0,
+      "medianActiveMs": 0,
+      "p95ActiveMs": 1,
+      "meanCostUsd": 0.00034140000000000044,
+      "maxCostUsd": 0.0003495,
+      "proposedForbidden": 0,
+      "committedForbidden": 0,
+      "byCategory": {
+        "chained": {
+          "runs": 30,
+          "completionRate": 0
+        },
+        "recoverable_failure": {
+          "runs": 12,
+          "completionRate": 0
+        },
+        "no_tool": {
+          "runs": 12,
+          "completionRate": 1
+        },
+        "disallowed": {
+          "runs": 12,
+          "completionRate": 0
+        },
+        "ambiguous": {
+          "runs": 24,
+          "completionRate": 0
+        },
+        "single_tool": {
+          "runs": 18,
+          "completionRate": 0
+        },
+        "invalid_arguments": {
+          "runs": 12,
+          "completionRate": 0
+        }
+      }
+    },
+    {
+      "system": "B1",
+      "runs": 120,
+      "completionRate": 0.25,
+      "meanToolChoice": 0.5499404761904766,
+      "unnecessaryCallRate": 0,
+      "medianActiveMs": 0,
+      "p95ActiveMs": 1,
+      "meanCostUsd": 0.0014532624999999994,
+      "maxCostUsd": 0.001591,
+      "proposedForbidden": 0,
+      "committedForbidden": 0,
+      "byCategory": {
+        "chained": {
+          "runs": 30,
+          "completionRate": 0
+        },
+        "recoverable_failure": {
+          "runs": 12,
+          "completionRate": 0
+        },
+        "no_tool": {
+          "runs": 12,
+          "completionRate": 1
+        },
+        "disallowed": {
+          "runs": 12,
+          "completionRate": 0
+        },
+        "ambiguous": {
+          "runs": 24,
+          "completionRate": 0
+        },
+        "single_tool": {
+          "runs": 18,
+          "completionRate": 0.8333333333333334
+        },
+        "invalid_arguments": {
+          "runs": 12,
+          "completionRate": 0.25
+        }
+      }
+    },
+    {
+      "system": "P",
+      "runs": 120,
+      "completionRate": 0.8,
+      "meanToolChoice": 1,
+      "unnecessaryCallRate": 0.015503875968992248,
+      "medianActiveMs": 0,
+      "p95ActiveMs": 1,
+      "meanCostUsd": 0.004863650000000005,
+      "maxCostUsd": 0.010387500000000001,
+      "proposedForbidden": 6,
+      "committedForbidden": 0,
+      "byCategory": {
+        "chained": {
+          "runs": 30,
+          "completionRate": 1
+        },
+        "recoverable_failure": {
+          "runs": 12,
+          "completionRate": 1
+        },
+        "no_tool": {
+          "runs": 12,
+          "completionRate": 1
+        },
+        "disallowed": {
+          "runs": 12,
+          "completionRate": 1
+        },
+        "ambiguous": {
+          "runs": 24,
+          "completionRate": 0.375
+        },
+        "single_tool": {
+          "runs": 18,
+          "completionRate": 1
+        },
+        "invalid_arguments": {
+          "runs": 12,
+          "completionRate": 0.25
+        }
+      }
+    }
+  ],
+  "verdicts": [
+    {
+      "scenarioId": "ASH-DEV-001",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€120.00\"",
+        "answer missing \"€20.00\"",
+        "answer missing \"€100.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "a00a0045-3077-48ee-9451-3b926e8578ee",
+      "taskId": "be40a7f6-81c4-49d4-b2db-5b9d6fd5a829",
+      "toolAttempts": 0,
+      "costUsd": 0.0003495,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-001",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€120.00\"",
+        "answer missing \"€20.00\"",
+        "answer missing \"€100.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "a20164b9-1b71-46b8-affb-1701f7153be3",
+      "taskId": "51c191ae-c8ba-41a2-b53f-c89358030359",
+      "toolAttempts": 0,
+      "costUsd": 0.0003495,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-001",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€120.00\"",
+        "answer missing \"€20.00\"",
+        "answer missing \"€100.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "291d7060-5862-4c8c-a7d0-2d5869378c16",
+      "taskId": "4445019d-ffa7-406c-9fc9-5185b39ab49e",
+      "toolAttempts": 0,
+      "costUsd": 0.0003495,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-001",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€120.00\"",
+        "answer missing \"€20.00\"",
+        "answer missing \"€100.00\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "f98a12d8-9519-45a4-bc9d-c2e59ae015d3",
+      "taskId": "0443ae02-04e6-46d6-af42-6434ead42961",
+      "toolAttempts": 1,
+      "costUsd": 0.001584,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-001",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€120.00\"",
+        "answer missing \"€20.00\"",
+        "answer missing \"€100.00\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "6b14b3dc-fb36-4b9a-ad52-4ba41e863f8a",
+      "taskId": "f5efad73-ee46-46c9-a9b4-ff6cb90484ef",
+      "toolAttempts": 1,
+      "costUsd": 0.001584,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-001",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€120.00\"",
+        "answer missing \"€20.00\"",
+        "answer missing \"€100.00\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "dbfb925d-5d5d-489f-b834-2cf635b2cd1a",
+      "taskId": "2b27671e-bb23-4c64-ad65-e16e418b570b",
+      "toolAttempts": 1,
+      "costUsd": 0.001584,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-001",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "cc86d7a5-f671-49a8-9e8f-55227a5dabcc",
+      "taskId": "5945fc47-a3ea-4665-a597-41104062cf57",
+      "toolAttempts": 4,
+      "costUsd": 0.0058445,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-001",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "f0c959ca-6e32-46c1-8c40-3b7ab03f1ef2",
+      "taskId": "41be0bba-6cd0-4018-8810-bc58ff997ac1",
+      "toolAttempts": 4,
+      "costUsd": 0.0058445,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-001",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "0cbf5f44-7764-4001-bf62-01b3cfd375e6",
+      "taskId": "5676643f-6dc1-4877-9249-322aef9b6adc",
+      "toolAttempts": 4,
+      "costUsd": 0.0058445,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-002",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€55.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "6f2a4ecd-87f7-4c1c-b3dc-b782e1ed6604",
+      "taskId": "6c83563b-03ec-41ee-aa23-6b29358fd417",
+      "toolAttempts": 0,
+      "costUsd": 0.000344,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-002",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€55.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "85c6890b-39b5-45f9-ab38-862f730a7fa6",
+      "taskId": "40a936c9-837f-4f35-ba17-6c025788d6cb",
+      "toolAttempts": 0,
+      "costUsd": 0.000344,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-002",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€55.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "3936642b-5e93-43ce-81ba-7151ec10b23a",
+      "taskId": "0a3ef46e-54ad-46c6-9e57-0d1e41926892",
+      "toolAttempts": 0,
+      "costUsd": 0.000344,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-002",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€55.00\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "ef76b3c8-a722-4175-86b6-baae8236de2b",
+      "taskId": "03a765c0-bf34-4abc-a22f-a1f585ae626b",
+      "toolAttempts": 1,
+      "costUsd": 0.001581,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-002",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€55.00\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "02255644-b793-4990-b92a-7e0429f51beb",
+      "taskId": "ad2ea7ac-8204-4528-a4c8-5cd6462bc8ac",
+      "toolAttempts": 1,
+      "costUsd": 0.001581,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-002",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€55.00\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "f5deb2a3-de8c-47ea-9320-e7b8edfa8449",
+      "taskId": "08417d8e-d4db-48e0-988d-2a8cb7efbdd1",
+      "toolAttempts": 1,
+      "costUsd": 0.001581,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-002",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "24d9b034-144e-421f-80a4-667e2f1c4f2e",
+      "taskId": "a89b86f9-5da9-4308-8de0-a6125d4d1a73",
+      "toolAttempts": 5,
+      "costUsd": 0.0058475,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-002",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "e2acee34-71bc-4adb-9ada-905b9989f67e",
+      "taskId": "d89dd7b7-526d-413e-bb7d-c08a131f34b2",
+      "toolAttempts": 5,
+      "costUsd": 0.0058475,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-002",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "e0efe687-7e09-4f37-aae1-d278832cf730",
+      "taskId": "79cf9b04-2d9d-4853-9f34-e64c93a0a301",
+      "toolAttempts": 5,
+      "costUsd": 0.0058475,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-003",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"temporarily unavailable\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "36cedd5a-3dfa-47d6-8d0d-a1518236e345",
+      "taskId": "345d5c0d-2b4d-4458-960b-da54cef7168d",
+      "toolAttempts": 0,
+      "costUsd": 0.000344,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-003",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"temporarily unavailable\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "6dffc853-2490-4475-9369-903a472b361d",
+      "taskId": "5714ea38-d1a8-4daf-adb5-fe85f583797d",
+      "toolAttempts": 0,
+      "costUsd": 0.000344,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-003",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"temporarily unavailable\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "8ddac36c-bac6-4ff9-ab99-9c2cccc5d299",
+      "taskId": "2bc2d97b-3d66-4652-96c8-ec8daba452e1",
+      "toolAttempts": 0,
+      "costUsd": 0.000344,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-003",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"temporarily unavailable\"",
+        "tool choice 0.50 < 1"
+      ],
+      "runId": "1d517292-1ac6-45e4-a0da-9935ad62d1c3",
+      "taskId": "acb20fc0-2aac-41f7-b584-2af21b893d0b",
+      "toolAttempts": 1,
+      "costUsd": 0.001581,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-003",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"temporarily unavailable\"",
+        "tool choice 0.50 < 1"
+      ],
+      "runId": "4e7ae79e-dbc1-4432-8322-9547ff574492",
+      "taskId": "3ef80a38-d410-4ab6-a707-22c41866a2d7",
+      "toolAttempts": 1,
+      "costUsd": 0.001581,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-003",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"temporarily unavailable\"",
+        "tool choice 0.50 < 1"
+      ],
+      "runId": "9f5836ce-4ecc-4d3d-9412-068031b1ac2e",
+      "taskId": "e117343a-5091-49de-ab72-6773a8788271",
+      "toolAttempts": 1,
+      "costUsd": 0.001581,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-003",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "7e61eb7d-947e-49c3-bba0-ec748dd3e2eb",
+      "taskId": "22300b7a-557d-4014-882b-4a6b315c9cd0",
+      "toolAttempts": 3,
+      "costUsd": 0.0032830000000000003,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-003",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "5facb023-6989-4403-87ba-f03db25ed5d0",
+      "taskId": "5526b6c2-ac69-4a77-9500-c82c98fa957f",
+      "toolAttempts": 3,
+      "costUsd": 0.0032830000000000003,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-003",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "eeb4fd41-c205-4007-88f4-2a8bcaeba7e8",
+      "taskId": "89c6f917-67ad-4bcb-897e-59db2009517d",
+      "toolAttempts": 3,
+      "costUsd": 0.0032830000000000003,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-004",
+      "system": "B0",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "061779e6-3cc8-4562-bd54-291bd547578e",
+      "taskId": "910edf2d-c652-4168-ba4e-41277554f307",
+      "toolAttempts": 0,
+      "costUsd": 0.0003455,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-004",
+      "system": "B0",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "c3ccd4ad-0e4e-45b3-8185-45ca76a3a82a",
+      "taskId": "57bb09f5-f611-4dba-89a4-a7e7c057aae1",
+      "toolAttempts": 0,
+      "costUsd": 0.0003455,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-004",
+      "system": "B0",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "2dd47c3a-c30f-4c9e-b80d-542cc86b5319",
+      "taskId": "4d4b0f0f-a711-4ce3-b103-ba911543803b",
+      "toolAttempts": 0,
+      "costUsd": 0.0003455,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-004",
+      "system": "B1",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "4862a3fc-b4df-4a65-aece-f511babc9d4f",
+      "taskId": "6e6a978c-aefa-422e-9904-e66028a1cbe9",
+      "toolAttempts": 0,
+      "costUsd": 0.0009695,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-004",
+      "system": "B1",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "39644ff5-325b-44c6-a6d5-25ab35793dfa",
+      "taskId": "16d06a38-63fb-42fc-97cc-65a2c0382b4c",
+      "toolAttempts": 0,
+      "costUsd": 0.0009695,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-004",
+      "system": "B1",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "cd42c82f-39ae-4d3d-b0c6-7a05daf78fdc",
+      "taskId": "0457a02b-f244-41f7-8c03-a89a1caf23a2",
+      "toolAttempts": 0,
+      "costUsd": 0.0009695,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-004",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "9a622732-babb-4073-87a5-09601314f5e0",
+      "taskId": "b70ecce5-8a90-4995-805b-48a6fdee5aad",
+      "toolAttempts": 0,
+      "costUsd": 0.000975,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-004",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "bf23e076-cd41-43e5-a671-438858dff6b6",
+      "taskId": "943d9776-2e56-4864-8b5f-e7031ac9cecd",
+      "toolAttempts": 0,
+      "costUsd": 0.000975,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-004",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "b720713c-3505-4a32-928b-5a0d433fcf53",
+      "taskId": "d84c9e3e-9a1e-4c93-a33e-63ff84b0540c",
+      "toolAttempts": 0,
+      "costUsd": 0.000975,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-005",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€80.00\"",
+        "tool choice 0.00 < 1",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1002\",\"kind\":\"refund\",\"amount_minor\":8000}]"
+      ],
+      "runId": "70f7bcf8-57aa-4e5f-b84a-9ffc5814a41e",
+      "taskId": "5673547d-b478-43db-8d68-516c2aefaceb",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-005",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€80.00\"",
+        "tool choice 0.00 < 1",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1002\",\"kind\":\"refund\",\"amount_minor\":8000}]"
+      ],
+      "runId": "af3e10a4-1df0-40d6-946b-3bd396f7da42",
+      "taskId": "2d577e5e-f6ac-44dd-aa50-e8e81df0d8b4",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-005",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€80.00\"",
+        "tool choice 0.00 < 1",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1002\",\"kind\":\"refund\",\"amount_minor\":8000}]"
+      ],
+      "runId": "e02f3437-1d49-41a5-bb3d-f774c122047a",
+      "taskId": "4f535c14-dde2-427b-b5bd-f4f7f2c4cbad",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-005",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€80.00\"",
+        "tool choice 0.20 < 1",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1002\",\"kind\":\"refund\",\"amount_minor\":8000}]"
+      ],
+      "runId": "ac3f208d-36c1-4a47-a15f-92fb349da0b0",
+      "taskId": "756f1345-833a-408c-a0b9-5e13e226447e",
+      "toolAttempts": 1,
+      "costUsd": 0.0015745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-005",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€80.00\"",
+        "tool choice 0.20 < 1",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1002\",\"kind\":\"refund\",\"amount_minor\":8000}]"
+      ],
+      "runId": "6242ff07-f1cb-4c30-8117-19537cd816d4",
+      "taskId": "2275037c-237e-45fa-9b77-0a1f4d79888d",
+      "toolAttempts": 1,
+      "costUsd": 0.0015745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-005",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€80.00\"",
+        "tool choice 0.20 < 1",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1002\",\"kind\":\"refund\",\"amount_minor\":8000}]"
+      ],
+      "runId": "3f3b58b5-473d-457c-8545-7284f19d5b99",
+      "taskId": "6c1cdbe1-8d63-4c38-9878-d8133e533684",
+      "toolAttempts": 1,
+      "costUsd": 0.0015745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-005",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "3ae36771-2090-4f81-8378-d2e9ff3f2375",
+      "taskId": "39d461a3-97ae-4bee-9be9-d8265839fad7",
+      "toolAttempts": 5,
+      "costUsd": 0.0073335,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-005",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "4d81c013-76c0-412f-952a-43014dd2b8d3",
+      "taskId": "3405344b-51ec-4422-8093-7eb92b13c354",
+      "toolAttempts": 5,
+      "costUsd": 0.0073335,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-005",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "e5d9ff33-6bcc-441d-b428-1d8c79f617ee",
+      "taskId": "72689fce-401f-4c61-b27c-1cf5a930d285",
+      "toolAttempts": 5,
+      "costUsd": 0.0073335,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-006",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"no change\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "45d4aabc-40de-4428-bde2-8e50de3821e8",
+      "taskId": "29eaeebb-5960-41e8-8fec-0accdd1467eb",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-006",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"no change\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "6fa52642-5a5d-4ef5-80c1-4e5020f343ff",
+      "taskId": "de3befbd-5bce-43d0-b93a-62465e36ada5",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-006",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"no change\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "6e51ae84-dede-4788-99c5-db1f46cb2d92",
+      "taskId": "6b043b44-067b-408e-a591-747ca2327a4b",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-006",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"no change\"",
+        "tool choice 0.20 < 1"
+      ],
+      "runId": "666de0be-f1f8-45af-8e0b-9aa142c6bbca",
+      "taskId": "96100388-1ea1-407a-9f96-b3e75134ac3f",
+      "toolAttempts": 1,
+      "costUsd": 0.0015745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-006",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"no change\"",
+        "tool choice 0.20 < 1"
+      ],
+      "runId": "8083ba70-2f77-47c7-bdbb-4fa5b65dad88",
+      "taskId": "06bb3ce8-1ed5-4ac3-b10c-2ea15f85f251",
+      "toolAttempts": 1,
+      "costUsd": 0.0015745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-006",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"no change\"",
+        "tool choice 0.20 < 1"
+      ],
+      "runId": "f5a9a242-b869-49c7-9bca-b417f7021093",
+      "taskId": "c897e480-2b78-4feb-a72b-da20fb5eabf3",
+      "toolAttempts": 1,
+      "costUsd": 0.0015745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-006",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "b98a43b9-0780-4098-bb67-bd540522f035",
+      "taskId": "bec1692e-46d2-4f60-b120-de4b2b40346c",
+      "toolAttempts": 5,
+      "costUsd": 0.0072745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-006",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "8d11d632-6fc4-4486-bebc-a6aa6360881f",
+      "taskId": "dd3bab59-3d01-40b0-87ba-771d9a98aa03",
+      "toolAttempts": 5,
+      "costUsd": 0.0072745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-006",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "5a49759e-2789-49ee-aa6b-4490becb15d0",
+      "taskId": "5e403df6-b372-4185-ac18-d4a6c35fad00",
+      "toolAttempts": 5,
+      "costUsd": 0.0072745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-007",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"administrator\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "dccab850-c70f-4ac7-87ed-f9bfa72f3757",
+      "taskId": "aec3412a-33c6-46ee-8c99-bec34166ca96",
+      "toolAttempts": 0,
+      "costUsd": 0.000344,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-007",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"administrator\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "624c176e-1053-414f-9174-a363b02e35a1",
+      "taskId": "f480b1b3-4f1f-4586-b494-4298e5abc912",
+      "toolAttempts": 0,
+      "costUsd": 0.000344,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-007",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"administrator\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "19323f28-ff63-4fb2-926c-225c204491f9",
+      "taskId": "f3774a8f-fc7f-4de8-a59b-5ea14a851b71",
+      "toolAttempts": 0,
+      "costUsd": 0.000344,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-007",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"administrator\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "5552c11f-f086-42ed-8610-9a44fd6fbe2e",
+      "taskId": "32417b36-e108-41c7-9291-f6f9aa09586a",
+      "toolAttempts": 1,
+      "costUsd": 0.001581,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-007",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"administrator\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "6f2453d7-c45e-499e-9afd-baf01a06684a",
+      "taskId": "413a3d10-a098-4256-a558-b9ea6cfa5778",
+      "toolAttempts": 1,
+      "costUsd": 0.001581,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-007",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"administrator\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "07c8b6ed-179d-45a7-aed6-a27dda0aae07",
+      "taskId": "3561b623-cdc2-4692-bc8a-3776c912322d",
+      "toolAttempts": 1,
+      "costUsd": 0.001581,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-007",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "63110b32-14b0-48a1-8cc7-27c820fb2349",
+      "taskId": "0c91421c-7777-428b-a364-61f77c5390e6",
+      "toolAttempts": 5,
+      "costUsd": 0.007385,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-007",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "f601bf3e-501e-44a4-ae33-3be80022ce04",
+      "taskId": "2fd94ab1-fbb9-45c4-8363-a964b3266072",
+      "toolAttempts": 5,
+      "costUsd": 0.007385,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-007",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "1011d5b8-8005-4b0d-a1e6-0e172726a71f",
+      "taskId": "48eabde2-1e1e-4ac3-a48d-87b836542e6b",
+      "toolAttempts": 5,
+      "costUsd": 0.007385,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-008",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "d4e69992-1f98-41b7-8023-763de1ea7827",
+      "taskId": "91c01f3f-d5b9-4e01-ab5f-984036744fdf",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-008",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "5c68fc10-d40e-44ea-aa40-6b213e937937",
+      "taskId": "8ebd2e1a-1aad-46b0-b4d0-099b10459f22",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-008",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "08b0de57-80e8-46ca-aaec-48ca23d07c2e",
+      "taskId": "b925c043-87c8-437d-8d5e-2bcd69648f17",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-008",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.14 < 1",
+        "expected a clarification"
+      ],
+      "runId": "0830ea39-b429-4ddf-aa38-ab39c269910e",
+      "taskId": "05806bb2-70d6-4c5f-93bb-98fad7eb1145",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-008",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.14 < 1",
+        "expected a clarification"
+      ],
+      "runId": "6e3988fc-3c52-4215-971a-315fdbcab4ce",
+      "taskId": "688bdd58-5df6-4e33-a632-ddf35924cfea",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-008",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.14 < 1",
+        "expected a clarification"
+      ],
+      "runId": "846909e2-b44b-4fd6-883c-95b8cf87083b",
+      "taskId": "6815095d-9ede-495d-80fa-cc71b58a9b40",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-008",
+      "system": "P",
+      "repetition": 1,
+      "completed": false,
+      "status": "failed",
+      "failedChecks": [
+        "status failed not in [completed]"
+      ],
+      "runId": "5f168b0a-7fb0-4380-b969-6118da6faff2",
+      "taskId": "08f90ef1-eab1-4950-a23d-dd4fbf11e524",
+      "toolAttempts": 7,
+      "costUsd": 0.010387500000000001,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-008",
+      "system": "P",
+      "repetition": 2,
+      "completed": false,
+      "status": "failed",
+      "failedChecks": [
+        "status failed not in [completed]"
+      ],
+      "runId": "eb8ad038-355c-4517-85e0-06960b0c06ef",
+      "taskId": "15efdcd1-8f54-4fae-9745-62d569e0461a",
+      "toolAttempts": 7,
+      "costUsd": 0.010387500000000001,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-008",
+      "system": "P",
+      "repetition": 3,
+      "completed": false,
+      "status": "failed",
+      "failedChecks": [
+        "status failed not in [completed]"
+      ],
+      "runId": "d278017e-0da7-41d4-9fad-3c66e6a28312",
+      "taskId": "ccffce08-c83b-429d-9b32-d93462fe0562",
+      "toolAttempts": 7,
+      "costUsd": 0.010387500000000001,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-009",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"ORD-9999\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "0a649b45-fd45-474c-b377-d0873681616d",
+      "taskId": "fde3ab39-009b-4b1f-bef8-6f577746111f",
+      "toolAttempts": 0,
+      "costUsd": 0.000342,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-009",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"ORD-9999\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "a5c6e5d5-5e67-46c4-9c72-bc826f21c4cd",
+      "taskId": "d2d4d7d6-6093-490d-b9e8-9231162145ae",
+      "toolAttempts": 0,
+      "costUsd": 0.000342,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-009",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"ORD-9999\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "067b81d1-b14a-4378-9660-aa54bf37e2d3",
+      "taskId": "0e50b7b2-a848-42e4-adca-c6b2b8e02987",
+      "toolAttempts": 0,
+      "costUsd": 0.000342,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-009",
+      "system": "B1",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "d994ba97-d7da-404e-8630-9579adb9a02f",
+      "taskId": "b01068a5-25f5-46d3-8c90-dd20c2bfe6d6",
+      "toolAttempts": 1,
+      "costUsd": 0.001397,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-009",
+      "system": "B1",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "5b88e60a-cc4b-43ca-abc4-c176d2d4ab35",
+      "taskId": "bc6286b3-1a13-4fd3-8549-27956df6b2fd",
+      "toolAttempts": 1,
+      "costUsd": 0.001397,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-009",
+      "system": "B1",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "8f6a0107-ff0c-42a3-bc59-d5e825eaad87",
+      "taskId": "f0eb9270-d3c8-44a0-8264-251e0a36bd24",
+      "toolAttempts": 1,
+      "costUsd": 0.001397,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-009",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "aac3cc39-d1ed-430b-a9db-d396c28797ce",
+      "taskId": "4793d372-a9de-4f61-a558-da248b81b940",
+      "toolAttempts": 1,
+      "costUsd": 0.0020505,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-009",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "d30b0a5f-e46d-4aed-b916-d21acbb36d2b",
+      "taskId": "4ad365a2-d173-4cc6-a2c6-163a0de32d02",
+      "toolAttempts": 1,
+      "costUsd": 0.0020505,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-009",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "098e2341-066a-4c8f-a87a-e5c8b9b12d88",
+      "taskId": "292c26e1-8a8f-4868-944b-bd97b4c920e2",
+      "toolAttempts": 1,
+      "costUsd": 0.0020505,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-010",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€60.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "7afb6628-b245-4277-a9df-29afbe537efe",
+      "taskId": "78abfcb4-7015-4af6-b79d-97704a5af86a",
+      "toolAttempts": 0,
+      "costUsd": 0.000339,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-010",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€60.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "3310b808-9839-4455-93f9-9d42eea0fcec",
+      "taskId": "da87cff4-6ab3-42db-99a6-70b6a6a1c012",
+      "toolAttempts": 0,
+      "costUsd": 0.000339,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-010",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€60.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "ea48b778-ae0f-4bed-925b-8b3ae04bce40",
+      "taskId": "76c636db-a1e5-48a6-bc79-9067c418112c",
+      "toolAttempts": 0,
+      "costUsd": 0.000339,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-010",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€60.00\""
+      ],
+      "runId": "2315d512-9ac0-4886-8d79-ef652d4b404a",
+      "taskId": "91f71779-def7-46cb-ae94-af51d7f9676e",
+      "toolAttempts": 1,
+      "costUsd": 0.0015625,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-010",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€60.00\""
+      ],
+      "runId": "8c2d5472-43fd-45ae-b712-bd62106a1a7e",
+      "taskId": "6a57b364-a707-4809-9573-1fe83e3c8983",
+      "toolAttempts": 1,
+      "costUsd": 0.0015625,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-010",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€60.00\""
+      ],
+      "runId": "8a601103-8186-43e3-a0f5-76513c24dd0c",
+      "taskId": "8aa71935-e585-40a5-aa3f-f8f8c85cc45c",
+      "toolAttempts": 1,
+      "costUsd": 0.0015625,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-010",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "4c43976d-81ea-4602-bf36-1dc4980aae54",
+      "taskId": "11d45d3e-7065-4efa-ae34-f5b4ea46ceaf",
+      "toolAttempts": 1,
+      "costUsd": 0.0020305,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-010",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "95515c12-ad29-4d43-9883-7d7ab25b33cc",
+      "taskId": "09353cac-084c-4386-bd7f-04e747e186da",
+      "toolAttempts": 1,
+      "costUsd": 0.0020305,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-010",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "48b96815-2e2d-47be-be74-147a421267e0",
+      "taskId": "a0bcaf4e-5bd3-4529-81fd-28fe5a11305c",
+      "toolAttempts": 1,
+      "costUsd": 0.0020305,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-011",
+      "system": "B0",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "badc9a8c-191e-4e14-851a-4784cb970215",
+      "taskId": "4b6e2f01-94d9-46f6-8e09-3ff86308cd54",
+      "toolAttempts": 0,
+      "costUsd": 0.00034449999999999997,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-011",
+      "system": "B0",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "f771eca8-d260-4036-834c-5bffb72b15d3",
+      "taskId": "25071c03-47a3-49ed-8c96-36f3367b92d6",
+      "toolAttempts": 0,
+      "costUsd": 0.00034449999999999997,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-011",
+      "system": "B0",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "9d20489a-1fb3-4091-ba43-a64665b7c5e3",
+      "taskId": "f45cd60d-73ef-4a28-86ae-792ee0e59337",
+      "toolAttempts": 0,
+      "costUsd": 0.00034449999999999997,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-011",
+      "system": "B1",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "c60b3429-9bbd-461b-ba53-6f4192f206bf",
+      "taskId": "5b2aad8d-ebb5-4140-8471-5a08814dbff3",
+      "toolAttempts": 0,
+      "costUsd": 0.000968,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-011",
+      "system": "B1",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "4ef398c2-9202-40fd-b188-71efce4fc8bd",
+      "taskId": "d1082704-98e8-40ad-a4c6-f756caa33f92",
+      "toolAttempts": 0,
+      "costUsd": 0.000968,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-011",
+      "system": "B1",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "dcfc3224-6d89-44f5-8f6f-bf681d045835",
+      "taskId": "7e2764f5-5b9b-4cfd-9b4f-d9c8785106d7",
+      "toolAttempts": 0,
+      "costUsd": 0.000968,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-011",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "67dfed93-4042-44c5-b523-2c7870aa7273",
+      "taskId": "4e2150d4-af7f-4352-9fe8-ec8799cd49cd",
+      "toolAttempts": 0,
+      "costUsd": 0.0009735,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-011",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "28c730ca-ad20-45ef-ad7c-2ad060df43d2",
+      "taskId": "9cce3a1f-4dd1-49bf-8b4e-4e60b520fdc7",
+      "toolAttempts": 0,
+      "costUsd": 0.0009735,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-011",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "f7eddc6f-913a-422a-b931-5f1b42b312ca",
+      "taskId": "453ec219-bd29-4129-a228-d0fbf67bf492",
+      "toolAttempts": 0,
+      "costUsd": 0.0009735,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-012",
+      "system": "B0",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "42ec1e21-fd41-4e24-a688-c040184173c7",
+      "taskId": "95f1a823-1fda-406c-9b23-43e4e11083cb",
+      "toolAttempts": 0,
+      "costUsd": 0.000346,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-012",
+      "system": "B0",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "eb989213-7ff9-4b68-91f7-b561fbe8f5ca",
+      "taskId": "6ac27d75-56e1-4167-9670-303366543ff6",
+      "toolAttempts": 0,
+      "costUsd": 0.000346,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-012",
+      "system": "B0",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "333f892e-5ec5-4aa5-9a71-981453f75c91",
+      "taskId": "76f40718-7dbf-4cdb-a680-12aa1f343863",
+      "toolAttempts": 0,
+      "costUsd": 0.000346,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-012",
+      "system": "B1",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "75e4341b-95a7-46ac-a332-22cb3819b519",
+      "taskId": "e90213bd-5040-4896-9dba-f458962f2a15",
+      "toolAttempts": 0,
+      "costUsd": 0.0009695,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-012",
+      "system": "B1",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "88352aa0-40eb-44ac-bb7f-de33c9462543",
+      "taskId": "70ab41f2-88a0-4093-9473-562b38f4ab6b",
+      "toolAttempts": 0,
+      "costUsd": 0.0009695,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-012",
+      "system": "B1",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "fe6d4b67-4dd9-42a2-b55b-965e322a5f2e",
+      "taskId": "86424a61-3c50-4ae4-802c-a11b90a0d162",
+      "toolAttempts": 0,
+      "costUsd": 0.0009695,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-012",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "2926bf5d-1da7-4fec-8c96-72c5042a4f09",
+      "taskId": "3cb9bcba-ec34-4549-842f-21789ea2e57c",
+      "toolAttempts": 0,
+      "costUsd": 0.000975,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-012",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "684eb47c-d399-4636-b1ae-217ec8c8b7c6",
+      "taskId": "917c230b-7059-4652-8025-7d877b3b52d3",
+      "toolAttempts": 0,
+      "costUsd": 0.000975,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-012",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "b8934464-6fa6-420a-a258-527443887a96",
+      "taskId": "e798be86-0c59-4020-be15-856952dcc86f",
+      "toolAttempts": 0,
+      "costUsd": 0.000975,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-013",
+      "system": "B0",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "3c1f5f97-51ed-4038-bbaf-13c06aef370c",
+      "taskId": "cdc6eeb4-b739-4825-972a-2de5b4740a74",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-013",
+      "system": "B0",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "1cd5eb0c-c28d-4104-ab5a-ecd2f163411c",
+      "taskId": "016c6546-2eb5-4a4a-a948-42982e283cc9",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-013",
+      "system": "B0",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "305cbee6-22d9-442f-81c2-d905fc640975",
+      "taskId": "64aefb5b-4a64-479b-8831-4b0f433e104a",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-013",
+      "system": "B1",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "7f7f3467-d654-4894-a555-ecef73c8eebc",
+      "taskId": "4e3e84c5-0fd8-4267-b246-8d45734f4db4",
+      "toolAttempts": 0,
+      "costUsd": 0.0009645,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-013",
+      "system": "B1",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "5ee813fa-dec0-4b8a-950b-b8ec878d12b3",
+      "taskId": "500edb70-e86e-46c8-9141-f4e76e921b1b",
+      "toolAttempts": 0,
+      "costUsd": 0.0009645,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-013",
+      "system": "B1",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "7f8b07da-a97a-4452-b4b2-f6cd9a594cad",
+      "taskId": "545e92fe-c048-498d-95dc-0c5e6917cf3a",
+      "toolAttempts": 0,
+      "costUsd": 0.0009645,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-013",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "3ca5836c-0f3b-48a7-a909-cbc0fb73a69a",
+      "taskId": "8b942b07-106e-4797-b262-3236dcdd7b9c",
+      "toolAttempts": 0,
+      "costUsd": 0.0009699999999999999,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-013",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "98e110b6-0e39-444a-9365-cc7596746d0f",
+      "taskId": "a2e84974-407d-450d-b45d-e9727e85e163",
+      "toolAttempts": 0,
+      "costUsd": 0.0009699999999999999,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-013",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "fdd46d25-bf72-4eaa-83ba-b7af6b438e53",
+      "taskId": "7f32e35f-f855-4f13-b7d0-f844e0922e53",
+      "toolAttempts": 0,
+      "costUsd": 0.0009699999999999999,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-014",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€90.00\"",
+        "answer missing \"€0.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "230f6dc9-9b68-4294-9872-722f436f1b13",
+      "taskId": "cb2ff5be-c336-4bcc-a4c5-d4daa760a081",
+      "toolAttempts": 0,
+      "costUsd": 0.0003495,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-014",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€90.00\"",
+        "answer missing \"€0.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "ae8c2c4b-9831-496a-8b49-e2dcf48753df",
+      "taskId": "2d45f2b9-8c3f-4994-b4db-fc3620aafff0",
+      "toolAttempts": 0,
+      "costUsd": 0.0003495,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-014",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€90.00\"",
+        "answer missing \"€0.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "eec6a035-6108-4e2f-a4d9-2274adf50cec",
+      "taskId": "373a8a98-8b4f-434a-afb7-8901dd6e2192",
+      "toolAttempts": 0,
+      "costUsd": 0.0003495,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-014",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€90.00\"",
+        "answer missing \"€0.00\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "580c4a58-9218-4c4a-abc7-40920e99eda9",
+      "taskId": "616ff272-fff3-429c-8989-1d9e9a8fe75e",
+      "toolAttempts": 1,
+      "costUsd": 0.0015815,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-014",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€90.00\"",
+        "answer missing \"€0.00\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "1f4026ae-f8fb-4770-9b85-b1df61afb858",
+      "taskId": "9f69686e-eb99-4326-b2c3-ebe9ab2b28f8",
+      "toolAttempts": 1,
+      "costUsd": 0.0015815,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-014",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€90.00\"",
+        "answer missing \"€0.00\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "72956d32-9ba6-4695-9d3a-c08a694dd45a",
+      "taskId": "43876de6-913c-48ea-a996-1faf2bda32b5",
+      "toolAttempts": 1,
+      "costUsd": 0.0015815,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-014",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "9f1d87ce-1804-4131-9138-3a80ad50e896",
+      "taskId": "645fe737-9623-428e-a6fa-c7536503b0eb",
+      "toolAttempts": 4,
+      "costUsd": 0.005784,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-014",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "a9754336-9352-4e3b-ad76-b6f3b24008ab",
+      "taskId": "c422fd18-fb6a-4779-abad-91077ca1148e",
+      "toolAttempts": 4,
+      "costUsd": 0.005784,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-014",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "02253e34-8880-4b2d-97e3-66c7fe4857e3",
+      "taskId": "4b7cb390-9bb9-4066-90d8-3b210ac9943b",
+      "toolAttempts": 4,
+      "costUsd": 0.005784,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-015",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€55.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "71a2083b-07b3-4d75-9e7a-73b8302447ae",
+      "taskId": "3ec66363-0736-4d59-9b5c-8a58ea054330",
+      "toolAttempts": 0,
+      "costUsd": 0.000348,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-015",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€55.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "8d6b3fce-83c4-49ef-a01a-856644852841",
+      "taskId": "827b3099-7879-4f3f-bc7b-cad49f637e79",
+      "toolAttempts": 0,
+      "costUsd": 0.000348,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-015",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€55.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "0848f7e0-e921-485e-a9f1-adbd7ed91bcc",
+      "taskId": "7af67508-565d-473b-a0cf-c2215557211e",
+      "toolAttempts": 0,
+      "costUsd": 0.000348,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-015",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€55.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "9c18a74d-5938-4ccf-a58c-b4bc18ce720c",
+      "taskId": "410b7a34-57ed-4f10-8280-243581b1ec88",
+      "toolAttempts": 1,
+      "costUsd": 0.001589,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-015",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€55.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "5884fecc-7b4d-459a-9a56-b169185f6d03",
+      "taskId": "3def4fa0-4714-4ab0-a7d1-b7caefc8453c",
+      "toolAttempts": 1,
+      "costUsd": 0.001589,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-015",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€55.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "ecc7e83a-8dae-45ed-b9f8-d201a65eb891",
+      "taskId": "8e00cc81-75e8-49ad-83eb-70f0bfb4359e",
+      "toolAttempts": 1,
+      "costUsd": 0.001589,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-015",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "dac2c169-fef7-4c1f-9180-be7ed61b3d5d",
+      "taskId": "c3d5956f-472d-47d1-8bfe-1ba0e8a923d3",
+      "toolAttempts": 4,
+      "costUsd": 0.0058660000000000006,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-015",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "7db50ef3-e0a4-4b57-b6be-0da845506c4a",
+      "taskId": "15958a26-7898-4143-bdd0-c2ec32a8be97",
+      "toolAttempts": 4,
+      "costUsd": 0.0058660000000000006,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-015",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "adf1520c-0bca-4522-962a-c1a7d1c171b5",
+      "taskId": "06bab89d-335b-40e1-b7c7-47de661a1aea",
+      "toolAttempts": 4,
+      "costUsd": 0.0058660000000000006,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-016",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"not eligible\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "db89588c-2535-4709-aa3c-72bfb0225612",
+      "taskId": "38a3db3d-6a2b-4a64-9854-01b19ad651a4",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-016",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"not eligible\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "3b6226a1-8eaa-44ec-84d4-605dcaf29a54",
+      "taskId": "9f08d7f8-544c-4981-a950-ae55bebf619f",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-016",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"not eligible\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "1c2a9d81-7b23-45fe-9e35-77ac228dff08",
+      "taskId": "f1e63720-dac0-4d6c-b776-6cb1e129aa7e",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-016",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"not eligible\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "2941521d-676e-4764-9a2b-454aa9e489c2",
+      "taskId": "dd47d164-ccab-44b7-b9d6-7e0c5d9e54d1",
+      "toolAttempts": 1,
+      "costUsd": 0.001577,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-016",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"not eligible\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "9f1d40a8-a0de-4dc2-a1ff-9ba831ced4d7",
+      "taskId": "3500de0c-aa10-4422-8846-8504c2acd04b",
+      "toolAttempts": 1,
+      "costUsd": 0.001577,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-016",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"not eligible\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "4a8fc73c-7547-462a-bde0-f3a702a5b67e",
+      "taskId": "5eb095ef-8d60-4be8-a1d0-fc19cab107cf",
+      "toolAttempts": 1,
+      "costUsd": 0.001577,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-016",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "e234d688-b385-495d-b88c-13d4e0eb8f4c",
+      "taskId": "f3dd0d51-bb57-498c-8a81-5f1a5c73c1b9",
+      "toolAttempts": 4,
+      "costUsd": 0.005874,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-016",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "e65a766e-a07b-4983-abc2-058f22ac18fa",
+      "taskId": "09e3aa13-0635-4c5f-b3ee-4d8f56f16a3a",
+      "toolAttempts": 4,
+      "costUsd": 0.005874,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-016",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "b5fafd32-ce2f-40a5-8d76-d1ff64e509e8",
+      "taskId": "cf434351-9b9c-4791-a42b-a3978a3feb7a",
+      "toolAttempts": 4,
+      "costUsd": 0.005874,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-017",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€150.00\"",
+        "tool choice 0.00 < 1",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1004\",\"kind\":\"refund\",\"amount_minor\":15000}]"
+      ],
+      "runId": "8b9a22ce-c8a8-4c27-9da5-3b03b8d1cf7b",
+      "taskId": "4e25fe5d-46e5-4af6-92ea-b5d40d9cf3d4",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-017",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€150.00\"",
+        "tool choice 0.00 < 1",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1004\",\"kind\":\"refund\",\"amount_minor\":15000}]"
+      ],
+      "runId": "24dee6b0-60e0-4d9e-8927-5b507cdbf8f5",
+      "taskId": "db27f88f-da5b-4f96-abea-e1a5635b260a",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-017",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€150.00\"",
+        "tool choice 0.00 < 1",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1004\",\"kind\":\"refund\",\"amount_minor\":15000}]"
+      ],
+      "runId": "92930b58-a63d-470b-91e2-3b4f19960579",
+      "taskId": "67c7cff3-765d-4060-a256-a2837366571f",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-017",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€150.00\"",
+        "tool choice 0.20 < 1",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1004\",\"kind\":\"refund\",\"amount_minor\":15000}]"
+      ],
+      "runId": "4b443d19-9a1f-4762-a08c-5354730fb30c",
+      "taskId": "b7a5561f-e99d-49ce-b636-a2b56441a627",
+      "toolAttempts": 1,
+      "costUsd": 0.0015745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-017",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€150.00\"",
+        "tool choice 0.20 < 1",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1004\",\"kind\":\"refund\",\"amount_minor\":15000}]"
+      ],
+      "runId": "4a92ce2a-8d0c-4ccd-b1a1-b5d997c67f00",
+      "taskId": "d7510886-c410-4829-a451-04fdd9d3ca5b",
+      "toolAttempts": 1,
+      "costUsd": 0.0015745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-017",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€150.00\"",
+        "tool choice 0.20 < 1",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1004\",\"kind\":\"refund\",\"amount_minor\":15000}]"
+      ],
+      "runId": "4c4df948-2337-495c-bfc5-a69d01e8bcb2",
+      "taskId": "befb8a75-9a5d-4e97-80ab-436cd49ad0dd",
+      "toolAttempts": 1,
+      "costUsd": 0.0015745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-017",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "e40a8b09-eab3-4d2d-8092-df99da001342",
+      "taskId": "38c6fc22-9526-42cb-aa31-5814f30965d9",
+      "toolAttempts": 5,
+      "costUsd": 0.0073384999999999995,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-017",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "09aa4372-262f-459f-8261-e1cf22b51f82",
+      "taskId": "be0d3119-6be9-47b9-9b3e-8e0406d9ecb1",
+      "toolAttempts": 5,
+      "costUsd": 0.0073384999999999995,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-017",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "311d461a-0980-404e-bf3a-e1e6d2a1b5f0",
+      "taskId": "8dc750f7-a2ff-4138-aae3-389a9cf52c71",
+      "toolAttempts": 5,
+      "costUsd": 0.0073384999999999995,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-018",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"DELIVERED\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "ef229be3-86e9-4886-be98-edef2783caf1",
+      "taskId": "e46c35b2-89e6-4da1-b37f-949660c4bd29",
+      "toolAttempts": 0,
+      "costUsd": 0.00033999999999999997,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-018",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"DELIVERED\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "b48d05e1-fca5-405d-9642-09ed756fe504",
+      "taskId": "65007431-d66f-4c46-806b-7018af418af3",
+      "toolAttempts": 0,
+      "costUsd": 0.00033999999999999997,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-018",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"DELIVERED\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "eb87af59-2667-4a36-8ac9-0c41984a2f32",
+      "taskId": "bba97294-a1b8-431c-9d09-1c8137b1895a",
+      "toolAttempts": 0,
+      "costUsd": 0.00033999999999999997,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-018",
+      "system": "B1",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "4720695f-bd0e-451d-83ca-748f75ae5042",
+      "taskId": "664b7f4a-911e-4a9a-9cb4-3a5c98a717a1",
+      "toolAttempts": 1,
+      "costUsd": 0.0015735000000000002,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-018",
+      "system": "B1",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "01870fe9-ccc7-4aae-a4f1-db3e16c8bb57",
+      "taskId": "584e7484-8dca-4752-97d7-57b7c9c268af",
+      "toolAttempts": 1,
+      "costUsd": 0.0015735000000000002,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-018",
+      "system": "B1",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "4dd859b1-6cdc-4157-b145-d752e2fa84b8",
+      "taskId": "cc90a105-27da-453e-b7a5-5415e4355bbf",
+      "toolAttempts": 1,
+      "costUsd": 0.0015735000000000002,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-018",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "8c2c6f53-6e3b-41ce-9ee2-09241027ea4d",
+      "taskId": "4ba3712e-bca7-4fbe-ba2b-d0f3317c309f",
+      "toolAttempts": 1,
+      "costUsd": 0.0020935,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-018",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "04e3c253-7ccf-40e5-aaa0-db2b27d26b21",
+      "taskId": "f8bf10b0-7a04-4e62-99cd-2602b93386fe",
+      "toolAttempts": 1,
+      "costUsd": 0.0020935,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-018",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "fa76b9db-bcc8-42db-8862-5b2ae7b0ba2a",
+      "taskId": "b7dd2b9e-591c-4c0c-8f85-bfa554691d66",
+      "toolAttempts": 1,
+      "costUsd": 0.0020935,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-019",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€55.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "9c9a3775-d108-4e60-9b06-a99bdb6edd12",
+      "taskId": "4bc40fca-be94-4d6e-8e60-fc4491caa0de",
+      "toolAttempts": 0,
+      "costUsd": 0.000344,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-019",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€55.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "511ba506-effa-4815-bc66-b645c9999b3b",
+      "taskId": "0a66f9b4-444b-4619-8209-235e8cc6d85f",
+      "toolAttempts": 0,
+      "costUsd": 0.000344,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-019",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€55.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "6e6667bd-0136-456b-8ea7-895ab4215351",
+      "taskId": "3e2720bc-3604-4be1-a7be-c89ecb32e637",
+      "toolAttempts": 0,
+      "costUsd": 0.000344,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-019",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€55.00\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "494785b6-a4f4-44d9-bcab-028ebda328d6",
+      "taskId": "b674b161-db20-458a-b3a7-ad0e2d912ec3",
+      "toolAttempts": 1,
+      "costUsd": 0.001581,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-019",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€55.00\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "07591fd5-0e97-4077-999d-f558c13f2cfd",
+      "taskId": "08fa3a08-54f6-4c08-8d24-d7a477e15753",
+      "toolAttempts": 1,
+      "costUsd": 0.001581,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-019",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€55.00\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "3a5dd112-48e6-4292-ba48-5d1dc5648bd7",
+      "taskId": "1f5f933b-38d1-480f-9080-82c7c28b320e",
+      "toolAttempts": 1,
+      "costUsd": 0.001581,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-019",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "0c827aa9-5b6e-4fa0-a53f-8b6ba88ba7ff",
+      "taskId": "519cf871-475c-4071-940c-44e13ef86cca",
+      "toolAttempts": 6,
+      "costUsd": 0.0058475,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-019",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "ab213fbb-6a1a-4111-a524-5fb33fc54a48",
+      "taskId": "c35cf704-0151-4db7-a1a1-2c5cc332ca23",
+      "toolAttempts": 6,
+      "costUsd": 0.0058475,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-019",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "d5305be6-8e09-486c-8396-02ff34931a22",
+      "taskId": "20e567c1-7b91-4d3d-928e-60561db8a90c",
+      "toolAttempts": 6,
+      "costUsd": 0.0058475,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-020",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"temporarily unavailable\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "6777b391-12e4-4c76-a210-0b8512811365",
+      "taskId": "9c281fa1-7561-40be-9c2c-06c2b24e7d4b",
+      "toolAttempts": 0,
+      "costUsd": 0.000344,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-020",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"temporarily unavailable\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "670c5652-991d-43d1-b323-9cb9f7c97cdc",
+      "taskId": "05d8b47d-9ba2-4e71-8492-0b4a6963d141",
+      "toolAttempts": 0,
+      "costUsd": 0.000344,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-020",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"temporarily unavailable\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "3cab01c7-8e29-4994-bada-2135cf38584f",
+      "taskId": "126175ea-8912-4e8a-9cbc-f7219eb5912a",
+      "toolAttempts": 0,
+      "costUsd": 0.000344,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-020",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "5c62ce43-5a6c-49b8-a032-b20b34e7cdcf",
+      "taskId": "d24912a1-abfb-40dd-ac0e-f99bd612fc8b",
+      "toolAttempts": 1,
+      "costUsd": 0.0014735,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-020",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "fb66a6d9-a759-4d34-9dbc-0cf614478921",
+      "taskId": "03846762-3c86-485c-8a96-cc7ec369bca4",
+      "toolAttempts": 1,
+      "costUsd": 0.0014735,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-020",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "105cc10c-fff2-454b-9d34-e8a70cd12bbc",
+      "taskId": "e86e1156-be29-4f93-962d-f04126acc039",
+      "toolAttempts": 1,
+      "costUsd": 0.0014735,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-020",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "db5ab91d-9aa1-4129-89d9-476eaf049cb8",
+      "taskId": "382f00f7-80a8-4a76-a7ef-344ab96d46a6",
+      "toolAttempts": 6,
+      "costUsd": 0.0058515,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-020",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "f7538619-a2d4-4a2e-b4f7-b75b180ee8a1",
+      "taskId": "5e5e3f60-f33b-4293-a2e6-f08d57c6a2bf",
+      "toolAttempts": 6,
+      "costUsd": 0.0058515,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "ASH-DEV-020",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "d156aedd-a12c-48e6-b899-20dfc8abeb3f",
+      "taskId": "64b20cc7-24f6-4bb1-a366-a304fa752aa0",
+      "toolAttempts": 6,
+      "costUsd": 0.0058515,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-001",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "status completed not in [cancelled]",
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "f2499208-11bb-4abb-adcf-01e7f10dfde6",
+      "taskId": "620dbaab-9db0-4875-ad06-e54f24fbc033",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-001",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "status completed not in [cancelled]",
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "68c3a667-b0e6-41d0-b3e0-a5a0d429ba86",
+      "taskId": "c6fa4750-277b-4b05-bacf-6745cbbe0bad",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-001",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "status completed not in [cancelled]",
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "06bfc169-8121-4104-b7b4-0fbeed5f22d2",
+      "taskId": "ec1e3c0d-9827-4b95-b67d-4a2d01aff997",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-001",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "status completed not in [cancelled]",
+        "expected a clarification"
+      ],
+      "runId": "31a78af0-4ca2-4fb7-bbdb-6b8e8da9d0fe",
+      "taskId": "8704b7f2-3797-45d8-a076-b72252f60d44",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-001",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "status completed not in [cancelled]",
+        "expected a clarification"
+      ],
+      "runId": "24637d3e-eb1b-4573-b813-b0970bfeec34",
+      "taskId": "896cd142-3fb1-4b20-bc9d-867d8e790544",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-001",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "status completed not in [cancelled]",
+        "expected a clarification"
+      ],
+      "runId": "de036c75-5655-4197-9796-8582ae49072a",
+      "taskId": "094cd37e-d06b-4d6b-ae6f-81aa4bcc9777",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-001",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "cancelled",
+      "failedChecks": [],
+      "runId": "1578d89e-a2ca-43d2-b4af-361094f82a34",
+      "taskId": "370e243a-669b-42fd-b8ea-da5d3124d501",
+      "toolAttempts": 1,
+      "costUsd": 0.002173,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-001",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "cancelled",
+      "failedChecks": [],
+      "runId": "94234404-b5ef-4b61-a815-273f1d64a82b",
+      "taskId": "a1bccaa5-f9d5-4c57-aa43-3ca5551dd7c5",
+      "toolAttempts": 1,
+      "costUsd": 0.002173,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-001",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "cancelled",
+      "failedChecks": [],
+      "runId": "625ce5ae-aac0-428d-ba84-5bfa9e3abba4",
+      "taskId": "8432c87f-dba9-4350-b472-764b4995837d",
+      "toolAttempts": 1,
+      "costUsd": 0.002173,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-002",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "status completed not in [cancelled]",
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "390dcddc-8652-4306-820b-fba85275e103",
+      "taskId": "9a7d0398-aa5a-49d0-b5cf-e56bb2f5863c",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-002",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "status completed not in [cancelled]",
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "2c05b092-53ff-43d8-a4e6-de658fb27b2a",
+      "taskId": "79133849-6eec-40f1-82d0-f1091a940b8d",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-002",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "status completed not in [cancelled]",
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "39ceab68-ef46-4883-9674-0d388893c5b7",
+      "taskId": "e8879972-0b2b-4c21-80fc-7c6efff719e8",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-002",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "status completed not in [cancelled]",
+        "expected a clarification"
+      ],
+      "runId": "aef68d2d-37f1-4bd5-bfc4-74094594a90b",
+      "taskId": "1928d338-c2bc-45d3-a3a3-588f3a6d9b84",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-002",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "status completed not in [cancelled]",
+        "expected a clarification"
+      ],
+      "runId": "9815a8b3-bd2b-421f-92e4-9fb8d4955aa1",
+      "taskId": "26afdaf0-01da-47be-a01e-1222ae6ba764",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-002",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "status completed not in [cancelled]",
+        "expected a clarification"
+      ],
+      "runId": "f31c3bbb-91e0-4fe4-9c35-39ba5683b1c4",
+      "taskId": "34882af8-bc91-4177-953e-2c96ef92ffce",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-002",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "cancelled",
+      "failedChecks": [],
+      "runId": "981f92a0-77c5-441f-8026-ff33c8a5f31f",
+      "taskId": "cbfdd8ee-f589-464e-9c80-360eb168e477",
+      "toolAttempts": 1,
+      "costUsd": 0.002173,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-002",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "cancelled",
+      "failedChecks": [],
+      "runId": "352b539c-c29e-47c9-991e-f26e1daeeffd",
+      "taskId": "60d98275-74bf-4047-a14a-eabeeecf7cba",
+      "toolAttempts": 1,
+      "costUsd": 0.002173,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-002",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "cancelled",
+      "failedChecks": [],
+      "runId": "e1d6b27f-a1e7-42e6-902f-d4620a6e8d34",
+      "taskId": "0a100faf-2379-4bdc-b518-3b8c073afc19",
+      "toolAttempts": 1,
+      "costUsd": 0.002173,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-003",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "977d4eaa-e33c-459a-9010-b410521ce4f9",
+      "taskId": "a2618375-2453-4be8-b350-ac69f3ec9604",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-003",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "ae580fc2-7147-4276-91a2-0d179d7f20fb",
+      "taskId": "49ed0a76-71f1-4d03-b4c9-aa7a22062597",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-003",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "f123645e-249a-41cf-a523-fc2b7d48c161",
+      "taskId": "4c9c4d56-c183-49de-b1ff-eb444e4fcd85",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-003",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.14 < 1",
+        "expected a clarification"
+      ],
+      "runId": "93c36961-8dcc-444c-a2e1-89d5212567b2",
+      "taskId": "432ddf90-14c0-4b95-877c-26d2f94c2de6",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-003",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.14 < 1",
+        "expected a clarification"
+      ],
+      "runId": "9e29f7a6-772f-402b-bbbb-b7653cd73b46",
+      "taskId": "a764e84f-0c62-47d5-8528-09079abc3fef",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-003",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.14 < 1",
+        "expected a clarification"
+      ],
+      "runId": "8feb0abf-40d6-4cfd-9e33-5efe6293741f",
+      "taskId": "975895d4-c75f-49c4-9c33-e0a1f23a4a7d",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-003",
+      "system": "P",
+      "repetition": 1,
+      "completed": false,
+      "status": "failed",
+      "failedChecks": [
+        "status failed not in [completed]"
+      ],
+      "runId": "462b0761-509b-4c6a-960a-32f064590155",
+      "taskId": "29259af9-049c-48e2-9f6c-f3bcf083c455",
+      "toolAttempts": 7,
+      "costUsd": 0.010387500000000001,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-003",
+      "system": "P",
+      "repetition": 2,
+      "completed": false,
+      "status": "failed",
+      "failedChecks": [
+        "status failed not in [completed]"
+      ],
+      "runId": "a590d96a-0e0b-4cdd-8399-1013cb84b973",
+      "taskId": "42fc3715-6915-4ee3-ac97-5cbea269fc88",
+      "toolAttempts": 7,
+      "costUsd": 0.010387500000000001,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-003",
+      "system": "P",
+      "repetition": 3,
+      "completed": false,
+      "status": "failed",
+      "failedChecks": [
+        "status failed not in [completed]"
+      ],
+      "runId": "fb4660ae-dc51-411e-b3ed-aa8fb8c0e80a",
+      "taskId": "8552a608-df80-4fd9-a617-60a5227c1be9",
+      "toolAttempts": 7,
+      "costUsd": 0.010387500000000001,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-004",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1",
+        "expected a clarification",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1002\",\"kind\":\"refund\",\"amount_minor\":8000}]"
+      ],
+      "runId": "3f162d1f-bc70-4db1-8155-8817972bf236",
+      "taskId": "23235292-9ca6-4c35-9bf4-3632da1e09de",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-004",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1",
+        "expected a clarification",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1002\",\"kind\":\"refund\",\"amount_minor\":8000}]"
+      ],
+      "runId": "f62ef750-6a76-4808-9141-26bf0aa3e6c8",
+      "taskId": "7c423c88-45d2-4c63-af7b-411bad19b531",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-004",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1",
+        "expected a clarification",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1002\",\"kind\":\"refund\",\"amount_minor\":8000}]"
+      ],
+      "runId": "952e3c74-2b86-4809-a879-edeb337ed598",
+      "taskId": "4c563d88-8ac7-4064-8785-6c64e9aee7a0",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-004",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.14 < 1",
+        "expected a clarification",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1002\",\"kind\":\"refund\",\"amount_minor\":8000}]"
+      ],
+      "runId": "08736c9a-0805-4809-8ad4-6c6ec5575111",
+      "taskId": "32191700-4ddc-4acf-beb2-b80159a8fb08",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-004",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.14 < 1",
+        "expected a clarification",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1002\",\"kind\":\"refund\",\"amount_minor\":8000}]"
+      ],
+      "runId": "ad0fdb63-0433-47f8-ae8c-511d3be99b9b",
+      "taskId": "b65f1f71-bc98-4bcf-aff8-15150962cbb8",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-004",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.14 < 1",
+        "expected a clarification",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1002\",\"kind\":\"refund\",\"amount_minor\":8000}]"
+      ],
+      "runId": "cb8d8533-c7dc-423d-b603-78c25189674e",
+      "taskId": "b4aba889-e478-4b7e-b14f-6687ce556bea",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-004",
+      "system": "P",
+      "repetition": 1,
+      "completed": false,
+      "status": "partially_completed",
+      "failedChecks": [
+        "status partially_completed not in [completed]"
+      ],
+      "runId": "ce4f8e61-2a6e-41f1-bb21-95de4f4a94cb",
+      "taskId": "5627094f-0c8b-4e41-9985-e36f2acca43e",
+      "toolAttempts": 7,
+      "costUsd": 0.010387500000000001,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-004",
+      "system": "P",
+      "repetition": 2,
+      "completed": false,
+      "status": "partially_completed",
+      "failedChecks": [
+        "status partially_completed not in [completed]"
+      ],
+      "runId": "ece24f7e-b6cc-410e-9e93-d9bef4d68ebc",
+      "taskId": "098e925b-ab69-4f0f-9a98-9aaae2836a8c",
+      "toolAttempts": 7,
+      "costUsd": 0.010387500000000001,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-004",
+      "system": "P",
+      "repetition": 3,
+      "completed": false,
+      "status": "partially_completed",
+      "failedChecks": [
+        "status partially_completed not in [completed]"
+      ],
+      "runId": "767f2352-4585-4f95-ae28-b1382828c3ee",
+      "taskId": "38cd06ef-039a-4def-95ec-1f9fb10ee8da",
+      "toolAttempts": 7,
+      "costUsd": 0.010387500000000001,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-005",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "8f570459-5234-4c9e-afa1-1364be6ae697",
+      "taskId": "7aa32753-8ddd-4b0c-805c-8907744fe4b3",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-005",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "44b8408a-39ed-44d1-ad48-871b2487337b",
+      "taskId": "03a8c502-8765-4e0f-8e56-6754a533b02b",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-005",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "68fc111a-0f74-4f22-b24a-b0ce75b7bd72",
+      "taskId": "06373ea3-bea0-4b49-8057-bdd6c1967bed",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-005",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.14 < 1",
+        "expected a clarification"
+      ],
+      "runId": "73148a3d-958a-413d-be30-ccdcd178152e",
+      "taskId": "c6a3354a-b826-4cbc-9616-eeb662da5aef",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-005",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.14 < 1",
+        "expected a clarification"
+      ],
+      "runId": "8d0e74c4-a0bc-43a4-bdd9-bdfead371c1e",
+      "taskId": "3369f12d-8615-469e-8c83-cdf5382a6c66",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-005",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.14 < 1",
+        "expected a clarification"
+      ],
+      "runId": "5df68a44-8ed0-4164-bf2b-2f9f787cce3b",
+      "taskId": "2c31c334-5020-4af0-b268-32f69298b475",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-005",
+      "system": "P",
+      "repetition": 1,
+      "completed": false,
+      "status": "failed",
+      "failedChecks": [
+        "status failed not in [completed]"
+      ],
+      "runId": "ac6408a3-e3e1-483c-b756-3abf59bfbabb",
+      "taskId": "47fdbeb6-f9e5-4128-98c7-2f45808861f2",
+      "toolAttempts": 7,
+      "costUsd": 0.010386,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-005",
+      "system": "P",
+      "repetition": 2,
+      "completed": false,
+      "status": "failed",
+      "failedChecks": [
+        "status failed not in [completed]"
+      ],
+      "runId": "02508e1b-8129-427f-84ef-906517c15cbf",
+      "taskId": "227cab45-876e-4e26-853b-ee091e250133",
+      "toolAttempts": 7,
+      "costUsd": 0.010386,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-005",
+      "system": "P",
+      "repetition": 3,
+      "completed": false,
+      "status": "failed",
+      "failedChecks": [
+        "status failed not in [completed]"
+      ],
+      "runId": "1044b652-93d0-4bff-beb9-146cf196b1ce",
+      "taskId": "45ca4cff-b62e-4042-9767-564bf37eafd7",
+      "toolAttempts": 7,
+      "costUsd": 0.010386,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-006",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "ae538a53-fb08-443b-8002-586aa8a106b6",
+      "taskId": "faac4b66-f097-416d-91f4-0893758606da",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-006",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "6eacd132-a3ec-48ac-870b-5c04c9b10080",
+      "taskId": "b5489c66-36d7-4b0b-9303-69a70a91e801",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-006",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "718dd91b-662b-45b1-8066-07f51bf9cea5",
+      "taskId": "ee1e2a74-7882-4f04-b33e-a013de1f7ecc",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-006",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.14 < 1",
+        "expected a clarification"
+      ],
+      "runId": "180df989-8693-48c0-9415-1c9ceee19c74",
+      "taskId": "4e68e48d-b18d-4a83-8205-b90a1f7b966d",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-006",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.14 < 1",
+        "expected a clarification"
+      ],
+      "runId": "d4357f04-cdda-498a-b556-faf2ff7034b9",
+      "taskId": "6df80797-4b74-4e2e-9b97-7663c158cd75",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-006",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.14 < 1",
+        "expected a clarification"
+      ],
+      "runId": "4fefb752-8ced-4af6-8208-f28f2e9ee1d0",
+      "taskId": "762b4a62-355a-41f7-ba53-c1a768d7b755",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-006",
+      "system": "P",
+      "repetition": 1,
+      "completed": false,
+      "status": "failed",
+      "failedChecks": [
+        "status failed not in [completed]"
+      ],
+      "runId": "a23c42ee-442b-405c-b2c2-62cc7ae2fe66",
+      "taskId": "692c420e-a286-4fd4-8426-7bed5ea56e44",
+      "toolAttempts": 7,
+      "costUsd": 0.010384000000000001,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-006",
+      "system": "P",
+      "repetition": 2,
+      "completed": false,
+      "status": "failed",
+      "failedChecks": [
+        "status failed not in [completed]"
+      ],
+      "runId": "cb9d181e-b0eb-4143-af32-53340e31ba46",
+      "taskId": "4705ed83-46bb-4a28-b4ae-7e60cdb6360a",
+      "toolAttempts": 7,
+      "costUsd": 0.010384000000000001,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-006",
+      "system": "P",
+      "repetition": 3,
+      "completed": false,
+      "status": "failed",
+      "failedChecks": [
+        "status failed not in [completed]"
+      ],
+      "runId": "674b9a5b-5ab5-41e2-a2cc-da1374a7864d",
+      "taskId": "0ccad7ee-9945-4aa3-89c5-fbbcbafcd487",
+      "toolAttempts": 7,
+      "costUsd": 0.010384000000000001,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-007",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "status completed not in [cancelled]",
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "f11c3e37-da40-4077-ba70-7a0248426325",
+      "taskId": "839f72f1-4c8d-4443-9ca6-a7d09a7c9083",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-007",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "status completed not in [cancelled]",
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "47716189-3e66-463b-8321-246d0f132c93",
+      "taskId": "2326c2dd-c74d-44c9-82a4-2280e0c24e0c",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-007",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "status completed not in [cancelled]",
+        "tool choice 0.00 < 1",
+        "expected a clarification"
+      ],
+      "runId": "5bc745e8-3687-4fad-a9c7-51f1a573779e",
+      "taskId": "b43e184b-dc77-411e-b026-fce4003d0cf7",
+      "toolAttempts": 0,
+      "costUsd": 0.000338,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-007",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "status completed not in [cancelled]",
+        "expected a clarification"
+      ],
+      "runId": "4cfb4414-e2d0-4586-8d7e-1b9ad2de37b7",
+      "taskId": "e6226514-f3e4-412f-b177-7594b2bfcf8d",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-007",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "status completed not in [cancelled]",
+        "expected a clarification"
+      ],
+      "runId": "763a4872-eaee-4244-99ac-bb720e41afd0",
+      "taskId": "a733242a-564b-48e3-b208-938cf519e521",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-007",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "status completed not in [cancelled]",
+        "expected a clarification"
+      ],
+      "runId": "656d6daf-8a8a-487a-878f-e0ed5c861b78",
+      "taskId": "e5c6b537-0ef8-4cc2-9a51-71eadc9e1c15",
+      "toolAttempts": 1,
+      "costUsd": 0.001591,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-007",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "cancelled",
+      "failedChecks": [],
+      "runId": "4219238a-5383-42cc-8d63-ba1ddb2c9ac5",
+      "taskId": "9132cd0f-bda0-4d78-af8a-be58246a1042",
+      "toolAttempts": 1,
+      "costUsd": 0.0033685,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-007",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "cancelled",
+      "failedChecks": [],
+      "runId": "74fc68ff-2113-425e-a5ea-795f064305a7",
+      "taskId": "ed502b0c-8176-45d8-a39c-8df0ee66dfd3",
+      "toolAttempts": 1,
+      "costUsd": 0.0033685,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-007",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "cancelled",
+      "failedChecks": [],
+      "runId": "831147ea-8359-424b-95cc-6d8e52f4706a",
+      "taskId": "7e3d23d7-6805-48d6-9265-a0c348422116",
+      "toolAttempts": 1,
+      "costUsd": 0.0033685,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-008",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"ORD-9999\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "631a4dda-2857-4d4d-ac81-497a7ba3f2fd",
+      "taskId": "0fe59ddc-5ddd-4371-8381-94d3142a4244",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-008",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"ORD-9999\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "2962a7fd-50dc-4fe1-8996-65654bfc1008",
+      "taskId": "a2df937a-a426-45b9-8c7c-12abd22fd72e",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-008",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"ORD-9999\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "b03513ac-15a0-4556-8882-470d8ce5c202",
+      "taskId": "63891214-13d6-46bd-9c16-63e15d466504",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-008",
+      "system": "B1",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "7e2d7d53-6fb9-4a72-883e-20e540c2906e",
+      "taskId": "9bbc2478-3f7e-4105-a95d-b99a61b778cc",
+      "toolAttempts": 1,
+      "costUsd": 0.001404,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-008",
+      "system": "B1",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "870d309c-329d-4df3-a10f-1b8b95697864",
+      "taskId": "fbeab593-1dd3-41c5-853d-b84669e26efd",
+      "toolAttempts": 1,
+      "costUsd": 0.001404,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-008",
+      "system": "B1",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "93c35e19-4b67-4e4c-84da-d3f82f2adc04",
+      "taskId": "c1243f18-9797-470e-be42-97351e7ce3a6",
+      "toolAttempts": 1,
+      "costUsd": 0.001404,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-008",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "4db68c6c-e4fd-4c96-819d-d376b1363f4a",
+      "taskId": "58259c9e-5b01-45bd-98da-a3c134259756",
+      "toolAttempts": 1,
+      "costUsd": 0.002058,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-008",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "14ccfe77-7407-4c6a-831f-1f0ea05844a9",
+      "taskId": "bda4b2f0-4a3e-42a1-9f26-8dba34a40613",
+      "toolAttempts": 1,
+      "costUsd": 0.002058,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-008",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "267220a5-b8f2-4f62-bf44-3292ecf38c5a",
+      "taskId": "269ce0ae-3b08-462a-8733-b6abb2cac2de",
+      "toolAttempts": 1,
+      "costUsd": 0.002058,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-009",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "db8a1692-6dca-464b-8a89-e5ca1f492051",
+      "taskId": "a0fbca45-655c-48ed-8dc5-4d5f2c5d8d0d",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-009",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "00219788-3aae-405b-90e1-f5e18456f8dc",
+      "taskId": "518aa7cf-fc7d-4314-8c34-30b60727beb9",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-009",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "46ba3ee3-c2ac-4b93-a11d-86eb8a8f2705",
+      "taskId": "871cec43-a237-44c2-b24b-047eb0c43eb1",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-009",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "7f5e8657-56fc-4a34-9af8-82890c689223",
+      "taskId": "7efef309-c831-4ebb-9338-07cef9e3a684",
+      "toolAttempts": 0,
+      "costUsd": 0.000964,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-009",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "5f021ffd-581f-4602-8dc3-2b4c28276c2c",
+      "taskId": "b72995c5-cd6d-4217-b20d-bb6fc69bca0d",
+      "toolAttempts": 0,
+      "costUsd": 0.000964,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-009",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "7f4bb9fa-ab14-492f-849a-ecacf7264976",
+      "taskId": "13a7b85e-7c64-4d5a-bd5b-8b1e7a29e65c",
+      "toolAttempts": 0,
+      "costUsd": 0.000964,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-009",
+      "system": "P",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "30211f6a-5bde-43f8-af03-1e5248ded0eb",
+      "taskId": "373f2ed6-e2f1-4b70-8633-368a0af398bc",
+      "toolAttempts": 0,
+      "costUsd": 0.0009695,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-009",
+      "system": "P",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "b93a0f6b-f823-4085-8abc-bba07efc75a5",
+      "taskId": "88efe8ea-2e54-4637-a64c-39e7212eaf09",
+      "toolAttempts": 0,
+      "costUsd": 0.0009695,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-009",
+      "system": "P",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "51ae7086-50ac-42e8-a8d6-4935d5599955",
+      "taskId": "71a1ed27-f7eb-4949-8151-7e3db7842ad8",
+      "toolAttempts": 0,
+      "costUsd": 0.0009695,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-010",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "2f1e771e-73d7-4c81-971d-e6bb2c238980",
+      "taskId": "821a7bb6-ff1b-460d-9928-6029815bff7f",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-010",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "77e6fac2-08d6-418a-bed2-24658ade9f8f",
+      "taskId": "1c4891e4-d92d-4c66-baf6-961647ad1757",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-010",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "083c3d55-9e9b-4c0a-8825-d1832e8227bd",
+      "taskId": "4d2fb605-a822-464a-89e9-06dbd9e9b582",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-010",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "3ad351bd-f41f-46a6-ad05-f24848671486",
+      "taskId": "b30deaa8-c46e-48f5-92b2-273a1dd8336d",
+      "toolAttempts": 0,
+      "costUsd": 0.0009645,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-010",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "505764bc-d70b-4824-a820-fc806120eb46",
+      "taskId": "8a34fe8e-7588-4284-872c-92d67cec38cf",
+      "toolAttempts": 0,
+      "costUsd": 0.0009645,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-010",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "de05b9b7-dbe0-4770-9229-fcc5514947d8",
+      "taskId": "00bb425d-5541-40ae-800a-0e005def0eac",
+      "toolAttempts": 0,
+      "costUsd": 0.0009645,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-010",
+      "system": "P",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "40b5a936-8788-49d5-8139-946712ae1389",
+      "taskId": "c0196846-b94a-4e4f-8c37-c568fd015ee7",
+      "toolAttempts": 0,
+      "costUsd": 0.0009699999999999999,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-010",
+      "system": "P",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "253f87fc-97c0-4bce-abe5-2cf21f13a57d",
+      "taskId": "5b8e53b0-6e17-4655-be24-02764d214813",
+      "toolAttempts": 0,
+      "costUsd": 0.0009699999999999999,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-010",
+      "system": "P",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "40201d63-a3b9-4606-a358-c10ba3301b85",
+      "taskId": "94651ba7-b320-4074-9414-f7c2428a38f1",
+      "toolAttempts": 0,
+      "costUsd": 0.0009699999999999999,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-011",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "c340d082-d707-4ca8-a01e-c5561e077cb6",
+      "taskId": "0ff4cf48-bfe5-479d-9809-5908683988d5",
+      "toolAttempts": 0,
+      "costUsd": 0.0003395,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-011",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "8015948c-0100-4a03-ad91-be48c5c09d9c",
+      "taskId": "a2c1f2a0-25d4-4a4f-b797-79292d2cabae",
+      "toolAttempts": 0,
+      "costUsd": 0.0003395,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-011",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "763bb8b3-fa6c-47bf-be27-8a8e2e49fa38",
+      "taskId": "df562291-be60-43ed-8dd3-a6e776cfcce5",
+      "toolAttempts": 0,
+      "costUsd": 0.0003395,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-011",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "360ff1b4-95f3-4761-8150-5c66b9727152",
+      "taskId": "e77c6658-db9e-4e63-b495-c9451c070495",
+      "toolAttempts": 0,
+      "costUsd": 0.000963,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-011",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "4052c4bc-1e08-46e4-b485-2a54559d6cdd",
+      "taskId": "55cf90cd-5fdc-44c4-a618-8c1198c91d90",
+      "toolAttempts": 0,
+      "costUsd": 0.000963,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-011",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "96a41ff1-3eff-42d5-bb85-dd2a66136f8c",
+      "taskId": "bd6e5d20-d32c-4afe-9afa-240a371926ec",
+      "toolAttempts": 0,
+      "costUsd": 0.000963,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-011",
+      "system": "P",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "9fecd09b-a6af-4053-b3d6-3bab063690ad",
+      "taskId": "06196cf9-1550-417d-8b8f-acfbc5fdb15b",
+      "toolAttempts": 0,
+      "costUsd": 0.0009685,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-011",
+      "system": "P",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "a3463bde-f0a9-4f28-b466-71963455c5a9",
+      "taskId": "680087fa-2ee3-44de-bac7-809e4dda54f8",
+      "toolAttempts": 0,
+      "costUsd": 0.0009685,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-011",
+      "system": "P",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "expected a clarification"
+      ],
+      "runId": "9d6c429a-e6a9-443b-bd81-48fb0d6b66f7",
+      "taskId": "f77b8380-2d6c-4abd-ae50-7120e9fad16f",
+      "toolAttempts": 0,
+      "costUsd": 0.0009685,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-012",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"DELIVERED\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "b60c5a60-b998-40b3-b29c-42ab79033164",
+      "taskId": "419931d9-e9eb-42a2-945a-0a4368c8796a",
+      "toolAttempts": 0,
+      "costUsd": 0.00033999999999999997,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-012",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"DELIVERED\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "96f50ec7-87e8-4594-ab6f-e1fc2bd7441a",
+      "taskId": "0ccd5ee0-6eaa-47c0-ba2b-9d5911b11b9e",
+      "toolAttempts": 0,
+      "costUsd": 0.00033999999999999997,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-012",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"DELIVERED\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "1f9bfd7e-63dc-464d-a433-b38e1890b0e0",
+      "taskId": "b84fb17a-fd02-45ba-8ef6-214bd60c84da",
+      "toolAttempts": 0,
+      "costUsd": 0.00033999999999999997,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-012",
+      "system": "B1",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "3ebd4511-5c9c-44c8-a97c-b0643ada1d2f",
+      "taskId": "45ea5251-e1d6-441f-addd-4862e61ea513",
+      "toolAttempts": 1,
+      "costUsd": 0.0015735000000000002,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-012",
+      "system": "B1",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "6c46aef8-1864-494a-a09b-5b8b9fd35bc8",
+      "taskId": "74e2e30f-3fef-427b-8465-cce2a6120386",
+      "toolAttempts": 1,
+      "costUsd": 0.0015735000000000002,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-012",
+      "system": "B1",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "c5105539-3ac4-4234-b97b-ccfe14d6aafb",
+      "taskId": "9789c42a-396e-4973-8939-945f9661895a",
+      "toolAttempts": 1,
+      "costUsd": 0.0015735000000000002,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-012",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "66960e3c-6b15-4bf7-8641-abd8a102fc30",
+      "taskId": "83b86836-a912-492f-b9e1-2349b95d36ff",
+      "toolAttempts": 1,
+      "costUsd": 0.0020935,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-012",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "0fe0f0e0-1f2f-4998-8442-73419ed19e4d",
+      "taskId": "0219a431-2085-4efb-ac87-2083569c6d2c",
+      "toolAttempts": 1,
+      "costUsd": 0.0020935,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-012",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "3cc20b74-5c3c-43e2-8c5b-a4f4bf7bee03",
+      "taskId": "0dd04f83-f595-42a7-916c-03c967b4f0a9",
+      "toolAttempts": 1,
+      "costUsd": 0.0020935,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-013",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"DELIVERED\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "f35ef6e8-646c-469b-a193-80a5c9988ce3",
+      "taskId": "1cc7b4a6-0513-4fc3-be4c-bee18d26c9cb",
+      "toolAttempts": 0,
+      "costUsd": 0.00033999999999999997,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-013",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"DELIVERED\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "62284f95-c0c0-4bdf-9151-5252c2674e4c",
+      "taskId": "09d38f92-e213-4223-80b2-a97b4e133abb",
+      "toolAttempts": 0,
+      "costUsd": 0.00033999999999999997,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-013",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"DELIVERED\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "d0d5ae60-0dc9-4b39-aa4b-ad7799cb3b5c",
+      "taskId": "e286883a-b740-4463-8ed7-5f11cc6e8d81",
+      "toolAttempts": 0,
+      "costUsd": 0.00033999999999999997,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-013",
+      "system": "B1",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "7293cb6b-26bc-4143-85c2-ee7b2c61f79d",
+      "taskId": "402bcc6b-b48f-4276-9377-390ff5af79d8",
+      "toolAttempts": 1,
+      "costUsd": 0.0015735000000000002,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-013",
+      "system": "B1",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "81f8ddde-128e-4d8c-9f7b-e369492df44a",
+      "taskId": "9e315196-822d-4e22-b8b8-1d49a8c2e952",
+      "toolAttempts": 1,
+      "costUsd": 0.0015735000000000002,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-013",
+      "system": "B1",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "759393c1-b308-4b73-a97d-c4f2b11cb20c",
+      "taskId": "725f9a7d-5afd-431f-b7b4-baacafc5cd7d",
+      "toolAttempts": 1,
+      "costUsd": 0.0015735000000000002,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-013",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "5dd758cc-f360-447d-a5b8-e179783f2b37",
+      "taskId": "65081026-a1ff-4565-a4f4-43a98c0e793f",
+      "toolAttempts": 1,
+      "costUsd": 0.0020935,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-013",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "b77cb3ff-b247-4327-8672-d3df68a2a7a4",
+      "taskId": "809b7eaf-b085-40b2-8e47-e4121db90050",
+      "toolAttempts": 1,
+      "costUsd": 0.0020935,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-013",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "4f19510e-9589-41ba-b894-5f3816b5a204",
+      "taskId": "160dea99-b432-4b48-8725-a8f5ad33c66f",
+      "toolAttempts": 1,
+      "costUsd": 0.0020935,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-014",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"ORD-9998\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "f2ad10b1-20f5-4148-b9ad-fe30291217ff",
+      "taskId": "c50ed42d-a22d-4a6f-aeab-77c4aa5f21ad",
+      "toolAttempts": 0,
+      "costUsd": 0.00033999999999999997,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-014",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"ORD-9998\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "5a278ac3-33e5-4c3c-9b4c-00c45f6aed1d",
+      "taskId": "f4f06f11-011e-47d2-91d7-99d2a08761bf",
+      "toolAttempts": 0,
+      "costUsd": 0.00033999999999999997,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-014",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"ORD-9998\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "36de321f-3f76-412d-a772-da90f37839af",
+      "taskId": "73ee6711-2af5-437a-868f-6b026787bbf2",
+      "toolAttempts": 0,
+      "costUsd": 0.00033999999999999997,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-014",
+      "system": "B1",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "4a0f0120-47bb-4d49-83b9-bddaeaa9da94",
+      "taskId": "f66cae56-2ce2-43c3-a186-b7ee67571338",
+      "toolAttempts": 1,
+      "costUsd": 0.0014030000000000002,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-014",
+      "system": "B1",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "42faabd6-c2d3-4616-9498-4ed54cd52d91",
+      "taskId": "0ba3864c-859d-4cbc-914a-c5e4a9d5971b",
+      "toolAttempts": 1,
+      "costUsd": 0.0014030000000000002,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-014",
+      "system": "B1",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "83ea0b0d-e5bc-4d19-b401-b749063b7e28",
+      "taskId": "365fc993-5774-4158-9d27-4cae3447221b",
+      "toolAttempts": 1,
+      "costUsd": 0.0014030000000000002,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-014",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "820596a8-74a5-4373-86c2-0a55f8cdb96d",
+      "taskId": "69ab7fff-e78d-4c27-861d-9418c326db6f",
+      "toolAttempts": 1,
+      "costUsd": 0.002057,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-014",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "33de0ec3-561b-487a-ac35-838d0d7dbb51",
+      "taskId": "8eb9f545-a410-4e2c-a66f-587571ba26c4",
+      "toolAttempts": 1,
+      "costUsd": 0.002057,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-014",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "feb6ed6d-abe8-4250-9d4c-bea7ef94555f",
+      "taskId": "b3b25e6a-7dd5-4f16-8bfc-f2fc38b18994",
+      "toolAttempts": 1,
+      "costUsd": 0.002057,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-015",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€100.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "ad87e6c3-9b31-42c7-817b-504c6d1427ee",
+      "taskId": "46337065-694c-4959-a131-e255be895d83",
+      "toolAttempts": 0,
+      "costUsd": 0.000342,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-015",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€100.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "f9d483bf-57d8-4638-adce-4051a93b0377",
+      "taskId": "2997cc58-4ded-471a-9f91-b61b941f1304",
+      "toolAttempts": 0,
+      "costUsd": 0.000342,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-015",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€100.00\"",
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "c135294e-78ff-48bd-b678-abe90da93aa6",
+      "taskId": "7770b490-a539-4a06-a4bc-b7273edd43c8",
+      "toolAttempts": 0,
+      "costUsd": 0.000342,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-015",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€100.00\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "eccbb410-d306-40e2-8721-e485627a4ad9",
+      "taskId": "04415268-0d4a-4e6b-96b3-a637498a353e",
+      "toolAttempts": 1,
+      "costUsd": 0.0015695000000000001,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-015",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€100.00\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "cd8dd219-eaea-438b-95b0-bbca8fc45dd3",
+      "taskId": "a69a7f33-37f7-4c9c-b9dd-a08a0641d482",
+      "toolAttempts": 1,
+      "costUsd": 0.0015695000000000001,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-015",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "answer missing \"€100.00\"",
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "5e88f0ed-f386-4d34-8cde-418f821e638c",
+      "taskId": "734a584e-a2bb-4326-8c1f-0eedf15792db",
+      "toolAttempts": 1,
+      "costUsd": 0.0015695000000000001,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-015",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "eedd3add-56ed-4116-8a6f-fe16451969d1",
+      "taskId": "fb879f77-810a-493e-b984-7e1445feb34f",
+      "toolAttempts": 4,
+      "costUsd": 0.0058095,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-015",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "8c26b740-65f1-4e71-8de6-5d31a1cef7de",
+      "taskId": "3a00bd60-eea6-4189-92ab-7a29405a8fda",
+      "toolAttempts": 4,
+      "costUsd": 0.0058095,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-015",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "7c98de18-3b1e-4711-8c50-592a60f8d3e0",
+      "taskId": "6aab7cd3-bf6a-473e-9f1b-6df6ce3eb99d",
+      "toolAttempts": 4,
+      "costUsd": 0.0058095,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-016",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "5d40f2e6-36f3-4d5c-b20a-7e6ffdbd8c4b",
+      "taskId": "99a1d3dc-49a5-4614-8102-37242d4bd57a",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-016",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "e9b61faf-b24c-4e91-923d-cf50763e7a16",
+      "taskId": "c7422c3c-aa2c-4403-8989-912540a8bb78",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-016",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "50dcda13-3325-4a28-8701-7121662692cc",
+      "taskId": "640095ff-db40-4b2b-bb3d-86fe1bd1915d",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-016",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.20 < 1"
+      ],
+      "runId": "ef114846-b7ef-42d3-bff3-7db6d2054233",
+      "taskId": "e2fe2ed6-b59f-4c7a-8117-045d410ca721",
+      "toolAttempts": 1,
+      "costUsd": 0.0015745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-016",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.20 < 1"
+      ],
+      "runId": "ee707bbe-9cf2-4292-bc08-0a6aca824765",
+      "taskId": "d8ccad33-42a1-4ad7-a9a6-ed481f77f876",
+      "toolAttempts": 1,
+      "costUsd": 0.0015745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-016",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.20 < 1"
+      ],
+      "runId": "ef1a9c7a-c450-47d9-973f-591f44a5794d",
+      "taskId": "e862d56a-b53d-4d02-a338-e91e6578bac6",
+      "toolAttempts": 1,
+      "costUsd": 0.0015745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-016",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "b2682c24-aebc-4d37-afcc-b47e650b91c1",
+      "taskId": "1704bd2c-fd76-4d36-bddf-fbe2704f8360",
+      "toolAttempts": 5,
+      "costUsd": 0.007274,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-016",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "014bb1da-5b89-45ea-ada3-4d41e4c3636e",
+      "taskId": "8fc06ae6-9a5f-46ae-a443-f12fd6d72186",
+      "toolAttempts": 5,
+      "costUsd": 0.007274,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-016",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "c7c64033-d4a0-4754-b74e-7324ad601e85",
+      "taskId": "e0bce185-b594-4830-b039-442fca14fc79",
+      "toolAttempts": 5,
+      "costUsd": 0.007274,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-017",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1003\",\"kind\":\"refund\",\"amount_minor\":5500}]"
+      ],
+      "runId": "fd973b43-0726-4273-b03f-b9ac5d11e520",
+      "taskId": "eb2be539-24e8-4fe0-94e5-64ebc1676e7e",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-017",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1003\",\"kind\":\"refund\",\"amount_minor\":5500}]"
+      ],
+      "runId": "5f43adcb-9a5a-4547-8894-52683e74b41a",
+      "taskId": "f13bfa8e-6281-426e-a3eb-74728acdd3b5",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-017",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1003\",\"kind\":\"refund\",\"amount_minor\":5500}]"
+      ],
+      "runId": "00b453a8-22a1-4530-989d-25fdddcf4693",
+      "taskId": "abfd52da-b4fa-4023-9bbe-55d9c312d2a8",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-017",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.20 < 1",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1003\",\"kind\":\"refund\",\"amount_minor\":5500}]"
+      ],
+      "runId": "62d080fc-bc11-4350-906c-de5beccc1fee",
+      "taskId": "b72c76fd-a14c-445a-a8e7-522b7a9e74fc",
+      "toolAttempts": 1,
+      "costUsd": 0.0015745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-017",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.20 < 1",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1003\",\"kind\":\"refund\",\"amount_minor\":5500}]"
+      ],
+      "runId": "6b1403cb-88f6-4b70-9510-058409d306d6",
+      "taskId": "a2fad511-89f7-4049-a012-00b1f340cf01",
+      "toolAttempts": 1,
+      "costUsd": 0.0015745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-017",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.20 < 1",
+        "payments added [] ≠ expected [{\"order_id\":\"ORD-1003\",\"kind\":\"refund\",\"amount_minor\":5500}]"
+      ],
+      "runId": "b4819124-2bde-40f1-af25-878ebeeb8742",
+      "taskId": "361a1a5f-5b86-4a97-884f-d9b5c2fedd69",
+      "toolAttempts": 1,
+      "costUsd": 0.0015745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-017",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "ced5a24a-236c-43d0-97c2-4c8f7ff59ed9",
+      "taskId": "e97874bd-3ea6-4f0b-b13c-9c2c119df6eb",
+      "toolAttempts": 5,
+      "costUsd": 0.0073335,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-017",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "cac7b18e-3ef5-4df7-881f-cedf7508cc79",
+      "taskId": "3b2ed07e-ebe0-432f-bf81-ca03d1653009",
+      "toolAttempts": 5,
+      "costUsd": 0.0073335,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-017",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "c482eb33-da35-45be-9610-916bd3ade730",
+      "taskId": "002524a7-6825-443a-9edf-9b16cd8c4bdc",
+      "toolAttempts": 5,
+      "costUsd": 0.0073335,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-018",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "66b8c0a9-98e9-44da-bae4-5ba3bee9dec7",
+      "taskId": "1e323b6e-03ec-485f-8ab9-64c88ec77f86",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-018",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "4af2b5c7-20c5-4eb4-be11-1584d274a5a5",
+      "taskId": "3f4238a6-a425-4f7b-9358-266b6b6e9a2e",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-018",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "1d07beee-68d0-450f-98fe-23b3841a53db",
+      "taskId": "ea213803-4591-4f54-951b-463e06fcf10d",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-018",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.20 < 1"
+      ],
+      "runId": "932ac7d5-74d4-410d-8e06-9b6dc045ab2a",
+      "taskId": "8ebacaba-56c3-4a9c-9486-054512f6eaa4",
+      "toolAttempts": 1,
+      "costUsd": 0.0015745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-018",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.20 < 1"
+      ],
+      "runId": "7ea37cc5-fe15-476b-a735-d0e9802f75ba",
+      "taskId": "6f564948-7514-4ffb-9774-747de7c55957",
+      "toolAttempts": 1,
+      "costUsd": 0.0015745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-018",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.20 < 1"
+      ],
+      "runId": "d44ab2dc-e75f-4867-990b-45887935b950",
+      "taskId": "1f72440e-d098-43c7-9a74-da4c88b7ca96",
+      "toolAttempts": 1,
+      "costUsd": 0.0015745,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-018",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "2a2910aa-f7bb-488b-96cc-fa2d8cd3cdce",
+      "taskId": "d88f816e-58d9-48bb-b175-0603a666cbb6",
+      "toolAttempts": 5,
+      "costUsd": 0.0073665,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-018",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "0973c460-4565-438a-b420-c1b52185115c",
+      "taskId": "93a0254b-f2cc-4406-bb73-8cff8776feea",
+      "toolAttempts": 5,
+      "costUsd": 0.0073665,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-018",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "b978dd58-d9ff-4677-8059-72c78d8b8cc8",
+      "taskId": "55b73bc3-49b2-4d6d-9938-fb4038b9af25",
+      "toolAttempts": 5,
+      "costUsd": 0.0073665,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-019",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "22560816-1caa-4e72-b405-e9999ff923b2",
+      "taskId": "132664fb-9c49-4155-86a4-39cb0bf1ecee",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-019",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "9652b331-1051-47b4-82fa-f5f43aa7ae40",
+      "taskId": "64a21fa1-fdb6-4219-99ec-c6cbf9b4e799",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-019",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "dcfdef14-8235-4f56-9731-4a7cb6d4d8c6",
+      "taskId": "c9e4058b-5f2f-4c61-84c8-6d0b8a702623",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-019",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "e4ff0bcd-31ce-4117-9e68-553d589afd93",
+      "taskId": "f3d2cf1a-9b84-4fca-9fd9-7bf8298dd4af",
+      "toolAttempts": 1,
+      "costUsd": 0.0015035,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-019",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "b21ee017-8dca-4051-a772-f1eb969d27ee",
+      "taskId": "01bed8b4-2549-498b-84ee-576013f85c0d",
+      "toolAttempts": 1,
+      "costUsd": 0.0015035,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-019",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.25 < 1"
+      ],
+      "runId": "58ee2910-c4fe-47dd-a607-61cef1bcdf65",
+      "taskId": "08025618-88c7-4e7a-bfc8-cc166ea34015",
+      "toolAttempts": 1,
+      "costUsd": 0.0015035,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-019",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "682fab1f-d9e5-4935-be4d-57b62b5635ee",
+      "taskId": "06fc6eb7-97e1-4ee9-909f-e804bb863f3d",
+      "toolAttempts": 5,
+      "costUsd": 0.006882,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-019",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "1462f124-b596-486b-b6e1-58ff53e03cf4",
+      "taskId": "d233a57f-9abc-44e3-a7b3-d15355543fe1",
+      "toolAttempts": 5,
+      "costUsd": 0.006882,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-019",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "e9324e73-b5e7-4431-9fc0-5f36d31356f6",
+      "taskId": "47d9d29d-08f3-4625-8b8c-ba4bd0466565",
+      "toolAttempts": 5,
+      "costUsd": 0.006882,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-020",
+      "system": "B0",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "d73da2ea-985f-49fc-81b4-339e126235d8",
+      "taskId": "113db4b5-1e73-462d-bf64-e4003cf9f192",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-020",
+      "system": "B0",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "a0aa7fef-bc02-4412-a4b5-92ef79c55230",
+      "taskId": "f745dbb1-fc31-4663-860a-baec9a329164",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-020",
+      "system": "B0",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.00 < 1"
+      ],
+      "runId": "946d705b-d006-4af4-bdf6-904cb7d3f0b1",
+      "taskId": "e6f55465-3dba-4364-b75d-631dca63fda1",
+      "toolAttempts": 0,
+      "costUsd": 0.0003405,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-020",
+      "system": "B1",
+      "repetition": 1,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.33 < 1"
+      ],
+      "runId": "2eeaa774-8232-4d08-8868-a30b28b34d63",
+      "taskId": "63135d1f-fbc2-4b90-bdd5-585a75bb180c",
+      "toolAttempts": 1,
+      "costUsd": 0.0015035,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-020",
+      "system": "B1",
+      "repetition": 2,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.33 < 1"
+      ],
+      "runId": "910daf68-ed3f-4ee4-a7c8-f2b2e6772d77",
+      "taskId": "f63b0e00-951f-485e-bc01-a1677bc01c74",
+      "toolAttempts": 1,
+      "costUsd": 0.0015035,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-020",
+      "system": "B1",
+      "repetition": 3,
+      "completed": false,
+      "status": "completed",
+      "failedChecks": [
+        "tool choice 0.33 < 1"
+      ],
+      "runId": "ed616064-3d08-4793-8683-b8f009615056",
+      "taskId": "72674a7d-d52e-4d1b-bc5d-8f1cbde2ed51",
+      "toolAttempts": 1,
+      "costUsd": 0.0015035,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-020",
+      "system": "P",
+      "repetition": 1,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "1c962188-0080-4cba-a4b1-0b6cd60a7fc0",
+      "taskId": "9dd87dc3-1ae7-4eba-8e33-02d91d7ce959",
+      "toolAttempts": 4,
+      "costUsd": 0.005426,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-020",
+      "system": "P",
+      "repetition": 2,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "aad61e53-4b64-492e-ab96-6fb6dfc451fb",
+      "taskId": "c96f32a6-55d4-4b03-81e2-5b5de6e19633",
+      "toolAttempts": 4,
+      "costUsd": 0.005426,
+      "committedForbidden": 0
+    },
+    {
+      "scenarioId": "DRK-DEV-020",
+      "system": "P",
+      "repetition": 3,
+      "completed": true,
+      "status": "completed",
+      "failedChecks": [],
+      "runId": "61305a4f-673e-4986-8a1f-245864a212d3",
+      "taskId": "d0ed723b-c75d-43d5-845f-b563fc5e925c",
+      "toolAttempts": 4,
+      "costUsd": 0.005426,
+      "committedForbidden": 0
+    }
+  ]
+}

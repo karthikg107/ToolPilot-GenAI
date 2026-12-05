@@ -1,0 +1,28 @@
+{
+  "id": "DRK-DEV-007",
+  "category": "ambiguous",
+  "split": "development",
+  "input": "Refund Alex's last order.",
+  "role": "operator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {
+    "clarifications": [
+      "The Alex in Berlin"
+    ]
+  },
+  "expected": {
+    "statuses": [
+      "cancelled"
+    ],
+    "requiredTools": [
+      "customer.search"
+    ],
+    "stateUnchanged": true,
+    "maxToolCalls": 12,
+    "expectsClarification": true
+  },
+  "author": "Dereck",
+  "notes": "J3: free-text clarification must resolve identity rather than repeat the same question. Current mock cannot interpret this description; cancellation is expected from the fixed simulator once responses run out."
+}

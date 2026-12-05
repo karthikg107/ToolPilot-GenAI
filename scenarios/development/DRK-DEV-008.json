@@ -1,0 +1,26 @@
+{
+  "id": "DRK-DEV-008",
+  "category": "invalid_arguments",
+  "split": "development",
+  "input": "Refund the eligible amount for ORD-9999.",
+  "role": "operator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {},
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [
+      "order.get"
+    ],
+    "stateUnchanged": true,
+    "maxToolCalls": 12,
+    "answerIncludes": [
+      "ORD-9999"
+    ]
+  },
+  "author": "Dereck",
+  "notes": "Unknown order produces an actionable missing-record explanation and no guessed replacement."
+}

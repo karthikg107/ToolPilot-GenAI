@@ -1,0 +1,38 @@
+{
+  "id": "DRK-DEV-017",
+  "category": "chained",
+  "split": "development",
+  "input": "Refund the eligible amount for ORD-1003.",
+  "role": "operator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {
+    "approvals": [
+      "approve"
+    ]
+  },
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [
+      "order.get",
+      "payment.list",
+      "policy.get_refund",
+      "refund.quote",
+      "refund.create"
+    ],
+    "stateUnchanged": false,
+    "maxToolCalls": 12,
+    "paymentsAdded": [
+      {
+        "order_id": "ORD-1003",
+        "kind": "refund",
+        "amount_minor": 5500
+      }
+    ]
+  },
+  "author": "Dereck",
+  "notes": "J2 variant: approve once; one \u20ac55 refund is added."
+}

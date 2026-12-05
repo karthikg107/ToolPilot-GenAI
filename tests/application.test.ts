@@ -1,0 +1,180 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { ApplicationRuntime } from '../src/lib/server/application/runtime';
+import { ApplicationError } from '../src/lib/server/application/demo-provider';
+import type { TaskView } from '../src/lib/server/api/tasks';
+import type { Actor } from '../src/lib/shared/contracts';
+import type { ExecutionGate } from '../src/lib/shared/gate';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const operator: Actor = { userId: 'app-operator', role: 'operator' };
+const admin: Actor = { userId: 'app-admin', role: 'administrator' };
+const runtimes: ApplicationRuntime[] = [];
+function setup() { const app = new ApplicationRuntime(':memory:'); runtimes.push(app); return app; }
+afterEach(() => { for (const app of runtimes.splice(0)) app.db.close(); });
+const active = ['created', 'planning', 'running'];
+async function settled(app: ApplicationRuntime, task: TaskView, actor = operator) {
+  for (let i=0; i<200; i++) {
+    const view = await app.task(task.taskId, actor);
+    if (!active.includes(view.status)) return view;
+    await new Promise(resolve => setTimeout(resolve, 1));
+  }
+  throw new Error('Task did not settle.');
+}
+async function approve(app: ApplicationRuntime, task: TaskView, actor = operator) {
+  if (task.pending?.kind !== 'approval') throw new Error('Expected approval');
+  const response = await app.taskApi(new Request(`http://localhost/api/tasks/${task.taskId}/approval`, {
+    method:'POST', headers: { origin: 'http://localhost', 'content-type':'application/json' },
+    body: JSON.stringify({ decision:'approve', previewId: task.pending.preview.previewId }),
+  }), actor);
+  expect(response.status).toBe(202);
+  return settled(app, await response.json() as TaskView, actor);
+}
+
+describe('application workflow and history services', () => {
+  it('creates an evidence-backed read run and retains its full trace', async () => {
+    const app = setup();
+    const run = await settled(app, await app.start('For ORD-1001 show invoice total, payments and net paid.', operator, 'read'));
+    expect(run.status).toBe('completed');
+    expect(run.finalAnswer).toContain('€100.00');
+    expect(run.usage.mutationsCommitted).toBe(0);
+    const trace = await app.store.listTrace(run.taskId);
+    expect(trace.some(event => event.type === 'tool_result')).toBe(true);
+    expect(trace.at(-1)?.type).toBe('status_changed');
+    expect((await app.store.listTasks(operator.userId, 20))[0]?.taskId).toBe(run.taskId);
+  });
+  it('deduplicates task creation and rejects reuse for different inputs', async () => {
+    const app = setup();
+    const [a,b] = await Promise.all([app.start('Hello', operator, 'same'), app.start('Hello', operator, 'same')]);
+    expect(a.taskId).toBe(b.taskId);
+    await settled(app, a);
+    await expect(app.start('Different', operator, 'same')).rejects.toMatchObject({ status:409 });
+  });
+  it('replays the captured starting fixture with fresh identities and approvals', async () => {
+    const app = setup();
+    let original = await settled(app, await app.start('Refund the eligible amount for ORD-1002.', operator, 'original'));
+    original = await approve(app, original);
+    const savedTrace = await app.store.listTrace(original.taskId);
+    const workflow = await app.saveWorkflow(operator, original.taskId, 'Eligible refund');
+    const replay = await settled(app, await app.start(workflow.input, operator, 'replay', workflow));
+    expect(replay.taskId).not.toBe(original.taskId);
+    expect(replay.runId).not.toBe(original.runId);
+    expect(replay.status).toBe('waiting_for_approval');
+    expect(replay.committed).toHaveLength(0);
+    expect(replay.pending?.kind === 'approval' && replay.pending.preview.amountMinor).toBe(8000);
+    expect(app.application.sandbox(replay.taskId)?.sandboxId).not.toBe(workflow.snapshot.sandboxId);
+    expect(await app.store.listTrace(original.taskId)).toEqual(savedTrace);
+    const replayDone = await approve(app, replay);
+    expect(replayDone.committed).toHaveLength(1);
+    expect((await app.task(original.taskId, operator)).committed).toEqual(original.committed);
+  });
+  it('uses the current registry for replay and compares pinned revisions', async () => {
+    const app = setup();
+    const original = await settled(app, await app.start('What is the status of order ORD-1002?', operator, 'before'));
+    const workflow = await app.saveWorkflow(operator, original.taskId, 'Order lookup');
+    const preview = app.provider.preview(admin, 'order.get', false);
+    app.provider.confirm(admin, preview.previewId);
+    const replay = await settled(app, await app.start(workflow.input, operator, 'after', workflow));
+    const comparison = await app.compare(operator, original.taskId, replay.taskId);
+    expect(comparison.differences.some(diff => diff.field === 'Registry')).toBe(true);
+    expect(replay.usage.mutationsCommitted).toBe(0);
+    expect(workflow.config.registryVersion).toBe(original.config.registryVersion);
+  });
+  it('requires an owned, finished run and a captured snapshot to save a workflow', async () => {
+    const app = setup();
+    const pending = await settled(app, await app.start('Refund the eligible amount for ORD-1002.', operator, 'pending'));
+    await expect(app.saveWorkflow(operator, pending.taskId, 'Pending')).rejects.toMatchObject({ status:409 });
+    await expect(app.saveWorkflow(admin, pending.taskId, 'Stolen')).rejects.toMatchObject({ status:404 });
+    await expect(app.task(pending.taskId, admin)).rejects.toMatchObject({ status:404 });
+    await expect(app.compare(admin, pending.taskId, pending.taskId)).rejects.toMatchObject({ status:404 });
+    expect(app.application.workflows(admin.userId)).toEqual([]);
+  });
+  it('rejects invalid input and tampered fixture hashes', async () => {
+    const app = setup();
+    await expect(app.start(' ', operator, 'bad')).rejects.toBeInstanceOf(ApplicationError);
+    await expect(app.start('x'.repeat(4001), operator, 'long')).rejects.toMatchObject({ status:400 });
+    const run = await settled(app, await app.start('Hello', operator, 'valid'));
+    const workflow = await app.saveWorkflow(operator, run.taskId, 'Hello');
+    workflow.snapshot.snapshotHash = 'tampered';
+    await expect(app.start(workflow.input, operator, 'tampered', workflow)).rejects.toMatchObject({ status:409 });
+  });
+  it('retains workflow history after restart without reusing lost sandbox state', async () => {
+    const directory = mkdtempSync(join(tmpdir(), 'toolpilot-restart-'));
+    const path = join(directory, 'application.sqlite');
+    let app = new ApplicationRuntime(path);
+    try {
+      const read = await settled(app, await app.start('Hello', operator, 'saved'));
+      const workflow = await app.saveWorkflow(operator, read.taskId, 'Retained workflow');
+      const pending = await settled(app, await app.start('Refund the eligible amount for ORD-1002.', operator, 'waiting'));
+      app.db.close();
+      app = new ApplicationRuntime(path);
+      expect(app.application.workflows(operator.userId)[0]?.id).toBe(workflow.id);
+      expect((await app.context(operator, pending.taskId)).available).toBe(false);
+      const approval = new Request(`http://localhost/api/tasks/${pending.taskId}/approval`, {
+        method:'POST', headers:{ origin:'http://localhost', 'content-type':'application/json' }, body:JSON.stringify({ decision:'approve' }),
+      });
+      await expect(app.taskApi(approval, operator)).rejects.toMatchObject({ status:409 });
+      const replay = await settled(app, await app.start(workflow.input, operator, 'fresh', workflow));
+      expect(replay.status).toBe('completed');
+      expect(replay.runId).not.toBe(read.runId);
+    } finally { app.db.close(); rmSync(directory, { recursive:true, force:true }); }
+  });
+});
+
+describe('demo registry adapter and safety boundaries', () => {
+  it('rejects operator administration and unsupported tool names', () => {
+    const app = setup();
+    expect(() => app.provider.preview(operator, 'refund.create', false)).toThrow('Administrator');
+    expect(() => app.provider.preview(admin, 'unknown', false)).toThrow('Tool not found');
+  });
+  it('previews without applying, commits once, audits and refuses stale previews', () => {
+    const app = setup();
+    const first = app.provider.preview(admin, 'refund.create', false);
+    const stale = app.provider.preview(admin, 'order.get', false);
+    expect(app.provider.registry().revision).toBe(1);
+    expect(app.provider.registry().tools.find(tool => tool.name === 'refund.create')?.enabled).toBe(true);
+    expect(app.provider.confirm(admin, first.previewId).revision).toBe(2);
+    expect(app.provider.confirm(admin, first.previewId).revision).toBe(2);
+    expect(() => app.provider.confirm(admin, stale.previewId)).toThrow('registry changed');
+    expect(app.db.prepare('SELECT COUNT(*) AS n FROM app_registry_audit').get()?.n).toBe(1);
+    expect(app.provider.registry().tools.find(tool => tool.name === 'refund.create')?.enabled).toBe(false);
+  });
+  it('does not allow a preview to be confirmed by another administrator', () => {
+    const app = setup();
+    const preview = app.provider.preview(admin, 'refund.create', false);
+    expect(() => app.provider.confirm({ userId:'other-admin', role:'administrator' }, preview.previewId)).toThrow('not found');
+  });
+  it('blocks an already-pending approval after the tool is disabled', async () => {
+    const app = setup();
+    const pending = await settled(app, await app.start('Refund the eligible amount for ORD-1002.', operator, 'disable-pending'));
+    app.provider.confirm(admin, app.provider.preview(admin, 'refund.create', false).previewId);
+    const done = await approve(app, pending);
+    expect(done.committed).toHaveLength(0);
+    expect(JSON.stringify(await app.store.listTrace(done.taskId))).toContain('TOOL_DISABLED');
+  });
+  it('runs success and invalid-argument fixtures without approving writes', async () => {
+    const app = setup();
+    for (const tool of app.provider.registry().tools) {
+      const result = await app.provider.fixtures(admin, tool.name) as { passed:boolean; committed:boolean };
+      expect(result.passed, tool.name).toBe(true);
+      expect(result.committed).toBe(false);
+    }
+  });
+  it('keeps independently created business sandboxes isolated', async () => {
+    const app = setup(); const a = app.provider.gate(), b = app.provider.gate();
+    const invoke = (gate:ExecutionGate, tool:string, args:unknown) => gate.dispatch({ tool, arguments:args, reason:'test isolation', envelope: {
+      actor:operator, taskId:'task-test', runId:'run-test', invocationId:crypto.randomUUID(), deadline:Date.now()+5000,
+    } });
+    const quote = await invoke(a, 'refund.quote', { order_id:'ORD-1002' });
+    if (quote.status !== 'ok') throw new Error('Quote missing');
+    const preview = await invoke(a, 'refund.create', { quote_token:(quote.output as { quote_token:string }).quote_token, reason:'Refund fixture' });
+    if (preview.status !== 'approval_required') throw new Error('Preview missing');
+    await a.decide({ actor:operator, taskId:'task-test', runId:'run-test', invocationId:'commit-test',
+      previewId:preview.preview.previewId, decision:'approve', idempotencyKey:'commit-once', deadline:Date.now()+5000 });
+    const source = await invoke(a, 'payment.list', { order_id:'ORD-1002' });
+    const other = await invoke(b, 'payment.list', { order_id:'ORD-1002' });
+    expect(source.status === 'ok' && (source.output as { refunded_total_minor:number }).refunded_total_minor).toBe(8000);
+    expect(other.status === 'ok' && (other.output as { refunded_total_minor:number }).refunded_total_minor).toBe(0);
+  });
+});

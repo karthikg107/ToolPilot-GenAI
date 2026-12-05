@@ -9,24 +9,40 @@
     "url": "git+https://github.com/karthikg107/ToolPilot-GenAI.git"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.17"
   },
   "scripts": {
-    "check": "tsc --noEmit",
+    "dev": "vite dev --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "start": "node --env-file-if-exists=.env build",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "demo": "tsx scripts/demo.ts",
     "eval": "tsx scripts/eval.ts",
+    "report": "tsx scripts/report.ts",
     "serve": "tsx scripts/serve.ts",
-    "verify": "npm run check && npm test"
+    "verify": "npm run check && npm test",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "ajv": "8.20.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@sveltejs/adapter-node": "6.0.6",
+    "@sveltejs/kit": "3.5.0",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@types/node": "26.6.11",
+    "svelte": "5.60.2",
+    "svelte-check": "4.7.9",
     "tsx": "4.23.15",
-    "typescript": "5.9.3",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
     "vitest": "5.1.2"
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*"
   }
 }

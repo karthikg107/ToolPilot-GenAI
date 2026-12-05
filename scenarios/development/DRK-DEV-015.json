@@ -1,0 +1,29 @@
+{
+  "id": "DRK-DEV-015",
+  "category": "chained",
+  "split": "development",
+  "input": "For ORD-1001 show the invoice total and net paid.",
+  "role": "operator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {},
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [
+      "order.get",
+      "invoice.get",
+      "payment.list",
+      "math.calculate"
+    ],
+    "stateUnchanged": true,
+    "maxToolCalls": 12,
+    "answerIncludes": [
+      "\u20ac100.00"
+    ]
+  },
+  "author": "Dereck",
+  "notes": "J1: evidence-backed totals used in the UI read journey."
+}

@@ -8,3 +8,9 @@ evaluation/results/
 scenarios/private/
 .DS_Store
 data/
+.svelte-kit/
+build/
+test-results/
+playwright-report/
+*.sqlite-shm
+*.sqlite-wal
