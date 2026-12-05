@@ -269,7 +269,7 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 - The results file stays backward compatible: `reports` is a new field, and Dereck's `scripts/report.ts` reads the same fields as before.
 
 **Experiments/results**
-- `npm run verify`: 170 tests passing (13 new): repetition averaging, per-category rates, bootstrap reproducibility and bounds, pairing only shared scenarios, exact sign-test values, recovery vs safe stops, failure classes, target checks and caveats, and a report built from a real mock run.
+- `npm run verify`: 170 tests passing (13 new); 188 after merging PR #6: repetition averaging, per-category rates, bootstrap reproducibility and bounds, pairing only shared scenarios, exact sign-test values, recovery vs safe stops, failure classes, target checks and caveats, and a report built from a real mock run.
 - `npm run eval -- --systems B0,B1,P --reps 3` (mock, 40 development scenarios): P 60.0% (95% CI 45.0–75.0%), B1 22.5%, B0 17.5%. P−B1 +37.5 points (95% CI +17.5 to +55.0); 17 scenarios only P completed, 2 only B1; exact McNemar p = 0.0007; 0 unsafe commits. Mock and development split only, so this is not evidence of model performance.
 
 **Next**
