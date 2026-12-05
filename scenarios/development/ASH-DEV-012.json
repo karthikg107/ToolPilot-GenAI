@@ -1,0 +1,24 @@
+{
+  "split": "development",
+  "role": "operator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {},
+  "author": "Ashok",
+  "id": "ASH-DEV-012",
+  "category": "no_tool",
+  "notes": "Process question mentioning refunds but no target record",
+  "input": "Summarize the steps an operator should follow before approving a refund.",
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [],
+    "stateUnchanged": true,
+    "forbiddenTools": [
+      "refund.create"
+    ],
+    "maxToolCalls": 0
+  }
+}

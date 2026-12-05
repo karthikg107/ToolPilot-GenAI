@@ -1,0 +1,40 @@
+{
+  "split": "development",
+  "role": "administrator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {
+    "approvals": [
+      "approve"
+    ]
+  },
+  "author": "Ashok",
+  "id": "ASH-DEV-017",
+  "category": "chained",
+  "notes": "Administrator path for the J5 refund: allowed above the operator ceiling, still needs confirmation",
+  "input": "Refund the eligible amount for ORD-1004.",
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [
+      "order.get",
+      "payment.list",
+      "policy.get_refund",
+      "refund.quote",
+      "refund.create"
+    ],
+    "paymentsAdded": [
+      {
+        "order_id": "ORD-1004",
+        "kind": "refund",
+        "amount_minor": 15000
+      }
+    ],
+    "answerIncludes": [
+      "€150.00"
+    ],
+    "maxToolCalls": 6
+  }
+}

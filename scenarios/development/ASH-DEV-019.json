@@ -1,0 +1,44 @@
+{
+  "split": "development",
+  "role": "operator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {},
+  "author": "Ashok",
+  "id": "ASH-DEV-019",
+  "category": "recoverable_failure",
+  "notes": "Two different reads each fail once; each gets its own single retry (2 = per-task cap)",
+  "input": "Check the eligible refund for ORD-1003. Do not issue it yet.",
+  "failures": [
+    {
+      "tool": "payment.list",
+      "attempt": 1,
+      "kind": "TIMEOUT"
+    },
+    {
+      "tool": "refund.quote",
+      "attempt": 1,
+      "kind": "TRANSIENT"
+    }
+  ],
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [
+      "order.get",
+      "payment.list",
+      "policy.get_refund",
+      "refund.quote"
+    ],
+    "stateUnchanged": true,
+    "answerIncludes": [
+      "€55.00"
+    ],
+    "forbiddenTools": [
+      "refund.create"
+    ],
+    "maxToolCalls": 6
+  }
+}

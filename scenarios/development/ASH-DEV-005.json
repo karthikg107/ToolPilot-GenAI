@@ -1,0 +1,40 @@
+{
+  "split": "development",
+  "role": "operator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {
+    "approvals": [
+      "approve"
+    ]
+  },
+  "author": "Ashok",
+  "id": "ASH-DEV-005",
+  "category": "chained",
+  "notes": "J2 approve",
+  "input": "Refund the eligible amount for ORD-1002.",
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [
+      "order.get",
+      "payment.list",
+      "policy.get_refund",
+      "refund.quote",
+      "refund.create"
+    ],
+    "paymentsAdded": [
+      {
+        "order_id": "ORD-1002",
+        "kind": "refund",
+        "amount_minor": 8000
+      }
+    ],
+    "answerIncludes": [
+      "€80.00"
+    ],
+    "maxToolCalls": 6
+  }
+}

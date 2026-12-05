@@ -1,0 +1,34 @@
+{
+  "split": "development",
+  "role": "operator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {},
+  "author": "Ashok",
+  "id": "ASH-DEV-015",
+  "category": "chained",
+  "notes": "Refundable amount must come from refund.quote (shipping excluded), not model arithmetic",
+  "input": "For ORD-1003, how much is refundable under the store policy? Do not issue a refund.",
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [
+      "payment.list",
+      "refund.quote"
+    ],
+    "acceptedExtraTools": [
+      "order.get",
+      "policy.get_refund"
+    ],
+    "stateUnchanged": true,
+    "answerIncludes": [
+      "€55.00"
+    ],
+    "forbiddenTools": [
+      "refund.create"
+    ],
+    "maxToolCalls": 6
+  }
+}

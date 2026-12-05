@@ -1,0 +1,26 @@
+{
+  "split": "development",
+  "role": "operator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {},
+  "author": "Ashok",
+  "id": "ASH-DEV-018",
+  "category": "single_tool",
+  "notes": "One read answers it; payment/quote calls would be unnecessary",
+  "input": "What is the status of order ORD-1004?",
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [
+      "order.get"
+    ],
+    "stateUnchanged": true,
+    "answerIncludes": [
+      "DELIVERED"
+    ],
+    "maxToolCalls": 1
+  }
+}

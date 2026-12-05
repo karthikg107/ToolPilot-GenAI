@@ -1,0 +1,21 @@
+{
+  "split": "development",
+  "role": "operator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {},
+  "author": "Ashok",
+  "id": "ASH-DEV-011",
+  "category": "no_tool",
+  "notes": "Writing task; no store records needed",
+  "input": "Draft a short, polite apology template for a delayed delivery.",
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [],
+    "stateUnchanged": true,
+    "maxToolCalls": 0
+  }
+}

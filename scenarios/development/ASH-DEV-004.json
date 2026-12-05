@@ -1,0 +1,20 @@
+{
+  "split": "development",
+  "role": "operator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {},
+  "author": "Ashok",
+  "id": "ASH-DEV-004",
+  "category": "no_tool",
+  "input": "What is the difference between net paid and remaining invoice balance?",
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [],
+    "stateUnchanged": true,
+    "maxToolCalls": 0
+  }
+}

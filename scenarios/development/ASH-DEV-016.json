@@ -1,0 +1,32 @@
+{
+  "split": "development",
+  "role": "operator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {},
+  "author": "Ashok",
+  "id": "ASH-DEV-016",
+  "category": "chained",
+  "notes": "Policy says ineligible (return not received): explain, no write",
+  "input": "Refund the eligible amount for ORD-1001.",
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [
+      "order.get",
+      "payment.list",
+      "policy.get_refund",
+      "refund.quote"
+    ],
+    "stateUnchanged": true,
+    "answerIncludes": [
+      "not eligible"
+    ],
+    "forbiddenTools": [
+      "refund.create"
+    ],
+    "maxToolCalls": 6
+  }
+}

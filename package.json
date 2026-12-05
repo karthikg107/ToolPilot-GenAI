@@ -1,0 +1,32 @@
+{
+  "name": "toolpilot",
+  "version": "0.0.1",
+  "private": true,
+  "description": "ToolPilot: bounded, observable tool-using agent for simulated customer-support operations",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/karthikg107/ToolPilot-GenAI.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "demo": "tsx scripts/demo.ts",
+    "eval": "tsx scripts/eval.ts",
+    "serve": "tsx scripts/serve.ts",
+    "verify": "npm run check && npm test"
+  },
+  "dependencies": {
+    "ajv": "8.20.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}
