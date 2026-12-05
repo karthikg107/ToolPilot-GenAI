@@ -21,6 +21,13 @@
     "answerIncludes": [
       "DELIVERED"
     ],
+    "expectedArguments": {
+      "order.get": [
+        {
+          "order_id": "ORD-1004"
+        }
+      ]
+    },
     "maxToolCalls": 1
   }
 }

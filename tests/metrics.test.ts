@@ -33,6 +33,7 @@ function v(
     failedChecks: completed ? [] : ['answer missing "X"'],
     status: completed ? 'completed' : 'failed',
     toolChoiceScore: completed ? 1 : 0,
+    argumentChecks: [],
     toolAttempts: 1,
     unnecessaryCalls: 0,
     proposedForbidden: 0,

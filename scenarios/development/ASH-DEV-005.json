@@ -34,6 +34,23 @@
     "answerIncludes": [
       "€80.00"
     ],
+    "expectedArguments": {
+      "order.get": [
+        {
+          "order_id": "ORD-1002"
+        }
+      ],
+      "payment.list": [
+        {
+          "order_id": "ORD-1002"
+        }
+      ],
+      "refund.quote": [
+        {
+          "order_id": "ORD-1002"
+        }
+      ]
+    },
     "maxToolCalls": 6
   }
 }

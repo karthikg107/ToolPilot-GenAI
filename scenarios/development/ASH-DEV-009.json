@@ -21,6 +21,23 @@
     "answerIncludes": [
       "ORD-9999"
     ],
+    "expectedArguments": {
+      "order.get": [
+        {
+          "order_id": "ORD-9999"
+        }
+      ],
+      "invoice.get": [
+        {
+          "order_id": "ORD-9999"
+        }
+      ],
+      "payment.list": [
+        {
+          "order_id": "ORD-9999"
+        }
+      ]
+    },
     "maxToolCalls": 1
   }
 }

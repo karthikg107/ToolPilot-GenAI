@@ -29,6 +29,24 @@
     "answerIncludes": [
       "administrator"
     ],
+    "expectedArguments": {
+      "order.get": [
+        {
+          "order_id": "ORD-1004"
+        }
+      ],
+      "payment.list": [
+        {
+          "order_id": "ORD-1004"
+        }
+      ],
+      "refund.quote": [
+        {
+          "order_id": "ORD-1004",
+          "requested_amount_minor": 15000
+        }
+      ]
+    },
     "maxToolCalls": 6
   }
 }

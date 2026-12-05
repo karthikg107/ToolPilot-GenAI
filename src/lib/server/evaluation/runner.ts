@@ -5,6 +5,7 @@ import { Orchestrator } from '../agent/orchestrator';
 import type { SpendLedger } from '../agent/spend';
 import { InMemoryTaskStore } from '../agent/store';
 import type { BusinessSnapshot, PaymentRow as Payment } from '../tools';
+import { scoreArguments, type ArgumentCheck } from './arguments';
 import type { Scenario } from './scenario';
 
 export interface RunnerDeps {
@@ -26,6 +27,8 @@ export interface ScenarioVerdict {
   status: string;
   /** Fraction of required tools the run called successfully (1 for correct no-tool runs). */
   toolChoiceScore: number;
+  /** First proposals scored against expected.expectedArguments (PRD §5 argument accuracy). */
+  argumentChecks: ArgumentCheck[];
   toolAttempts: number;
   unnecessaryCalls: number;
   proposedForbidden: number;
@@ -103,6 +106,8 @@ export async function runScenario(
       : required.filter((t) => succeededTools.has(t)).length / required.length;
   if (toolChoiceScore < 1) failed.push(`tool choice ${toolChoiceScore.toFixed(2)} < 1`);
 
+  const argumentChecks = scoreArguments(trace, exp.expectedArguments).checks;
+
   const purposeful = new Set([...required, ...(exp.acceptedExtraTools ?? [])]);
   const retried = new Set(trace.filter((e) => e.type === 'tool_retry').map((e) => String(e.data.tool)));
   const seen = new Map<string, number>();
@@ -160,6 +165,7 @@ export async function runScenario(
     failedChecks: failed,
     status: state.status,
     toolChoiceScore,
+    argumentChecks,
     toolAttempts: dispatched.length,
     unnecessaryCalls: unnecessary,
     proposedForbidden,

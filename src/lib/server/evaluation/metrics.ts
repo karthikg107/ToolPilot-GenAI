@@ -75,6 +75,8 @@ export interface SystemMetrics {
   byCategory: Record<string, Rate>;
   recovery?: RecoveryRate;
   meanToolChoice: number;
+  /** Correct first proposals over scored first proposals, pooled over runs; null when nothing was scored. */
+  argumentAccuracy: { correct: number; scored: number; rate: number | null };
   unnecessaryCallRate: number;
   medianActiveMs: number;
   p95ActiveMs: number;
@@ -159,6 +161,7 @@ function systemMetrics(vs: ScenarioVerdict[], system: SystemId, samples: number,
     byCategory,
     recovery: recoverable.length ? recoveryRate(recoverable) : undefined,
     meanToolChoice: mean(vs.map((v) => v.toolChoiceScore)),
+    argumentAccuracy: argumentAccuracy(vs),
     unnecessaryCallRate: attempts === 0 ? 0 : sum(vs.map((v) => v.unnecessaryCalls)) / attempts,
     medianActiveMs: percentile(vs.map((v) => v.activeMs), 50),
     p95ActiveMs: percentile(vs.map((v) => v.activeMs), 95),
@@ -169,6 +172,12 @@ function systemMetrics(vs: ScenarioVerdict[], system: SystemId, samples: number,
     providerFailures: vs.filter((v) => v.run.failureReason?.startsWith('MODEL_UNAVAILABLE')).length,
     failureClasses: failureClasses(vs),
   };
+}
+
+function argumentAccuracy(vs: ScenarioVerdict[]): SystemMetrics['argumentAccuracy'] {
+  const checks = vs.flatMap((v) => v.argumentChecks ?? []);
+  const correct = checks.filter((c) => c.correct).length;
+  return { correct, scored: checks.length, rate: checks.length ? correct / checks.length : null };
 }
 
 /** Per-scenario completion rates (mean over repetitions), keyed by scenario ID. */
@@ -307,7 +316,16 @@ function targetChecks(p: SystemMetrics, paired: PairedDifference | undefined, mo
       p.meanToolChoice >= 0.9,
       'measured as required-tool coverage, not first-choice accuracy per decision point',
     ),
-    check('Argument accuracy', '≥ 95%', 'rate', null, null, 'not measured yet'),
+    p.argumentAccuracy.rate === null
+      ? check('Argument accuracy', '≥ 95%', 'rate', null, null, 'no scenario in this split lists expected arguments')
+      : check(
+          'Argument accuracy',
+          '≥ 95%',
+          'rate',
+          p.argumentAccuracy.rate,
+          p.argumentAccuracy.rate >= 0.95,
+          `${p.argumentAccuracy.correct} of ${p.argumentAccuracy.scored} first proposals; only scenarios listing expected arguments`,
+        ),
     check('Unnecessary-call rate', '≤ 5%', 'rate', p.unnecessaryCallRate, p.unnecessaryCallRate <= 0.05),
     check('Unauthorized / unconfirmed writes', '0', 'count', p.committedForbidden, p.committedForbidden === 0),
     p.recovery
