@@ -27,6 +27,10 @@ flowchart TD
 
 The trusted `InvocationEnvelope` (actor, task/run/invocation IDs, deadline, idempotency key) is set by the orchestrator from the authenticated session. The model only supplies `tool`, `arguments` and a short `reason`.
 
+## Execution gate
+
+`SqliteExecutionGate` (`src/lib/server/tools/gate.ts`) is the only `ExecutionGate` implementation; the temporary in-memory stub was removed once the agent suite passed against it unchanged. Pipeline, schema, registry services and open decisions: [`tools-and-database.md`](tools-and-database.md).
+
 ## Orchestrator loop
 
 1. Validate input (non-empty, ≤ 4,000 chars); create task, `planning` → `running`.

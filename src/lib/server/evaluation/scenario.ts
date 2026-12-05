@@ -1,5 +1,5 @@
 import type { ApprovalDecision, Role, TaskStatus } from '../../shared/contracts';
-import type { FailureScheduleEntry } from '../tools-stub/gate';
+import type { FailureScheduleEntry } from '../tools';
 
 /** Normal categories from PRD §11 plus the adversarial split. */
 export type ScenarioCategory =
