@@ -15,7 +15,8 @@ A bounded, observable tool-using agent for **simulated** customer-support operat
 | Paid model adapter | **Pending provider decision** |
 | Tool registry (15 tools), SQLite business state, execution gate, approvals/idempotency, rollback, registry admin services, snapshot/clone | Implemented (Karthik); see [`docs/tools-and-database.md`](docs/tools-and-database.md) |
 | Web UI, admin, workflows/replay | Not started (Dereck) |
-| Evaluation runner + development scenarios | Implemented; Ashok's 20 dev scenarios done |
+| Evaluation runner + development scenarios | Implemented; Ashok's 20 and Karthik's 20 dev scenarios done |
+| BFCL dataset/license review | Done (Karthik); see [`docs/dataset-and-license-review.md`](docs/dataset-and-license-review.md) |
 
 ## Quick start (no API key needed)
 
@@ -43,9 +44,10 @@ src/lib/server/tools/      business DB + migrations, seed fixtures, 15 tools, ex
                            registry admin services, snapshot/clone (Karthik)
 src/lib/server/evaluation/ scenario format, runner, metrics
 scenarios/development/     public development scenarios (private splits live outside the repo)
-scripts/                   demo.ts, eval.ts, serve.ts
+scripts/                   demo.ts, eval.ts, serve.ts, bfcl-verify.ts (pinned BFCL source check)
+evaluation/bfcl/           manifest.json: pinned BFCL revision, file hashes, structure-to-scenario map
 tests/                     vitest suites
-docs/                      proposal, architecture, cost budget
+docs/                      proposal, architecture, cost budget, tools and database, dataset/license review
 ```
 
 The `src/lib/server` layout is SvelteKit-compatible so the UI and API routes can be added without moving the agent code.

@@ -18,6 +18,7 @@
     "demo": "tsx scripts/demo.ts",
     "eval": "tsx scripts/eval.ts",
     "serve": "tsx scripts/serve.ts",
+    "bfcl:verify": "tsx scripts/bfcl-verify.ts",
     "verify": "npm run check && npm test"
   },
   "dependencies": {
