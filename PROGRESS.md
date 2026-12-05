@@ -26,4 +26,6 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 - Paid adapter once the provider is confirmed; project-level spend tracker.
 - Remaining 10 development scenarios; SQLite `TaskStore` once the shared DB exists.
 
-**Links:** _add commit/issue links after pushing_
+**Links**
+- PR: [#1 Agent orchestrator, mock model, baselines and evaluation runner](https://github.com/karthikg107/ToolPilot-GenAI/pull/1)
+- Commits: [8ce48df](https://github.com/karthikg107/ToolPilot-GenAI/commit/8ce48df) (proposal), [a5cc452](https://github.com/karthikg107/ToolPilot-GenAI/commit/a5cc452) (agent foundation)
