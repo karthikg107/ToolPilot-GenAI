@@ -23,6 +23,7 @@ abstract class BaseMockAdapter implements ModelAdapter {
   abstract readonly id: string;
   readonly model = 'mock-deterministic-1';
   readonly pricing = MOCK_PRICING;
+  readonly billable: boolean = false;
   calls = 0;
 
   constructor(private readonly opts: { failOnCalls?: number[]; latencyMs?: number } = {}) {}

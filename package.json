@@ -17,6 +17,7 @@
     "test:watch": "vitest",
     "demo": "tsx scripts/demo.ts",
     "eval": "tsx scripts/eval.ts",
+    "serve": "tsx scripts/serve.ts",
     "verify": "npm run check && npm test"
   },
   "dependencies": {

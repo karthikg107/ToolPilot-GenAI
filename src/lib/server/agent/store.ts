@@ -24,6 +24,8 @@ export interface CommittedOperation {
 export interface TaskState {
   taskId: string;
   runId: string;
+  /** Optimistic-concurrency revision, incremented by every successful save. */
+  revision: number;
   input: string;
   actor: Actor;
   config: RunConfig;
@@ -55,12 +57,24 @@ export interface TaskState {
   traceSeq: number;
 }
 
-/** Persistence port. SQLite implementation comes with the shared DB (Week 3–4). */
+export class StaleTaskError extends Error {
+  override name = 'StaleTaskError';
+}
+
+/** Persistence port for agent-owned task and trace records. */
 export interface TaskStore {
+  /**
+   * Compare-and-set save: succeeds only if the stored revision equals `state.revision`
+   * (or the task is new and revision is 0), then increments `state.revision` in place.
+   * Throws StaleTaskError otherwise, so a stale copy can never overwrite newer state.
+   */
   save(state: TaskState): Promise<void>;
   get(taskId: string): Promise<TaskState | undefined>;
   appendTrace(event: TraceEvent): Promise<void>;
-  listTrace(taskId: string): Promise<TraceEvent[]>;
+  /** Trace events with seq > afterSeq, in order. */
+  listTrace(taskId: string, afterSeq?: number): Promise<TraceEvent[]>;
+  /** Most recent tasks for one user (run history). */
+  listTasks(actorUserId: string, limit: number): Promise<TaskState[]>;
 }
 
 export class InMemoryTaskStore implements TaskStore {
@@ -68,6 +82,12 @@ export class InMemoryTaskStore implements TaskStore {
   private readonly traces = new Map<string, TraceEvent[]>();
 
   async save(state: TaskState): Promise<void> {
+    const raw = this.tasks.get(state.taskId);
+    const storedRevision = raw ? (JSON.parse(raw) as TaskState).revision : 0;
+    if (storedRevision !== state.revision) {
+      throw new StaleTaskError(`Task ${state.taskId} revision ${state.revision} is stale (stored ${storedRevision}).`);
+    }
+    state.revision += 1;
     // Serialize to mimic persistence and catch non-serializable state early.
     this.tasks.set(state.taskId, JSON.stringify(state));
   }
@@ -83,7 +103,15 @@ export class InMemoryTaskStore implements TaskStore {
     this.traces.set(event.taskId, list);
   }
 
-  async listTrace(taskId: string): Promise<TraceEvent[]> {
-    return structuredClone(this.traces.get(taskId) ?? []);
+  async listTrace(taskId: string, afterSeq = 0): Promise<TraceEvent[]> {
+    return structuredClone((this.traces.get(taskId) ?? []).filter((e) => e.seq > afterSeq));
+  }
+
+  async listTasks(actorUserId: string, limit: number): Promise<TaskState[]> {
+    return [...this.tasks.values()]
+      .map((raw) => JSON.parse(raw) as TaskState)
+      .filter((t) => t.actor.userId === actorUserId)
+      .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
+      .slice(0, limit);
   }
 }

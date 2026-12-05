@@ -26,4 +26,4 @@ Replace this table with measured paid-mode usage once the provider is configured
 
 ## Project budget (PRD §14)
 
-US$80 maximum: ≤ US$49.50 for the 990-run comparison ceiling, US$20 development/smoke, US$10.50 contingency. A project-level spend tracker that refuses new paid requests when the remaining allowance cannot cover the next one is **still to do** and is required before any paid evaluation run.
+US$80 maximum: ≤ US$49.50 for the 990-run comparison ceiling, US$20 development/smoke, US$10.50 contingency. The project-level ledger (`SqliteSpendLedger`, cap from `TOOLPILOT_PROJECT_BUDGET_USD`) reserves each paid request's worst case before sending it and refuses the request when the remaining allowance cannot cover it. Failed requests keep their worst-case reservation. Unsettled reservations from a crashed process keep counting until cleared manually after checking the provider's usage dashboard.

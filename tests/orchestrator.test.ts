@@ -122,7 +122,7 @@ describe('safety: denials, bypass, approvals', () => {
     const { agent } = setup();
     const s = await agent.startTask({ input: 'Refund the eligible amount for ORD-1002.', actor: operator });
     await expect(agent.submitApproval(s.taskId, { userId: 'intruder', role: 'administrator' }, 'approve')).rejects.toThrow(
-      /different user/,
+      /Unknown task/,
     );
   });
 });

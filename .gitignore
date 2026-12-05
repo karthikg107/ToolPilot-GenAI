@@ -7,3 +7,4 @@ node_modules/
 evaluation/results/
 scenarios/private/
 .DS_Store
+data/

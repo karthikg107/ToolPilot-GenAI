@@ -66,7 +66,14 @@ export function emptyUsage(): BudgetUsage {
   };
 }
 
-export type BudgetKind = 'tool_dispatches' | 'model_requests' | 'runtime' | 'spend' | 'mutations' | 'reconciliation';
+export type BudgetKind =
+  | 'tool_dispatches'
+  | 'model_requests'
+  | 'runtime'
+  | 'spend'
+  | 'project_spend'
+  | 'mutations'
+  | 'reconciliation';
 
 export class BudgetExhausted extends Error {
   constructor(

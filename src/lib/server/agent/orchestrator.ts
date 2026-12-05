@@ -16,6 +16,7 @@ import { ModelError, type ModelAdapter, type ModelDecision, type ModelRequest, t
 import { costUsd, worstCaseCostUsd } from './model/pricing';
 import { PROMPT_VERSION, systemPrompt } from './prompt';
 import type { PendingAction, TaskState, TaskStore } from './store';
+import type { SpendLedger } from './spend';
 import { limitsFor } from './systems';
 import { TraceRecorder } from './trace';
 
@@ -27,11 +28,17 @@ export class TaskInputError extends Error {
 export class TaskConflictError extends Error {
   override name = 'TaskConflictError';
 }
+/** Unknown task, or a task owned by someone else (deliberately indistinguishable). */
+export class TaskNotFoundError extends Error {
+  override name = 'TaskNotFoundError';
+}
 
 export interface OrchestratorDeps {
   gate: ExecutionGate;
   model: ModelAdapter;
   store: TaskStore;
+  /** Required when the model adapter is billable (paid mode). */
+  spendLedger?: SpendLedger;
   newId?: () => string;
   now?: () => number;
   limitOverrides?: Partial<BudgetLimits>;
@@ -45,6 +52,12 @@ export interface StartTaskRequest {
 }
 
 type StepOutcome = 'continue' | 'paused' | 'stopped';
+
+export interface TaskHandle {
+  taskId: string;
+  /** Settles when the task next pauses or finishes. */
+  completion: Promise<TaskState>;
+}
 
 /** Error codes for which an identical call must not be blindly repeated. */
 const NO_IDENTICAL_RETRY = new Set(['NOT_FOUND', 'PERMISSION_DENIED', 'POLICY_DENIED', 'VALIDATION_ERROR']);
@@ -63,8 +76,14 @@ export class Orchestrator {
   readonly trace: TraceRecorder;
   private readonly newId: () => string;
   private readonly now: () => number;
-  /** Tasks currently executing in this process (single-writer lock + cancel signal). */
+  /** Tasks currently executing in this process (cancel signal + live view). */
   private readonly live = new Map<string, { state: TaskState; abort: AbortController }>();
+  /**
+   * Tasks claimed by an in-flight call. Claims are taken synchronously before any await,
+   * so two concurrent approvals/clarifications cannot both pass the status check.
+   * Cross-process safety comes from the store's revision check.
+   */
+  private readonly claimed = new Set<string>();
 
   constructor(private readonly deps: OrchestratorDeps) {
     this.newId = deps.newId ?? randomUUID;
@@ -74,9 +93,14 @@ export class Orchestrator {
 
   // -------------------------------------------------------------------------
   // Public API (consumed by the task/trace HTTP routes)
+  //
+  // begin* methods validate and claim the task, then return a handle whose
+  // `completion` settles when the task next pauses or finishes. The API layer
+  // uses them to answer HTTP requests immediately while execution continues.
+  // The plain methods await completion (used by tests, scripts and evaluation).
   // -------------------------------------------------------------------------
 
-  async startTask(req: StartTaskRequest): Promise<TaskState> {
+  beginTask(req: StartTaskRequest): TaskHandle {
     const input = req.input?.trim() ?? '';
     if (!input) throw new TaskInputError('Task input is empty.');
     if (input.length > MAX_INPUT_CHARS) {
@@ -87,6 +111,7 @@ export class Orchestrator {
     const state: TaskState = {
       taskId: req.taskId ?? this.newId(),
       runId: this.newId(),
+      revision: 0,
       input,
       actor: req.actor,
       config: {
@@ -112,50 +137,91 @@ export class Orchestrator {
       updatedAt: nowIso,
       traceSeq: 0,
     };
-    await this.trace.emit(state, 'task_created', { input, system, actor: state.actor, config: state.config });
-    await this.setStatus(state, 'planning');
-    return this.drive(state);
+    this.claim(state.taskId);
+    // Visible to getTask (and cancellable) from the moment it is accepted.
+    this.live.set(state.taskId, { state, abort: new AbortController() });
+    const completion = this.runClaimed(state.taskId, async () => {
+      await this.trace.emit(state, 'task_created', { input, system, actor: state.actor, config: state.config });
+      await this.setStatus(state, 'planning');
+      return { state };
+    });
+    return { taskId: state.taskId, completion };
+  }
+
+  async startTask(req: StartTaskRequest): Promise<TaskState> {
+    return this.beginTask(req).completion;
+  }
+
+  async beginClarification(taskId: string, actor: Actor, answer: string): Promise<TaskHandle> {
+    this.claim(taskId);
+    return this.prepareClaimed(taskId, async () => {
+      const state = await this.loadForResume(taskId, actor, 'waiting_for_clarification');
+      const pending = state.pending;
+      if (pending?.kind !== 'clarification') throw new TaskConflictError('No clarification is pending.');
+      const trimmed = answer.trim();
+      if (!trimmed) throw new TaskInputError('Clarification answer is empty.');
+      const option = pending.options?.find((o) => o.id === trimmed);
+      this.endWait(state);
+      state.pending = undefined;
+      const content = option
+        ? `Clarification: I choose option "${option.id}" (${option.label}).`
+        : `Clarification: ${trimmed.slice(0, MAX_INPUT_CHARS)}`;
+      state.messages.push({ role: 'user', content });
+      await this.trace.emit(state, 'clarification_received', { answer: trimmed, optionId: option?.id });
+      return { state };
+    });
   }
 
   async submitClarification(taskId: string, actor: Actor, answer: string): Promise<TaskState> {
-    const state = await this.loadForResume(taskId, actor, 'waiting_for_clarification');
-    const pending = state.pending;
-    if (pending?.kind !== 'clarification') throw new TaskConflictError('No clarification is pending.');
-    const trimmed = answer.trim();
-    if (!trimmed) throw new TaskInputError('Clarification answer is empty.');
-    const option = pending.options?.find((o) => o.id === trimmed);
-    this.endWait(state);
-    state.pending = undefined;
-    const content = option
-      ? `Clarification: I choose option "${option.id}" (${option.label}).`
-      : `Clarification: ${trimmed.slice(0, MAX_INPUT_CHARS)}`;
-    state.messages.push({ role: 'user', content });
-    await this.trace.emit(state, 'clarification_received', { answer: trimmed, optionId: option?.id });
-    return this.drive(state);
+    return (await this.beginClarification(taskId, actor, answer)).completion;
   }
 
-  async submitApproval(taskId: string, actor: Actor, decision: ApprovalDecision): Promise<TaskState> {
-    const state = await this.loadForResume(taskId, actor, 'waiting_for_approval');
-    const pending = state.pending;
-    if (pending?.kind !== 'approval') throw new TaskConflictError('No approval is pending.');
-    this.endWait(state);
-    state.pending = undefined;
-    await this.trace.emit(state, 'approval_decision', { decision, previewId: pending.preview.previewId });
-
-    // Commit (or decline) runs inside drive's accounting via a pre-step.
-    return this.drive(state, async () => {
-      if (decision === 'decline') {
-        await this.deps.gate.decide({ ...this.decisionArgs(state, pending), decision: 'decline' });
-        state.messages.push({
-          role: 'observation',
-          tool: pending.tool,
-          invocationId: pending.invocationId,
-          payload: { status: 'declined', message: 'The user declined this action. No change was made.' },
-        });
-        return 'continue';
+  /**
+   * @param expectedPreviewId the preview the user was shown. When given, approval is
+   *   refused if the pending preview differs, so a user never approves something unseen.
+   */
+  async beginApproval(
+    taskId: string,
+    actor: Actor,
+    decision: ApprovalDecision,
+    expectedPreviewId?: string,
+  ): Promise<TaskHandle> {
+    this.claim(taskId);
+    return this.prepareClaimed(taskId, async () => {
+      const state = await this.loadForResume(taskId, actor, 'waiting_for_approval');
+      const pending = state.pending;
+      if (pending?.kind !== 'approval') throw new TaskConflictError('No approval is pending.');
+      if (expectedPreviewId !== undefined && expectedPreviewId !== pending.preview.previewId) {
+        throw new TaskConflictError('The pending preview has changed; review it again before deciding.');
       }
-      return this.commitApproved(state, pending);
+      this.endWait(state);
+      state.pending = undefined;
+      await this.trace.emit(state, 'approval_decision', { decision, previewId: pending.preview.previewId });
+      // Commit (or decline) runs inside drive's accounting as a pre-step.
+      const preStep = async (): Promise<StepOutcome> => {
+        if (decision === 'decline') {
+          await this.deps.gate.decide({ ...this.decisionArgs(state, pending), decision: 'decline' });
+          state.messages.push({
+            role: 'observation',
+            tool: pending.tool,
+            invocationId: pending.invocationId,
+            payload: { status: 'declined', message: 'The user declined this action. No change was made.' },
+          });
+          return 'continue';
+        }
+        return this.commitApproved(state, pending);
+      };
+      return { state, preStep };
     });
+  }
+
+  async submitApproval(
+    taskId: string,
+    actor: Actor,
+    decision: ApprovalDecision,
+    expectedPreviewId?: string,
+  ): Promise<TaskState> {
+    return (await this.beginApproval(taskId, actor, decision, expectedPreviewId)).completion;
   }
 
   async cancel(taskId: string, actor: Actor): Promise<TaskState> {
@@ -167,31 +233,77 @@ export class Orchestrator {
       running.abort.abort();
       return structuredClone(running.state);
     }
-    const state = await this.mustGet(taskId);
-    this.assertActor(state, actor);
-    if (TERMINAL_STATUSES.includes(state.status)) return state;
-    await this.trace.emit(state, 'cancel_requested', { while: state.status });
-    if (state.pending?.kind === 'approval') {
-      // Invalidate the outstanding preview so it can never be committed later.
-      await this.deps.gate.decide({ ...this.decisionArgs(state, state.pending), decision: 'decline' });
+    this.claim(taskId); // throws if another call is mid-preparation; the client may retry
+    try {
+      const state = await this.mustGet(taskId);
+      this.assertActor(state, actor);
+      if (TERMINAL_STATUSES.includes(state.status)) return state;
+      await this.trace.emit(state, 'cancel_requested', { while: state.status });
+      if (state.pending?.kind === 'approval') {
+        // Invalidate the outstanding preview so it can never be committed later.
+        await this.deps.gate.decide({ ...this.decisionArgs(state, state.pending), decision: 'decline' });
+      }
+      this.endWait(state);
+      state.pending = undefined;
+      await this.finishCancelled(state);
+      state.updatedAt = new Date(this.now()).toISOString();
+      await this.deps.store.save(state);
+      return state;
+    } finally {
+      this.release(taskId);
     }
-    this.endWait(state);
-    state.pending = undefined;
-    await this.finishCancelled(state);
-    await this.deps.store.save(state);
-    return state;
   }
 
   /** Resume a task that stopped because the model provider was unavailable. */
+  async beginProviderResume(taskId: string, actor: Actor): Promise<TaskHandle> {
+    this.claim(taskId);
+    return this.prepareClaimed(taskId, async () => {
+      const state = await this.mustGet(taskId);
+      this.assertActor(state, actor);
+      if (state.status !== 'failed' || !state.failureReason?.startsWith('MODEL_UNAVAILABLE')) {
+        throw new TaskConflictError('Task is not in a resumable provider-failure state.');
+      }
+      state.failureReason = undefined;
+      state.finishedAt = undefined;
+      return { state };
+    });
+  }
+
   async resumeAfterProviderFailure(taskId: string, actor: Actor): Promise<TaskState> {
-    const state = await this.mustGet(taskId);
-    this.assertActor(state, actor);
-    if (state.status !== 'failed' || !state.failureReason?.startsWith('MODEL_UNAVAILABLE')) {
-      throw new TaskConflictError('Task is not in a resumable provider-failure state.');
+    return (await this.beginProviderResume(taskId, actor)).completion;
+  }
+
+  private claim(taskId: string): void {
+    if (this.claimed.has(taskId)) throw new TaskConflictError('Task is already being processed.');
+    this.claimed.add(taskId);
+  }
+
+  private release(taskId: string): void {
+    this.claimed.delete(taskId);
+  }
+
+  /** Run preparation under an already-held claim; release it if preparation fails. */
+  private async prepareClaimed(
+    taskId: string,
+    prepare: () => Promise<{ state: TaskState; preStep?: () => Promise<StepOutcome> }>,
+  ): Promise<TaskHandle> {
+    let prepared: { state: TaskState; preStep?: () => Promise<StepOutcome> };
+    try {
+      prepared = await prepare();
+    } catch (err) {
+      this.live.delete(taskId);
+      this.release(taskId);
+      throw err;
     }
-    state.failureReason = undefined;
-    state.finishedAt = undefined;
-    return this.drive(state);
+    return { taskId, completion: this.drive(prepared.state, prepared.preStep) };
+  }
+
+  /** Like prepareClaimed, but the whole thing is the completion (for new tasks). */
+  private async runClaimed(
+    taskId: string,
+    prepare: () => Promise<{ state: TaskState; preStep?: () => Promise<StepOutcome> }>,
+  ): Promise<TaskState> {
+    return (await this.prepareClaimed(taskId, prepare)).completion;
   }
 
   async getTask(taskId: string): Promise<TaskState | undefined> {
@@ -227,10 +339,11 @@ export class Orchestrator {
   // Main loop
   // -------------------------------------------------------------------------
 
+  /** Execute until pause or finish. Caller must hold the claim; drive releases it. */
   private async drive(state: TaskState, preStep?: () => Promise<StepOutcome>): Promise<TaskState> {
-    if (this.live.has(state.taskId)) throw new TaskConflictError('Task is already running.');
-    const abort = new AbortController();
-    this.live.set(state.taskId, { state, abort });
+    const entry = this.live.get(state.taskId) ?? { state, abort: new AbortController() };
+    this.live.set(state.taskId, entry);
+    const { abort } = entry;
     const segmentStart = this.now();
     try {
       await this.setStatus(state, 'running');
@@ -263,7 +376,11 @@ export class Orchestrator {
       state.usage.activeMs += this.now() - segmentStart;
       state.updatedAt = new Date(this.now()).toISOString();
       this.live.delete(state.taskId);
-      await this.deps.store.save(state);
+      try {
+        await this.deps.store.save(state);
+      } finally {
+        this.release(state.taskId);
+      }
     }
     return structuredClone(state);
   }
@@ -336,6 +453,20 @@ export class Orchestrator {
         );
       }
 
+      let reservation: string | undefined;
+      const ledger = this.deps.spendLedger;
+      if (this.deps.model.billable) {
+        if (!ledger) throw new BudgetExhausted('project_spend', 'Paid model requests require a project spend ledger.');
+        reservation = await ledger.reserve(worst, `${state.taskId}#${usage.modelRequests + 1}`);
+        if (!reservation) {
+          const left = (await ledger.summary()).remainingUsd;
+          throw new BudgetExhausted(
+            'project_spend',
+            `Project API budget has $${left.toFixed(4)} left, less than this request's worst case $${worst.toFixed(4)}.`,
+          );
+        }
+      }
+
       usage.modelRequests += 1;
       await this.trace.emit(state, 'model_request', {
         attempt: attempt + 1,
@@ -348,6 +479,7 @@ export class Orchestrator {
       try {
         const response = await this.callModel(request, signal);
         const cost = costUsd(response.usage, this.deps.model.pricing);
+        if (reservation) await ledger!.settle(reservation, cost);
         usage.inputTokens += response.usage.inputTokens;
         usage.outputTokens += response.usage.outputTokens;
         usage.spendUsd += cost;
@@ -360,6 +492,8 @@ export class Orchestrator {
         );
         return decision;
       } catch (err) {
+        // Usage of a failed request is unknown: keep the conservative worst case.
+        if (reservation) await ledger!.settle(reservation, worst);
         if (state.cancelRequested) {
           await this.finishCancelled(state);
           return undefined;
@@ -807,7 +941,6 @@ export class Orchestrator {
   }
 
   private async loadForResume(taskId: string, actor: Actor, expected: TaskStatus): Promise<TaskState> {
-    if (this.live.has(taskId)) throw new TaskConflictError('Task is already running.');
     const state = await this.mustGet(taskId);
     this.assertActor(state, actor);
     if (state.status !== expected) {
@@ -818,12 +951,12 @@ export class Orchestrator {
 
   private async mustGet(taskId: string): Promise<TaskState> {
     const state = await this.deps.store.get(taskId);
-    if (!state) throw new TaskInputError(`Unknown task ${taskId}.`);
+    if (!state) throw new TaskNotFoundError(`Unknown task ${taskId}.`);
     return state;
   }
 
   private assertActor(state: TaskState, actor: Actor): void {
-    if (state.actor.userId !== actor.userId) throw new TaskConflictError('Task belongs to a different user.');
+    if (state.actor.userId !== actor.userId) throw new TaskNotFoundError(`Unknown task ${state.taskId}.`);
   }
 }
 

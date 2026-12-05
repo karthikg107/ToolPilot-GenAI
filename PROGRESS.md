@@ -42,3 +42,24 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 
 **Experiments/results**
 - `npm run eval` (mock, 1 rep, pipeline check only): P 19/20, B1 6/20, B0 4/20; 0 forbidden commits. ASH-DEV-008 still fails on the 8-request limit (open decision).
+
+## 2026-12-05 — Ashok (Week 1–2, agent infrastructure)
+
+**Work completed**
+- Task/trace API for Dereck's UI (`src/lib/server/api/tasks.ts`): create/list/get tasks, trace paging, Server-Sent Events with `Last-Event-ID` resume, clarification, approval bound to the shown `previewId`, cancel, provider resume. Session-derived actor, origin check, body limits, 404 for other users' tasks.
+- SQLite persistence (`node:sqlite`) for tasks, trace events and the spend ledger, with versioned migrations and compare-and-set saves.
+- Project-wide spend ledger enforcing the US$80 cap with worst-case reservations; wired into the orchestrator for billable adapters.
+- Orchestrator: synchronous per-task claims (no double resume), `begin*` methods for non-blocking API calls, new tasks visible immediately, `TaskNotFoundError` for unknown/foreign tasks.
+- Dev server `npm run serve`.
+
+**Experiments/results**
+- `npm run verify`: 51 tests passing (16 new: SQLite restart/resume, stale-write rejection, concurrent approvals produce one refund, preview binding, ledger caps, API auth/origin/ownership, SSE ordering and resume).
+- Manual HTTP smoke test: J2 over the dev server, approve → one €80 refund, SSE stream complete and ordered.
+
+**Obstacles/fixes**
+- Concurrency bug found while designing the API: two simultaneous approvals could both pass the status check and the second would run from stale state. Fixed with synchronous claims plus revision-checked saves; covered by tests.
+- API test caught newly created tasks being invisible until their first step ran (`POST` answered 404 about its own task). Fixed.
+
+**Next**
+- Paid adapter once the provider is chosen.
+- Agree session/authentication ownership with the team (needed to replace dev identities).

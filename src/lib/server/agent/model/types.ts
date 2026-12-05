@@ -81,6 +81,8 @@ export interface ModelAdapter {
   readonly id: string;
   readonly model: string;
   readonly pricing: Pricing;
+  /** True when requests incur real provider charges (checked against the project ledger). */
+  readonly billable: boolean;
   /** Conservative input-token estimate used for pre-flight spend checks. */
   estimateInputTokens(request: ModelRequest): number;
   complete(request: ModelRequest, signal: AbortSignal): Promise<ModelResponse>;

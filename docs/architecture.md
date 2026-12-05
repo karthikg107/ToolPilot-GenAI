@@ -56,6 +56,35 @@ Configured in `src/lib/server/agent/budget.ts`: 12 tool dispatches, 2 reconcilia
 | B1 | all permitted, until one call is spent | 1, no retries | 4 |
 | P | all permitted | 12 | 8 |
 
-## Persistence
+## Persistence and concurrency
 
-`TaskStore` is the persistence port. `InMemoryTaskStore` serialises state to JSON on save, which mirrors what the SQLite implementation will store. A task can be resumed by a new `Orchestrator` instance (tested). Interrupted runs are never resubmitted automatically.
+`TaskStore` is the persistence port, with `InMemoryTaskStore` (tests) and `SqliteTaskStore` (`src/lib/server/agent/sqlite.ts`, Node's built-in `node:sqlite`). Agent tables are prefixed `agent_` (`agent_tasks`, `agent_trace_events`, `agent_spend_ledger`, `agent_schema_version`) so they can share a database file with Karthik's business schema without overlap.
+
+- **In-process:** every resume (clarification, approval, provider resume, cancel) claims the task synchronously before any `await`, so two simultaneous approvals cannot both pass the status check. The loser gets `409`.
+- **Cross-process:** `save` is compare-and-set on `revision`; a stale copy raises `StaleTaskError` instead of overwriting newer state.
+- **Approval binding:** the API requires the `previewId` the user was shown; a different pending preview is refused.
+- A task can be resumed by a new `Orchestrator` instance after a restart (tested). Interrupted runs are never resubmitted automatically.
+
+## Project spend ledger (PRD §14)
+
+`SpendLedger` (`spend.ts`, SQLite in `sqlite.ts`). Only billable adapters use it, and a billable adapter without a ledger is refused. Before each paid request the worst-case cost is reserved inside a `BEGIN IMMEDIATE` transaction; the request is refused when settled + reserved + worst case would exceed the cap. Success settles the actual cost; a failed request keeps its worst case, because the provider may still bill it. Amounts are integer micro-dollars.
+
+## Task/trace API (handoff to Dereck)
+
+`createTaskApi` (`src/lib/server/api/tasks.ts`) is a Web-standard `(Request) => Promise<Response>` handler, so SvelteKit `+server.ts` routes can call it directly.
+
+| Route | Result |
+| --- | --- |
+| `POST /api/tasks` `{input, system?}` | `202` TaskView; runs in the background |
+| `GET /api/tasks` | caller's recent tasks |
+| `GET /api/tasks/:id` | TaskView: status, plan, pending clarification/preview, answer, committed operations, usage and remaining budget |
+| `GET /api/tasks/:id/trace?after=N` | trace events after `seq` N |
+| `GET /api/tasks/:id/events` | Server-Sent Events; resumes from `Last-Event-ID`; closes at a terminal status |
+| `POST /api/tasks/:id/clarification` `{answer}` | `202` |
+| `POST /api/tasks/:id/approval` `{decision, previewId}` | `202`; `409` if the preview changed or the task is busy |
+| `POST /api/tasks/:id/cancel` | `200` |
+| `POST /api/tasks/:id/resume` | `202`, after a provider failure |
+
+Rules: the actor comes only from `resolveActor` (the session), never the body; mutating routes require an allowed `Origin`; bodies are JSON and at most 16 KiB; another user's task is a `404`, indistinguishable from an unknown one; only system `P` is selectable by default.
+
+Limitations: live SSE events come from the in-process trace recorder, so a multi-process deployment needs polling of `/trace` or a shared event bus. `scripts/serve.ts` is a dev server with header-based demo identities; real sessions are still to be designed.
