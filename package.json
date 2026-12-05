@@ -28,7 +28,9 @@
     "private:seal": "tsx scripts/private-bundle.ts seal",
     "private:open": "tsx scripts/private-bundle.ts open",
     "verify": "npm run check && npm test",
-    "test:e2e": "npm run build && playwright test"
+    "test:e2e": "npm run build && playwright test",
+    "private:audit": "tsx scripts/private-audit.ts",
+    "usability:report": "tsx scripts/usability-report.ts"
   },
   "dependencies": {
     "ajv": "8.20.0"

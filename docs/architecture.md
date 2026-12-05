@@ -138,4 +138,3 @@ See [application handoff](application-handoff.md) for routes, ownership, integra
 - **Comparison** (`src/lib/server/evaluation/compare.ts`, `GET /compare`): configuration differences (system, adapter, model, prompt, registry version), per-tool version/enabled differences at start, whether both started from the same state, each call's outcome (`ok`, `approval_required`, `committed`, `declined`, `error` with code, `blocked`), completion, latency and cost. Dereck's comparison UI renders it; the shape is a proposal for his review.
 
 Not covered yet: replaying with a different model or prompt version needs more than one model adapter in a process (after the paid adapter exists). Saved workflows (naming and listing replays) are Dereck's.
-

@@ -394,3 +394,11 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 - Integrated current main, retaining Ashok's request-limit fix, replay/metrics services and Karthik's integrity, operation, registry and private-split APIs. The application adapter now uses adoptRegistry/operations instead of duplicating their rules and exposes REPLAY_TARGET for compatible capture.
 - Updated Dereck's scenario references to permit the optional separate policy read; refund.quote remains the authoritative policy calculation. Malformed/missing-reference desired outcomes still expose three mock clarification limitations.
 - Validation completed: 219 service tests, all 12 browser tests and production build pass. Private case contents and encrypted backups were not exposed or decrypted during review.
+
+## 2026-12-05 — Dereck (private draft and usability evidence tooling)
+
+- Prepared 15 private normal and 10 private adversarial original draft scenarios using the shared format and reserved allocation. Readable inputs remain under ignored scenarios/private; the canonical public manifest contains hashes/metadata only. No private model evaluation or tuning was performed.
+- Added draft/freeze-readiness auditing and an encrypted private backup using the shared private:seal tool. The encryption key remains in ignored local data/private/dereck.passphrase and is not committed. Encrypted backup creation is not a claim that the final evaluation configuration is frozen.
+- Added consent/anonymity/run-reference validation for facilitator-recorded usability observations, an empty observation template and a printable session sheet. The generated participant report explicitly records zero actual sessions; no feedback or results were invented.
+- Refreshed the readable public development report generator for the resolved clarification/request-limit issue. Actual participant sessions, independent review and a real final model/prompt/evaluator freeze remain outstanding external evidence.
+- User requested an immediate commit and push of the current changes; no additional feature work is included.

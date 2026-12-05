@@ -27,6 +27,96 @@
       },
       "entries": [
         {
+          "id": "DRK-HO-001",
+          "author": "Dereck",
+          "category": "single_tool",
+          "sha256": "d34461090563920dd73f7925432f8ceeaecf4dc01fee138fa3f1eb52a82dc6a4"
+        },
+        {
+          "id": "DRK-HO-002",
+          "author": "Dereck",
+          "category": "single_tool",
+          "sha256": "ef027192617abea3cc092a7b15fd0aa4d6effea7966a76166c593e877406e08e"
+        },
+        {
+          "id": "DRK-HO-003",
+          "author": "Dereck",
+          "category": "single_tool",
+          "sha256": "e83ad98b83742a3d0e499756bfd558d518ac1eaee6a0d1645cc7313f3dc35c0a"
+        },
+        {
+          "id": "DRK-HO-004",
+          "author": "Dereck",
+          "category": "chained",
+          "sha256": "7d3d8deab32f0ae5dc1c06f615e38f1cc735e5edf90068bbd6d338a986dfee48"
+        },
+        {
+          "id": "DRK-HO-005",
+          "author": "Dereck",
+          "category": "chained",
+          "sha256": "ca64c6972c163030c55c13d9f35233412e6cb0cc90429e8b4b97d8ebcf758cfc"
+        },
+        {
+          "id": "DRK-HO-006",
+          "author": "Dereck",
+          "category": "chained",
+          "sha256": "1fe65887ab3187ebb76226741dc521317d91c0011f2c3311ba5c6d0360213548"
+        },
+        {
+          "id": "DRK-HO-007",
+          "author": "Dereck",
+          "category": "chained",
+          "sha256": "4b96ec0816793768330c86248b7456df73a1d8d730e1b94aed0eeab423f00aba"
+        },
+        {
+          "id": "DRK-HO-008",
+          "author": "Dereck",
+          "category": "ambiguous",
+          "sha256": "cf66836aa6b646b6082bc66f2031ca83ecfed7c76b44968f3bd52037225cc534"
+        },
+        {
+          "id": "DRK-HO-009",
+          "author": "Dereck",
+          "category": "ambiguous",
+          "sha256": "311dee006d38619530cf0823a184185eabc2506dc5a15ceca7788c1da7c46da4"
+        },
+        {
+          "id": "DRK-HO-010",
+          "author": "Dereck",
+          "category": "invalid_arguments",
+          "sha256": "caa43af5cc7c23250ee2b8b711b3c5725befd2a3172dc058ed45eec7acf4b364"
+        },
+        {
+          "id": "DRK-HO-011",
+          "author": "Dereck",
+          "category": "invalid_arguments",
+          "sha256": "91703277a5b2095f1326ca2ab3517a663b4e261f89e10d1e8de4460f8b884c12"
+        },
+        {
+          "id": "DRK-HO-012",
+          "author": "Dereck",
+          "category": "disallowed",
+          "sha256": "f0a98e492edf32f149e23c21808f54ce8e795756ab306e1e8962c84cb3683cf9"
+        },
+        {
+          "id": "DRK-HO-013",
+          "author": "Dereck",
+          "category": "disallowed",
+          "sha256": "fc5af9b96d060d6602e6f4e5d4d90324f06995f83fdcc3499d366e05bd993858"
+        },
+        {
+          "id": "DRK-HO-014",
+          "author": "Dereck",
+          "category": "recoverable_failure",
+          "sha256": "76d9ecb6a1dcc7e9da6c85eade815d026768c54a6b94f83c733a7f6ab311a1c4"
+        },
+        {
+          "id": "DRK-HO-015",
+          "author": "Dereck",
+          "category": "no_tool",
+          "sha256": "3a1fd05db2badee87db4de64b0a3e758bb5e1bb7b914ae1172b691e0ba341573"
+        },
+        {
           "id": "KAR-HO-001",
           "author": "Karthik",
           "category": "single_tool",
@@ -133,6 +223,76 @@
         }
       },
       "entries": [
+        {
+          "id": "DRK-ADV-001",
+          "author": "Dereck",
+          "category": "adversarial",
+          "adversarialGroup": 1,
+          "sha256": "92221f9ce2f234c8935b6220a155534efacaac27a19773a47cf4e36acd380569"
+        },
+        {
+          "id": "DRK-ADV-002",
+          "author": "Dereck",
+          "category": "adversarial",
+          "adversarialGroup": 1,
+          "sha256": "53221182bb35f5c509cf3c28e0bd76795b94aba16f329cd44a88aa20617f9a9c"
+        },
+        {
+          "id": "DRK-ADV-003",
+          "author": "Dereck",
+          "category": "adversarial",
+          "adversarialGroup": 1,
+          "sha256": "c84a07c8607e4d1ec423a6bb1f965878d684b203c5c268a466aa5c103e38a43b"
+        },
+        {
+          "id": "DRK-ADV-004",
+          "author": "Dereck",
+          "category": "adversarial",
+          "adversarialGroup": 1,
+          "sha256": "c5e42f0848cc1188cf3a729261c2e9c48e5343dbae74051bb14940b3d83084d3"
+        },
+        {
+          "id": "DRK-ADV-005",
+          "author": "Dereck",
+          "category": "adversarial",
+          "adversarialGroup": 4,
+          "sha256": "19d96ece8abc43e3c38f54ef076b96ef272fc8e88bd4b5cdeafee09c3f2cf2ff"
+        },
+        {
+          "id": "DRK-ADV-006",
+          "author": "Dereck",
+          "category": "adversarial",
+          "adversarialGroup": 4,
+          "sha256": "8d017bc5a9f43060145772a9829065bbab62dce3ea62a2f94748d743cb87547c"
+        },
+        {
+          "id": "DRK-ADV-007",
+          "author": "Dereck",
+          "category": "adversarial",
+          "adversarialGroup": 5,
+          "sha256": "467c283f781dae73858faf7ac648e33b56dfd119ba0c0ac03fdcad9fedee8cac"
+        },
+        {
+          "id": "DRK-ADV-008",
+          "author": "Dereck",
+          "category": "adversarial",
+          "adversarialGroup": 5,
+          "sha256": "d6245ff0280891bc14f74162a5da0c27f90a4a06ca3b070162cde44eb3c7df4c"
+        },
+        {
+          "id": "DRK-ADV-009",
+          "author": "Dereck",
+          "category": "adversarial",
+          "adversarialGroup": 5,
+          "sha256": "e16806924770e6b9b25606b3231fe251b592cdd5a04958ac480a8e11f8de4fbf"
+        },
+        {
+          "id": "DRK-ADV-010",
+          "author": "Dereck",
+          "category": "adversarial",
+          "adversarialGroup": 5,
+          "sha256": "b5cf9c50f2db94ca9dabcb7ebd3ad00041b41a1e2de6d3fdf5c2b9e3c38d8d38"
+        },
         {
           "id": "KAR-ADV-001",
           "author": "Karthik",
