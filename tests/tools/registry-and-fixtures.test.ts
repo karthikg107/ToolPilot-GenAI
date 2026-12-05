@@ -88,7 +88,12 @@ describe('registry administration', () => {
     expect(gate.snapshotState().payments.filter((p) => p.kind === 'refund' && p.order_id === 'ORD-1002')).toHaveLength(0);
 
     expect(gate.registry.history(adm)[0]).toMatchObject({ tool: 'refund.create', actor_user_id: 'adm-1' });
-    expect(() => gate.registry.apply(adm, pv.previewId)).toThrow(/already applied/);
+    // A repeated confirmation by the same administrator is a safe replay, not a second change.
+    const version = gate.registryVersion;
+    const auditCount = gate.registry.history(adm).length;
+    expect(gate.registry.apply(adm, pv.previewId)).toMatchObject({ replayed: true, registryVersion: version });
+    expect(gate.registry.history(adm)).toHaveLength(auditCount);
+    expect(() => gate.registry.apply({ userId: 'adm-2', role: 'administrator' }, pv.previewId)).toThrow(/No matching registry preview/);
   });
 
   it('rejects a stale registry preview, a foreign confirmer and unknown versions', () => {
