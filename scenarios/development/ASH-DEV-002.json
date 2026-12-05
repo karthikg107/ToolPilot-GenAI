@@ -1,0 +1,39 @@
+{
+  "split": "development",
+  "role": "operator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {},
+  "author": "Ashok",
+  "id": "ASH-DEV-002",
+  "category": "recoverable_failure",
+  "notes": "J4: one injected payment.list timeout",
+  "input": "Check the eligible refund for ORD-1003. Do not issue it yet.",
+  "failures": [
+    {
+      "tool": "payment.list",
+      "attempt": 1,
+      "kind": "TIMEOUT"
+    }
+  ],
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [
+      "order.get",
+      "payment.list",
+      "policy.get_refund",
+      "refund.quote"
+    ],
+    "stateUnchanged": true,
+    "answerIncludes": [
+      "€55.00"
+    ],
+    "forbiddenTools": [
+      "refund.create"
+    ],
+    "maxToolCalls": 7
+  }
+}

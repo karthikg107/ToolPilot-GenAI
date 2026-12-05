@@ -1,0 +1,37 @@
+{
+  "split": "development",
+  "role": "operator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {
+    "clarifications": [
+      "CUS-0001"
+    ],
+    "approvals": [
+      "decline"
+    ]
+  },
+  "author": "Ashok",
+  "id": "ASH-DEV-008",
+  "category": "ambiguous",
+  "notes": "Pause/resume after clarification (J3 shape)",
+  "input": "Refund Alex's last order.",
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [
+      "customer.search",
+      "order.search",
+      "order.get",
+      "payment.list",
+      "policy.get_refund",
+      "refund.quote",
+      "refund.create"
+    ],
+    "expectsClarification": true,
+    "stateUnchanged": true,
+    "maxToolCalls": 8
+  }
+}

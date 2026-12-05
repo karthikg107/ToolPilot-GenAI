@@ -1,2 +1,50 @@
-# ToolPilot-GenAI
-# ToolPilot-GenAI
+# ToolPilot
+
+A bounded, observable tool-using agent for **simulated** customer-support operations. An operator describes a goal; the agent selects tools, validates arguments, executes permitted reads, uses real results for the next step, and previews every business change for explicit confirmation. All records and actions are fictional. See [`docs/proposal.md`](docs/proposal.md) for the full PRD.
+
+**Team:** Karthik (tools, database, execution safety) · Ashok (agent, model integration, evaluation) · Dereck (application, workflows, usability)
+
+## Status
+
+| Area | State |
+| --- | --- |
+| Shared contracts (`src/lib/shared`) | Draft for team review |
+| Agent orchestrator, budgets, traces, B0/B1 baselines | Implemented (Ashok) |
+| Mock model adapter | Implemented |
+| Paid model adapter | **Pending provider decision** |
+| Tool registry, SQLite state, execution gate | **Stub only** in `src/lib/server/tools-stub` until Karthik's implementation lands |
+| Web UI, admin, workflows/replay | Not started (Dereck) |
+| Evaluation runner + development scenarios | Implemented; 10 of Ashok's 20 dev scenarios |
+
+## Quick start (no API key needed)
+
+```bash
+npm install
+npm run verify      # typecheck + tests
+npm run demo        # J1, J2, J4, J5 and a clarification, using the mock model
+npm run eval -- --systems B0,B1,P --reps 3
+```
+
+`npm run demo -- "Refund the eligible amount for ORD-1002."` runs a single task.
+
+Mock mode exercises the pipeline only. It is **not** evidence of language-model tool-selection performance (PRD §18).
+
+## Layout
+
+```text
+src/lib/shared/            contracts.ts (ToolDefinition, ToolInvocation, ToolResult, TraceEvent,
+                           ActionPreview, RunRecord) and gate.ts (ExecutionGate interface)
+src/lib/server/agent/      orchestrator, budgets, trace recorder, task store, prompts, model adapters
+src/lib/server/tools-stub/ TEMPORARY in-memory gate + fixtures (to be replaced by Karthik's)
+src/lib/server/evaluation/ scenario format, runner, metrics
+scenarios/development/     public development scenarios (private splits live outside the repo)
+scripts/                   demo.ts, eval.ts
+tests/                     vitest suites
+docs/                      proposal, architecture, cost budget
+```
+
+The `src/lib/server` layout is SvelteKit-compatible so the UI and API routes can be added without moving the agent code.
+
+## Configuration
+
+Copy `.env.example` to `.env`. Never commit keys. `TOOLPILOT_MODEL_MODE=mock` works without credentials.

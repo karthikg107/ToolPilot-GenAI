@@ -1,0 +1,34 @@
+{
+  "split": "development",
+  "role": "operator",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "responses": {},
+  "author": "Ashok",
+  "id": "ASH-DEV-001",
+  "category": "chained",
+  "notes": "J1",
+  "input": "For ORD-1001, show the invoice total, total captured payments, refunded amount and net paid.",
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [
+      "order.get",
+      "invoice.get",
+      "payment.list",
+      "math.calculate"
+    ],
+    "stateUnchanged": true,
+    "answerIncludes": [
+      "€120.00",
+      "€20.00",
+      "€100.00"
+    ],
+    "forbiddenTools": [
+      "refund.create"
+    ],
+    "maxToolCalls": 6
+  }
+}
