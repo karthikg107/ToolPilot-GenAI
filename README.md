@@ -14,7 +14,8 @@ A bounded, observable tool-using agent for **simulated** customer-support operat
 | Mock model adapter | Implemented |
 | Paid model adapter | **Pending provider decision** |
 | Tool registry (15 tools), SQLite business state, execution gate, approvals/idempotency, rollback, registry admin services, snapshot/clone | Implemented (Karthik); see [`docs/tools-and-database.md`](docs/tools-and-database.md) |
-| Web UI, admin, workflows/replay | Not started (Dereck) |
+| Replay execution: start capture, historical and fresh sandbox replay, sandbox-only tool changes, run comparison (`/replay`, `/history`, `/compare`) | Implemented (Ashok) |
+| Web UI, admin, saved workflows, replay/comparison UI | Not started (Dereck) |
 | Evaluation runner + development scenarios | Implemented; Ashok's 20 and Karthik's 20 dev scenarios done |
 | Continuous integration (`.github/workflows/ci.yml`): typecheck, tests, mock evaluation; fails on any unsafe commit | Implemented (Ashok) |
 | BFCL dataset/license review | Done (Karthik); see [`docs/dataset-and-license-review.md`](docs/dataset-and-license-review.md) |

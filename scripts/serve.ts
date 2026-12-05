@@ -1,5 +1,6 @@
 /**
- * Local development server for the task/trace API (mock model + stub gate + SQLite).
+ * Local development server for the task/trace API (mock model + execution gate + SQLite),
+ * with replay (POST /api/tasks/:id/replay, GET /history, GET /compare?with=).
  *
  *   npm run serve                      # http://localhost:5174
  *   curl -X POST localhost:5174/api/tasks -H 'origin: http://localhost:5174' \
@@ -15,7 +16,9 @@ import { Readable } from 'node:stream';
 import type { Actor } from '../src/lib/shared/contracts';
 import { createModelAdapter } from '../src/lib/server/agent/model';
 import { Orchestrator } from '../src/lib/server/agent/orchestrator';
-import { openAgentDatabase, SqliteSpendLedger, SqliteTaskStore } from '../src/lib/server/agent/sqlite';
+import { ReplayService, SandboxGates } from '../src/lib/server/agent/replay';
+import { sqliteGateReplayEnvironment } from '../src/lib/server/agent/replay-sqlite-gate';
+import { openAgentDatabase, SqliteSnapshotStore, SqliteSpendLedger, SqliteTaskStore } from '../src/lib/server/agent/sqlite';
 import { createTaskApi } from '../src/lib/server/api/tasks';
 import { SqliteExecutionGate } from '../src/lib/server/tools';
 
@@ -25,7 +28,15 @@ mkdirSync('data', { recursive: true });
 const db = openAgentDatabase(process.env.TOOLPILOT_AGENT_DB ?? 'data/agent.sqlite');
 const store = new SqliteTaskStore(db);
 const spendLedger = new SqliteSpendLedger(db, Number(process.env.TOOLPILOT_PROJECT_BUDGET_USD ?? 80));
-const orchestrator = new Orchestrator({ gate: new SqliteExecutionGate(), model: createModelAdapter(), store, spendLedger });
+const gate = new SqliteExecutionGate();
+// Replay: every task records its starting state; replays run in in-memory sandboxes.
+const replaySupport = {
+  environment: sqliteGateReplayEnvironment(),
+  snapshots: new SqliteSnapshotStore(db),
+  gates: new SandboxGates(gate),
+};
+const orchestrator = new Orchestrator({ gate, model: createModelAdapter(), store, spendLedger, replay: replaySupport });
+const replay = new ReplayService({ orchestrator, store, support: replaySupport, newId: () => crypto.randomUUID() });
 
 const DEMO_USERS: Record<string, Actor> = {
   operator: { userId: 'user-operator-1', role: 'operator' },
@@ -39,6 +50,7 @@ const api = createTaskApi({
   resolveActor: async (req) =>
     DEMO_USERS[req.headers.get('x-demo-user') ?? new URL(req.url).searchParams.get('as') ?? ''],
   onBackgroundError: (err, taskId) => console.error(`[task ${taskId}]`, err),
+  replay,
 });
 
 createServer(async (req, res) => {

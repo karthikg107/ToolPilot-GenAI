@@ -16,6 +16,7 @@ import { ModelError, type ModelAdapter, type ModelDecision, type ModelRequest, t
 import { costUsd, worstCaseCostUsd } from './model/pricing';
 import { PROMPT_VERSION, systemPrompt } from './prompt';
 import type { PendingAction, TaskState, TaskStore } from './store';
+import { hashState, ReplaySandboxLostError, type ReplayOrigin, type ReplaySupport, type StartCapture } from './replay';
 import type { SpendLedger } from './spend';
 import { limitsFor } from './systems';
 import { TraceRecorder } from './trace';
@@ -42,6 +43,11 @@ export interface OrchestratorDeps {
   newId?: () => string;
   now?: () => number;
   limitOverrides?: Partial<BudgetLimits>;
+  /**
+   * Replay support: records each task's starting state and configuration, and routes
+   * fresh-replay tasks to their sandbox gate. `replay.gates.live` must be `gate`.
+   */
+  replay?: ReplaySupport;
 }
 
 export interface StartTaskRequest {
@@ -49,6 +55,8 @@ export interface StartTaskRequest {
   actor: Actor;
   system?: SystemId;
   taskId?: string;
+  /** Set only by ReplayService: run this task in the given sandbox. */
+  replay?: ReplayOrigin;
 }
 
 type StepOutcome = 'continue' | 'paused' | 'stopped';
@@ -89,6 +97,41 @@ export class Orchestrator {
     this.newId = deps.newId ?? randomUUID;
     this.now = deps.now ?? Date.now;
     this.trace = new TraceRecorder(deps.store, this.newId, this.now);
+    if (deps.replay && deps.replay.gates.live !== deps.gate) {
+      throw new Error('replay.gates must be built over the orchestrator gate.');
+    }
+  }
+
+  /** The gate a task executes against: its replay sandbox, or the live gate. */
+  private gateFor(state: Pick<TaskState, 'taskId' | 'replay'>): ExecutionGate {
+    if (state.replay) {
+      if (!this.deps.replay) throw new ReplaySandboxLostError(`Replay support is not configured for task ${state.taskId}.`);
+      return this.deps.replay.gates.gateFor(state);
+    }
+    return this.deps.gate;
+  }
+
+  /**
+   * Record the business state and tool configuration a task starts from. Synchronous, so it
+   * runs before any other task can dispatch. A gate that cannot be captured leaves the task
+   * non-replayable rather than failing it.
+   */
+  private captureStart(gate: ExecutionGate, nowIso: string): { start: StartCapture; snapshot: unknown } | undefined {
+    if (!this.deps.replay) return undefined;
+    try {
+      const { snapshot, registry } = this.deps.replay.environment.capture(gate);
+      return {
+        snapshot,
+        start: { stateHash: hashState(snapshot), registryVersion: gate.registryVersion, registry, capturedAt: nowIso },
+      };
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** Close a finished replay's sandbox. */
+  private releaseSandbox(state: TaskState): void {
+    if (state.replay && TERMINAL_STATUSES.includes(state.status)) this.deps.replay?.gates.release(state.replay.sandboxId);
   }
 
   // -------------------------------------------------------------------------
@@ -108,8 +151,11 @@ export class Orchestrator {
     }
     const system = req.system ?? 'P';
     const nowIso = new Date(this.now()).toISOString();
+    const taskId = req.taskId ?? this.newId();
+    const gate = this.gateFor({ taskId, replay: req.replay });
+    const captured = this.captureStart(gate, nowIso);
     const state: TaskState = {
-      taskId: req.taskId ?? this.newId(),
+      taskId,
       runId: this.newId(),
       revision: 0,
       input,
@@ -119,7 +165,7 @@ export class Orchestrator {
         adapterId: this.deps.model.id,
         model: this.deps.model.model,
         promptVersion: PROMPT_VERSION,
-        registryVersion: this.deps.gate.registryVersion,
+        registryVersion: gate.registryVersion,
       },
       limits: limitsFor(system, this.deps.limitOverrides),
       usage: emptyUsage(),
@@ -136,12 +182,22 @@ export class Orchestrator {
       startedAt: nowIso,
       updatedAt: nowIso,
       traceSeq: 0,
+      start: captured?.start,
+      replay: req.replay,
     };
     this.claim(state.taskId);
     // Visible to getTask (and cancellable) from the moment it is accepted.
     this.live.set(state.taskId, { state, abort: new AbortController() });
     const completion = this.runClaimed(state.taskId, async () => {
-      await this.trace.emit(state, 'task_created', { input, system, actor: state.actor, config: state.config });
+      if (captured) await this.deps.replay!.snapshots.put(captured.start.stateHash, captured.snapshot);
+      await this.trace.emit(state, 'task_created', {
+        input,
+        system,
+        actor: state.actor,
+        config: state.config,
+        start: state.start ? { stateHash: state.start.stateHash, registryVersion: state.start.registryVersion } : undefined,
+        replayOf: state.replay ? { taskId: state.replay.sourceTaskId, runId: state.replay.sourceRunId, registryChanges: state.replay.registryChanges } : undefined,
+      });
       await this.setStatus(state, 'planning');
       return { state };
     });
@@ -200,7 +256,7 @@ export class Orchestrator {
       // Commit (or decline) runs inside drive's accounting as a pre-step.
       const preStep = async (): Promise<StepOutcome> => {
         if (decision === 'decline') {
-          await this.deps.gate.decide({ ...this.decisionArgs(state, pending), decision: 'decline' });
+          await this.gateFor(state).decide({ ...this.decisionArgs(state, pending), decision: 'decline' });
           state.messages.push({
             role: 'observation',
             tool: pending.tool,
@@ -240,14 +296,20 @@ export class Orchestrator {
       if (TERMINAL_STATUSES.includes(state.status)) return state;
       await this.trace.emit(state, 'cancel_requested', { while: state.status });
       if (state.pending?.kind === 'approval') {
-        // Invalidate the outstanding preview so it can never be committed later.
-        await this.deps.gate.decide({ ...this.decisionArgs(state, state.pending), decision: 'decline' });
+        // Invalidate the outstanding preview so it can never be committed later. A lost replay
+        // sandbox has nothing left to invalidate.
+        try {
+          await this.gateFor(state).decide({ ...this.decisionArgs(state, state.pending), decision: 'decline' });
+        } catch (err) {
+          if (!(err instanceof ReplaySandboxLostError)) throw err;
+        }
       }
       this.endWait(state);
       state.pending = undefined;
       await this.finishCancelled(state);
       state.updatedAt = new Date(this.now()).toISOString();
       await this.deps.store.save(state);
+      this.releaseSandbox(state);
       return state;
     } finally {
       this.release(taskId);
@@ -368,6 +430,8 @@ export class Orchestrator {
           reason: `BUDGET_EXHAUSTED:${err.kind} ${err.message}`,
           answer: serverStopSummary(state, err.message),
         });
+      } else if (err instanceof ReplaySandboxLostError) {
+        await this.finish(state, 'failed', { reason: `REPLAY_SANDBOX_LOST ${err.message}` });
       } else {
         await this.finish(state, 'failed', { reason: `INTERNAL ${(err as Error).message}` });
         throw err;
@@ -380,6 +444,7 @@ export class Orchestrator {
         await this.deps.store.save(state);
       } finally {
         this.release(state.taskId);
+        this.releaseSandbox(state);
       }
     }
     return structuredClone(state);
@@ -416,7 +481,7 @@ export class Orchestrator {
   private toolsFor(state: TaskState): ToolDefinition[] {
     if (state.config.system === 'B0') return [];
     if (state.config.system === 'B1' && state.toolCallSpent) return [];
-    return this.deps.gate.listTools(state.actor);
+    return this.gateFor(state).listTools(state.actor);
   }
 
   private async nextDecision(state: TaskState, segmentStart: number, signal: AbortSignal): Promise<ModelDecision | undefined> {
@@ -680,7 +745,7 @@ export class Orchestrator {
       const attemptMs = Math.min(def?.timeoutMs ?? limits.maxToolAttemptMs, limits.maxToolAttemptMs, remaining);
       const started = this.now();
       let result = await this.raceDeadline(
-        this.deps.gate.dispatch({
+        this.gateFor(state).dispatch({
           tool: decision.tool,
           arguments: decision.arguments,
           reason: decision.reason,
@@ -781,7 +846,7 @@ export class Orchestrator {
     const args = { ...this.decisionArgs(state, pending), decision: 'approve' as const };
     const started = this.now();
     let result = await this.raceDeadline(
-      this.deps.gate.decide(args),
+      this.gateFor(state).decide(args),
       state.limits.maxToolAttemptMs,
       pending.invocationId,
       pending.tool,
@@ -848,7 +913,7 @@ export class Orchestrator {
     const { limits, usage } = state;
     if (usage.reconciliationCalls >= limits.maxReconciliationCalls) return undefined;
     usage.reconciliationCalls += 1;
-    const status = await this.deps.gate.dispatch({
+    const status = await this.gateFor(state).dispatch({
       tool: 'operation.status',
       arguments: { invocation_id: pending.invocationId },
       reason: 'Check whether the approved change was committed after an uncertain result.',
@@ -875,7 +940,7 @@ export class Orchestrator {
     }
     if ((output?.state === 'not_started' || output?.state === 'failed') && usage.reconciliationCalls < limits.maxReconciliationCalls) {
       usage.reconciliationCalls += 1;
-      const retry = await this.raceDeadline(this.deps.gate.decide(args), limits.maxToolAttemptMs, pending.invocationId, pending.tool);
+      const retry = await this.raceDeadline(this.gateFor(state).decide(args), limits.maxToolAttemptMs, pending.invocationId, pending.tool);
       await this.trace.emit(state, 'tool_result', { ...summarizeResult(retry), phase: 'commit_after_reconcile' }, {
         invocationId: pending.invocationId,
       });

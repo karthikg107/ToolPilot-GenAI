@@ -29,6 +29,8 @@ import {
 } from '../agent/orchestrator';
 import type { CommittedOperation, TaskState, TaskStore } from '../agent/store';
 import { StaleTaskError } from '../agent/store';
+import { parseRegistryChanges, ReplayPermissionError, type ReplayService } from '../agent/replay';
+import { compareRuns } from '../evaluation/compare';
 
 export interface TaskApiDeps {
   orchestrator: Orchestrator;
@@ -41,6 +43,8 @@ export interface TaskApiDeps {
   allowedSystems?: SystemId[];
   onBackgroundError?: (err: unknown, taskId: string) => void;
   heartbeatMs?: number;
+  /** Enables /replay, /history and /compare. */
+  replay?: ReplayService;
 }
 
 export interface TaskView {
@@ -72,6 +76,10 @@ export interface TaskView {
   updatedAt: string;
   finishedAt?: string;
   lastTraceSeq: number;
+  /** Starting business state and tool configuration; present when the run can be replayed. */
+  start?: { stateHash: string; registryVersion: string };
+  /** Set on a fresh replay. */
+  replayOf?: { taskId: string; runId: string; registryChanges: Array<{ tool: string; enabled?: boolean; version?: string }> };
 }
 
 export type TaskSummary = Pick<TaskView, 'taskId' | 'status' | 'input' | 'startedAt' | 'updatedAt' | 'finalAnswer'>;
@@ -119,6 +127,10 @@ export function toTaskView(s: TaskState): TaskView {
     updatedAt: s.updatedAt,
     finishedAt: s.finishedAt,
     lastTraceSeq: s.traceSeq,
+    start: s.start ? { stateHash: s.start.stateHash, registryVersion: s.start.registryVersion } : undefined,
+    replayOf: s.replay
+      ? { taskId: s.replay.sourceTaskId, runId: s.replay.sourceRunId, registryChanges: s.replay.registryChanges }
+      : undefined,
   };
 }
 
@@ -144,6 +156,11 @@ export function createTaskApi(deps: TaskApiDeps): (request: Request) => Promise<
 
   const background = (handle: TaskHandle) => {
     handle.completion.catch((err) => deps.onBackgroundError?.(err, handle.taskId));
+  };
+
+  const requireReplay = (): ReplayService => {
+    if (!deps.replay) throw new HttpError(404, 'not_found', 'Replay is not enabled on this server.');
+    return deps.replay;
   };
 
   const view = async (taskId: string, actor: Actor): Promise<TaskView> => {
@@ -280,8 +297,35 @@ export function createTaskApi(deps: TaskApiDeps): (request: Request) => Promise<
       return events(request, taskId, after);
     }
 
+    if (action === 'history' || action === 'compare') {
+      if (method !== 'GET') throw new HttpError(405, 'method_not_allowed', 'Method not allowed.');
+      const replay = requireReplay();
+      if (action === 'history') return json(200, await replay.historical(taskId, actor));
+      const other = url.searchParams.get('with');
+      if (!other) throw new HttpError(400, 'invalid_input', 'Query parameter "with" (the other task ID) is required.');
+      const [a, b] = await Promise.all([replay.historical(taskId, actor), replay.historical(other, actor)]);
+      const [stateA, stateB] = await Promise.all([replay.visible(taskId, actor), replay.visible(other, actor)]);
+      return json(200, compareRuns({ state: stateA, trace: a.trace }, { state: stateB, trace: b.trace }));
+    }
+
     if (method !== 'POST') throw new HttpError(405, 'method_not_allowed', 'Method not allowed.');
     switch (action) {
+      case 'replay': {
+        const replay = requireReplay();
+        const body = await readBody(request);
+        const system = body.system === undefined ? undefined : (body.system as SystemId);
+        if (system !== undefined && !allowedSystems.includes(system)) {
+          throw new HttpError(400, 'invalid_system', `System ${String(system)} is not available.`);
+        }
+        const handle = await replay.beginFresh({
+          sourceTaskId: taskId,
+          actor,
+          registryChanges: parseRegistryChanges(body.registryChanges),
+          system,
+        });
+        background(handle);
+        return json(202, await view(handle.taskId, actor), { location: `/api/tasks/${handle.taskId}` });
+      }
       case 'clarification': {
         const body = await readBody(request);
         if (typeof body.answer !== 'string') throw new HttpError(400, 'invalid_input', '"answer" must be a string.');
@@ -317,6 +361,7 @@ export function createTaskApi(deps: TaskApiDeps): (request: Request) => Promise<
       if (err instanceof HttpError) return json(err.status, { error: err.code, message: err.message });
       if (err instanceof TaskNotFoundError) return json(404, { error: 'not_found', message: 'Task not found.' });
       if (err instanceof TaskInputError) return json(400, { error: 'invalid_input', message: err.message });
+      if (err instanceof ReplayPermissionError) return json(403, { error: 'forbidden', message: err.message });
       if (err instanceof TaskConflictError || err instanceof StaleTaskError) {
         return json(409, { error: 'conflict', message: err.message });
       }
