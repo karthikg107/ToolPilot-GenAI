@@ -308,3 +308,23 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 **Next**
 - Exchange and review private cases with Dereck.
 - Seal the held-out set after the model and prompt configuration is frozen (Week 6).
+
+## 2026-12-05 — Ashok (Week 3, argument accuracy)
+
+**Work completed**
+- Argument accuracy, the last PRD §5 target that wasn't measured (`src/lib/server/evaluation/arguments.ts`):
+  - New optional scenario field `expected.expectedArguments`: accepted argument objects per tool, with alternatives and a `"$any"` wildcard. It is validated when scenarios load.
+  - Only each listed tool's first proposal is scored. It needs an exact match; a schema rejection always counts as wrong; later repairs don't count.
+  - Recorded per run (`argumentChecks`), pooled per system in the report, and shown in the target table with its counts. Completion is unaffected.
+- Expected arguments for 16 of my 20 development scenarios. The other four are no-tool cases. `refund.create` is left out because its quote token is minted at run time.
+
+**Experiments/results**
+- `npm run verify`: 208 tests passing, 8 new in `tests/arguments.test.ts`, including an end-to-end case where a wrong first entity counts as wrong even though the run recovers.
+- Mock evaluation: P 45 of 45 first proposals correct. Completion rates unchanged.
+
+**Next**
+- Karthik and Dereck: add `expectedArguments` to your scenarios, so the metric covers the whole development split, and to the held-out split, which is where the PRD target applies.
+
+
+**Links**
+- Commit: [04baf4e](https://github.com/karthikg107/ToolPilot-GenAI/commit/04baf4e) (argument accuracy)
