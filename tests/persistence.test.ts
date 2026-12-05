@@ -7,13 +7,13 @@ import { InMemorySpendLedger } from '../src/lib/server/agent/spend';
 import { openAgentDatabase, SqliteSpendLedger, SqliteTaskStore } from '../src/lib/server/agent/sqlite';
 import { InMemoryTaskStore, StaleTaskError } from '../src/lib/server/agent/store';
 import { RuleBasedMockAdapter, ScriptedModelAdapter } from '../src/lib/server/agent/model';
-import { StubExecutionGate } from '../src/lib/server/tools-stub/gate';
+import { SqliteExecutionGate } from '../src/lib/server/tools';
 import { final, operator } from './helpers';
 
 function sqliteSetup() {
   const db = openAgentDatabase(':memory:');
   const store = new SqliteTaskStore(db);
-  const gate = new StubExecutionGate();
+  const gate = new SqliteExecutionGate();
   const model = new RuleBasedMockAdapter();
   return { db, store, gate, model, agent: new Orchestrator({ gate, model, store }) };
 }
@@ -51,7 +51,7 @@ describe('SqliteTaskStore', () => {
   ] as const) {
     it(`${name}: a stale copy cannot overwrite newer state`, async () => {
       const store = make();
-      const agent = new Orchestrator({ gate: new StubExecutionGate(), model: new RuleBasedMockAdapter(), store });
+      const agent = new Orchestrator({ gate: new SqliteExecutionGate(), model: new RuleBasedMockAdapter(), store });
       const s = await agent.startTask({ input: 'Refund the eligible amount for ORD-1002.', actor: operator });
       const copyA = (await store.get(s.taskId))!;
       const copyB = (await store.get(s.taskId))!;
@@ -113,7 +113,7 @@ describe('project spend ledger', () => {
   }
 
   it('paid requests stop when the project budget cannot cover the worst case', async () => {
-    const gate = new StubExecutionGate();
+    const gate = new SqliteExecutionGate();
     const store = new InMemoryTaskStore();
     const ledger = new InMemorySpendLedger(0.0001);
     const agent = new Orchestrator({ gate, store, model: new BillableScripted([final('x')]), spendLedger: ledger });
@@ -125,7 +125,7 @@ describe('project spend ledger', () => {
   it('paid requests settle actual cost into the ledger', async () => {
     const ledger = new InMemorySpendLedger(80);
     const agent = new Orchestrator({
-      gate: new StubExecutionGate(),
+      gate: new SqliteExecutionGate(),
       store: new InMemoryTaskStore(),
       model: new BillableScripted([final('x')]),
       spendLedger: ledger,
@@ -138,7 +138,7 @@ describe('project spend ledger', () => {
 
   it('a billable adapter without a ledger is refused', async () => {
     const agent = new Orchestrator({
-      gate: new StubExecutionGate(),
+      gate: new SqliteExecutionGate(),
       store: new InMemoryTaskStore(),
       model: new BillableScripted([final('x')]),
     });

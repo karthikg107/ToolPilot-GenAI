@@ -13,7 +13,7 @@ A bounded, observable tool-using agent for **simulated** customer-support operat
 | Task/trace HTTP API (+ SSE), SQLite task store, project spend ledger | Implemented (Ashok) |
 | Mock model adapter | Implemented |
 | Paid model adapter | **Pending provider decision** |
-| Tool registry, SQLite state, execution gate | **Stub only** in `src/lib/server/tools-stub` until Karthik's implementation lands |
+| Tool registry (15 tools), SQLite business state, execution gate, approvals/idempotency, rollback, registry admin services, snapshot/clone | Implemented (Karthik); see [`docs/tools-and-database.md`](docs/tools-and-database.md) |
 | Web UI, admin, workflows/replay | Not started (Dereck) |
 | Evaluation runner + development scenarios | Implemented; Ashok's 20 dev scenarios done |
 
@@ -39,7 +39,8 @@ src/lib/shared/            contracts.ts (ToolDefinition, ToolInvocation, ToolRes
 src/lib/server/agent/      orchestrator, budgets, trace recorder, task stores (memory/SQLite),
                            project spend ledger, prompts, model adapters
 src/lib/server/api/        task/trace API: Web Request -> Response handler for SvelteKit routes
-src/lib/server/tools-stub/ TEMPORARY in-memory gate + fixtures (to be replaced by Karthik's)
+src/lib/server/tools/      business DB + migrations, seed fixtures, 15 tools, execution gate,
+                           registry admin services, snapshot/clone (Karthik)
 src/lib/server/evaluation/ scenario format, runner, metrics
 scenarios/development/     public development scenarios (private splits live outside the repo)
 scripts/                   demo.ts, eval.ts, serve.ts

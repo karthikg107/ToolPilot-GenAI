@@ -7,7 +7,7 @@ import type { TraceEvent } from '../src/lib/shared/contracts';
 import { RuleBasedMockAdapter } from '../src/lib/server/agent/model';
 import { Orchestrator } from '../src/lib/server/agent/orchestrator';
 import { InMemoryTaskStore } from '../src/lib/server/agent/store';
-import { StubExecutionGate, type FailureScheduleEntry } from '../src/lib/server/tools-stub/gate';
+import { SqliteExecutionGate, type FailureScheduleEntry } from '../src/lib/server/tools';
 
 const operator = { userId: 'user-operator-1', role: 'operator' as const };
 
@@ -43,7 +43,7 @@ function show(e: TraceEvent): string | undefined {
 
 async function run(input: string, opts: { failures?: FailureScheduleEntry[]; approve?: boolean } = {}) {
   const store = new InMemoryTaskStore();
-  const gate = new StubExecutionGate({ failures: opts.failures });
+  const gate = new SqliteExecutionGate({ failures: opts.failures });
   const agent = new Orchestrator({ gate, model: new RuleBasedMockAdapter(), store });
   agent.trace.subscribe((e) => {
     const line = show(e);

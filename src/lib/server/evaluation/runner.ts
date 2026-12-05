@@ -3,7 +3,7 @@ import type { InspectableGate } from '../../shared/gate';
 import type { ModelAdapter } from '../agent/model/types';
 import { Orchestrator } from '../agent/orchestrator';
 import { InMemoryTaskStore } from '../agent/store';
-import type { Payment } from '../tools-stub/fixtures';
+import type { PaymentRow as Payment } from '../tools';
 import type { Scenario } from './scenario';
 
 export interface RunnerDeps {
