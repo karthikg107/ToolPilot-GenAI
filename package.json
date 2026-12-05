@@ -25,7 +25,7 @@
     "serve": "tsx scripts/serve.ts",
     "bfcl:verify": "tsx scripts/bfcl-verify.ts",
     "verify": "npm run check && npm test",
-    "test:e2e": "playwright test"
+    "test:e2e": "npm run build && playwright test"
   },
   "dependencies": {
     "ajv": "8.20.0"

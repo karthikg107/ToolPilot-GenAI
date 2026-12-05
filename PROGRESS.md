@@ -224,3 +224,9 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 - Captured per-tool versions and added readable tool-version differences to run comparison.
 - Validation: `npm run verify` passes 138 tests. All 12 browser journeys pass, including a dedicated process that is actually stopped and restarted twice while a refund and reversal await approval. The existing 11 UI journeys also remain passing.
 - Commit and push before starting the final review/evidence preparation feature.
+
+## 2026-12-05 — Dereck (restart browser harness correction)
+
+- Correction to the preceding validation entry: the isolated Vite restart check passed, but the complete suite later exposed an HMR navigation timeout. The persistence feature was pushed before that full-suite result was collected.
+- Replaced the second development server with a freshly built standalone production process, configured its explicit ORIGIN, and crash-stopped only that owned test process. This tests durable recovery without HMR-induced navigation races. The e2e command now builds first.
+- Validation completed and collected before this push: production build succeeds and the complete 12-test browser suite passes in 13.4 seconds. The 138 service tests remain passing. No application persistence behavior was weakened to pass the harness.
