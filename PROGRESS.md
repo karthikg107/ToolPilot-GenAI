@@ -126,3 +126,28 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 **Links**
 - PR: [#3 Karthik's 20 development scenarios and state assertions](https://github.com/karthikg107/ToolPilot-GenAI/pull/3) (stacked on #2)
 - Commit: [6027152](https://github.com/karthikg107/ToolPilot-GenAI/commit/6027152) (scenarios, runner assertions, outcome review)
+
+## 2026-12-05 — Karthik (Week 1 exit item, dataset and license review)
+
+**Work completed**
+- `docs/dataset-and-license-review.md` covers PRD §11 steps 1–6.
+- **Source.** BFCL v3 from Hugging Face, pinned at revision `61fc0608`.
+- **License.** Apache-2.0, confirmed from the dataset card, the gorilla `LICENSE` and the evaluator's `pyproject.toml` at pinned commits. There is no upstream NOTICE.
+- **Selection.** 12 BFCL examples, used for structure only: tool choice, argument structure, irrelevance and multi-turn dependencies. Each maps to existing development scenarios.
+- `evaluation/bfcl/manifest.json` records the revision, the SHA-256 and size of each of the 15 files, the selections and the excluded categories.
+- `npm run bfcl:verify` downloads the files into the git-ignored `data/bfcl/` and re-checks them. `tests/bfcl-manifest.test.ts` checks the manifest offline.
+- No BFCL content is committed, so Apache-2.0 §4 redistribution duties do not apply; the review records the attribution anyway.
+
+**Experiments/results**
+- `npm run bfcl:verify`: all 15 files match the pinned hashes and all 12 selected ids are present.
+- 11 of the 12 structures already have a scenario of the same category. The missing one is a tool disabled in the registry (BFCL `miss_func`): no scenario disables a tool yet.
+
+**Decisions / open items**
+- Results are reported as ToolPilot evaluation results, never as BFCL scores.
+- All `live_*` files are excluded because they hold user-contributed data that we have not reviewed for personal information.
+- Proposal for Dereck's two remaining `disallowed` scenarios: make one of them disable `refund.create` and ask for a refund, which closes the gap.
+- The repository has no `LICENSE` of its own. The team should decide before any public release.
+
+**Next**
+- Timeout/conflict fixture matrix; admin web routes for Dereck; private adversarial business-data cases.
+

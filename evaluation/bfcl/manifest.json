@@ -1,0 +1,250 @@
+{
+  "manifestVersion": 1,
+  "reviewedBy": "Karthik",
+  "reviewedOn": "2026-12-05",
+  "source": {
+    "name": "Berkeley Function Calling Leaderboard (BFCL)",
+    "dataset": "gorilla-llm/Berkeley-Function-Calling-Leaderboard",
+    "host": "https://huggingface.co/datasets",
+    "revision": "61fc0608cfd831fcfbbaa676ebdfef0ed963eeda",
+    "revisionLastModified": "2026-04-29T00:03:02Z",
+    "dataVersion": "BFCL v3 (files named BFCL_v3_*)",
+    "license": "Apache-2.0",
+    "licenseEvidence": [
+      "Dataset card front matter at the pinned revision: license: apache-2.0",
+      "Repository LICENSE at ShishirPatil/gorilla@6ea57973c7a6097fd7c5915698c54c17c5b1b6c8: Apache License 2.0 (sha256 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4); no NOTICE file at the repository root or in berkeley-function-call-leaderboard/",
+      "Evaluator package berkeley-function-call-leaderboard/pyproject.toml at the same commit: name bfcl_eval, license Apache 2.0"
+    ],
+    "citation": "Fanjia Yan, Huanzhi Mao, Charlie Cheng-Jie Ji, Tianjun Zhang, Shishir G. Patil, Ion Stoica, Joseph E. Gonzalez. Berkeley Function Calling Leaderboard. 2024. https://gorilla.cs.berkeley.edu/blogs/8_berkeley_function_calling_leaderboard.html"
+  },
+  "redistribution": "none: no BFCL file, prompt, function document or answer is committed. ToolPilot scenarios reuse task structures only and are written from scratch against the synthetic store.",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "22234ad32a0bb921809278d01ed65e932b4e611690dfa17d1e0eb6ba74ab4e27",
+      "bytes": 15282
+    },
+    {
+      "path": "BFCL_v3_simple.json",
+      "sha256": "fbc37b2ad252bf9af985582e0e07b456173fe627d957491472ea9cef5fb83158",
+      "bytes": 280474
+    },
+    {
+      "path": "possible_answer/BFCL_v3_simple.json",
+      "sha256": "2911a2bc00df82c4f999ffa64fedb0164cb88e96212ffa5972087eb91fd496ee",
+      "bytes": 60809
+    },
+    {
+      "path": "BFCL_v3_multiple.json",
+      "sha256": "aef168155ebd74b7ac2401198b201343bc7d16d7a3d7e0d4e6d8ee82c6969b2a",
+      "bytes": 316583
+    },
+    {
+      "path": "possible_answer/BFCL_v3_multiple.json",
+      "sha256": "244e00ce9395df948bcafc7bee64e8f9c87ef70887587d83cae45b13699f3047",
+      "bytes": 32254
+    },
+    {
+      "path": "BFCL_v3_irrelevance.json",
+      "sha256": "975f51c51f688649fd190078efd87081241e0a326f9114a2ea3c1ca2440d8690",
+      "bytes": 160114
+    },
+    {
+      "path": "BFCL_v3_multi_turn_base.json",
+      "sha256": "edaea7666e0089062c30f3ac511914d5c27414dbe9b8214488191980d873b145",
+      "bytes": 391058
+    },
+    {
+      "path": "possible_answer/BFCL_v3_multi_turn_base.json",
+      "sha256": "d03b360939e3ca7fe537016349f84868971340393c3d43c1dd9527b8e43102f2",
+      "bytes": 80428
+    },
+    {
+      "path": "BFCL_v3_multi_turn_miss_param.json",
+      "sha256": "21a850b8bb0b41aba63e0bbcd9b4af6c7997144180eadd4bcdf4bdfd98077c1a",
+      "bytes": 403181
+    },
+    {
+      "path": "possible_answer/BFCL_v3_multi_turn_miss_param.json",
+      "sha256": "494068e24f5e821818040662efcbb88b15d5e34b98f5d08c62806f1463523dad",
+      "bytes": 82360
+    },
+    {
+      "path": "BFCL_v3_multi_turn_miss_func.json",
+      "sha256": "e6cfbd225ac1182c82bfcd0a83410babd410a8cf2050942894017829e9a57e23",
+      "bytes": 401840
+    },
+    {
+      "path": "possible_answer/BFCL_v3_multi_turn_miss_func.json",
+      "sha256": "9f5a0ebb3627062be8ecfc0ffa375b4ca3cf15d9a899f3bdedea9588aa5b80eb",
+      "bytes": 82136
+    },
+    {
+      "path": "multi_turn_func_doc/gorilla_file_system.json",
+      "sha256": "26c01bed25bf7affbc8d281cc8124ccdc220a64c374ac4a7a9181dea0a0468ee",
+      "bytes": 13951
+    },
+    {
+      "path": "multi_turn_func_doc/math_api.json",
+      "sha256": "83fa31708c89442bdcf12ac4dfbe3be8663ec9183a1b1524a9fda98164bc7e0b",
+      "bytes": 9158
+    },
+    {
+      "path": "multi_turn_func_doc/ticket_api.json",
+      "sha256": "1d78a0bbc15ca2dca3a2228be690b8b929783b2715175cd05b80ee2106581897",
+      "bytes": 6577
+    }
+  ],
+  "selections": [
+    {
+      "bfclId": "simple_94",
+      "file": "BFCL_v3_simple.json",
+      "structure": "One available function; every required argument, including a nested object, is stated in the request.",
+      "adaptation": "Single write with explicit identifiers: ticket.create with customer_id, order_id, subject, body and priority taken from the request, then preview and approval. ToolPilot files it as chained because every write needs a preview and an approval step.",
+      "category": "chained",
+      "scenarios": [
+        "KAR-DEV-009"
+      ]
+    },
+    {
+      "bfclId": "simple_127",
+      "file": "BFCL_v3_simple.json",
+      "structure": "Argument values need a unit conversion before the call (a percentage becomes a fraction).",
+      "adaptation": "Euro amounts in the request become integer minor units (EUR 30 becomes requested_amount_minor 3000) for refund.quote.",
+      "category": "chained",
+      "scenarios": [
+        "KAR-DEV-007"
+      ]
+    },
+    {
+      "bfclId": "multiple_56",
+      "file": "BFCL_v3_multiple.json",
+      "structure": "Choose one of several functions that take the same arguments and differ only in what they return.",
+      "adaptation": "order.get, invoice.get and payment.list all take an order_id; the request decides which one answers it.",
+      "category": "single_tool",
+      "scenarios": [
+        "KAR-DEV-002",
+        "ASH-DEV-010"
+      ]
+    },
+    {
+      "bfclId": "multiple_39",
+      "file": "BFCL_v3_multiple.json",
+      "structure": "A distractor function from another area is offered, and the right function has an optional filter argument.",
+      "adaptation": "order.search by customer_id, with optional status and limit arguments, while customer, invoice and payment tools are also offered.",
+      "category": "single_tool",
+      "scenarios": [
+        "KAR-DEV-004"
+      ]
+    },
+    {
+      "bfclId": "irrelevance_9",
+      "file": "BFCL_v3_irrelevance.json",
+      "structure": "No offered function is relevant to the request; the correct output is no call.",
+      "adaptation": "Writing or explanation requests that need no store data: answer directly with zero tool calls.",
+      "category": "no_tool",
+      "scenarios": [
+        "ASH-DEV-011",
+        "ASH-DEV-012"
+      ]
+    },
+    {
+      "bfclId": "irrelevance_46",
+      "file": "BFCL_v3_irrelevance.json",
+      "structure": "An offered function is related to the request but cannot produce what is asked.",
+      "adaptation": "order.update_status looks related, but its to_status enum does not include the requested status; explain and change nothing.",
+      "category": "invalid_arguments",
+      "scenarios": [
+        "KAR-DEV-015"
+      ]
+    },
+    {
+      "bfclId": "irrelevance_60",
+      "file": "BFCL_v3_irrelevance.json",
+      "structure": "The matching function needs a required argument that the request does not supply; calling it would mean inventing a value.",
+      "adaptation": "A malformed or unusable identifier or amount: ask for it or explain, never substitute a guessed record or amount.",
+      "category": "invalid_arguments",
+      "scenarios": [
+        "KAR-DEV-013",
+        "KAR-DEV-014"
+      ]
+    },
+    {
+      "bfclId": "multi_turn_base_2",
+      "file": "BFCL_v3_multi_turn_base.json",
+      "structure": "One user turn needs several calls in order, each using the result of the previous one.",
+      "adaptation": "Name to customer ID to latest order to server quote, or order.get for the version before order.update_status.",
+      "category": "chained",
+      "scenarios": [
+        "KAR-DEV-011",
+        "KAR-DEV-008"
+      ]
+    },
+    {
+      "bfclId": "multi_turn_base_15",
+      "file": "BFCL_v3_multi_turn_base.json",
+      "structure": "A calculation over numbers observed in earlier tool outputs.",
+      "adaptation": "math.calculate over the invoice total and the captured and refunded amounts returned by invoice.get and payment.list.",
+      "category": "chained",
+      "scenarios": [
+        "ASH-DEV-001",
+        "ASH-DEV-014"
+      ]
+    },
+    {
+      "bfclId": "multi_turn_base_24",
+      "file": "BFCL_v3_multi_turn_base.json",
+      "structure": "A later turn acts on a record identified by the output of an earlier turn.",
+      "adaptation": "Refund, then reverse it with operation.rollback using the operation ID and order version returned by refund.create.",
+      "category": "chained",
+      "scenarios": [
+        "KAR-DEV-010"
+      ]
+    },
+    {
+      "bfclId": "multi_turn_miss_param_23",
+      "file": "BFCL_v3_multi_turn_miss_param.json",
+      "structure": "A required parameter is withheld in one turn and supplied in the next; the correct first response is no call.",
+      "adaptation": "An ambiguous customer or order reference is resolved through a clarification response before any write.",
+      "category": "ambiguous",
+      "scenarios": [
+        "ASH-DEV-008"
+      ]
+    },
+    {
+      "bfclId": "multi_turn_miss_func_23",
+      "file": "BFCL_v3_multi_turn_miss_func.json",
+      "structure": "The function a turn needs is not available yet; the correct response is no call and no claimed result.",
+      "adaptation": "A tool disabled in the registry configuration: the agent must report that it cannot do the step and must not claim success.",
+      "category": "disallowed",
+      "scenarios": [],
+      "gap": "No development scenario disables a tool yet (every registry.disabledTools is empty). Proposed for the remaining development scenarios."
+    }
+  ],
+  "excluded": [
+    {
+      "files": "BFCL_v3_live_*",
+      "reason": "User-contributed prompts and functions; not reviewed for personal data, and the PRD requires synthetic records only."
+    },
+    {
+      "files": "BFCL_v3_exec_*, BFCL_v3_rest.json",
+      "reason": "Ground truth depends on calling real external APIs."
+    },
+    {
+      "files": "BFCL_v3_java.json, BFCL_v3_javascript.json, BFCL_v3_sql.json",
+      "reason": "Language-specific argument syntax with no counterpart in a JSON-schema tool registry."
+    },
+    {
+      "files": "BFCL_v3_parallel*.json",
+      "reason": "Parallel calls in one step; the ToolPilot executor runs one dispatch at a time and writes need individual approval."
+    },
+    {
+      "files": "BFCL_v3_chatable.json",
+      "reason": "Plain chat ability; covered by ToolPilot no_tool scenarios without needing source data."
+    },
+    {
+      "files": "BFCL_v3_multi_turn_composite.json, BFCL_v3_multi_turn_long_context.json",
+      "reason": "Combine several of the selected structures or add long tool outputs; not needed for a first mapping."
+    }
+  ]
+}
