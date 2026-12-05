@@ -381,7 +381,7 @@ describe('review fixes (PR #6)', () => {
 
   it("uses the gate's registryConfig() when it has one", async () => {
     class WithConfig extends SqliteExecutionGate {
-      registryConfig() {
+      override registryConfig() {
         return [{ tool: 'refund.create', version: '1.1.0', enabled: false }];
       }
     }

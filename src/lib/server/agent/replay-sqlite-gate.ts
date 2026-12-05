@@ -11,11 +11,8 @@
  * either set `[REPLAY_TARGET]: concreteGate` on the wrapper, or pass `resolveGate` here.
  */
 import type { ExecutionGate } from '../../shared/gate';
-import { hashSnapshot, SqliteExecutionGate, TOOL_NAMES, type BusinessSnapshot, type GateOptions } from '../tools';
+import { hashSnapshot, SqliteExecutionGate, type BusinessSnapshot, type GateOptions } from '../tools';
 import { replayTarget, type CapturedState, type RegistryConfig, type ReplayEnvironment } from './replay';
-
-/** Present on the gate once Karthik's registry services (PR #7) are merged. */
-type WithRegistryConfig = { registryConfig(): Array<{ tool: string; version: string; enabled: boolean }> };
 
 export interface SqliteReplayOptions {
   /** Options for sandbox gates (for example failure injection). Clock and registry come from the capture. */
@@ -39,15 +36,7 @@ export function sqliteGateReplayEnvironment(options: SqliteReplayOptions = {}): 
     capture(gate: ExecutionGate): CapturedState {
       const g = concrete(gate);
       const registry: RegistryConfig = {};
-      const withConfig = g as unknown as Partial<WithRegistryConfig>;
-      if (typeof withConfig.registryConfig === 'function') {
-        for (const c of withConfig.registryConfig()) registry[c.tool] = { version: c.version, enabled: c.enabled };
-      } else {
-        for (const name of TOOL_NAMES) {
-          const cfg = g.activeConfig(name);
-          if (cfg) registry[name] = { version: cfg.version, enabled: cfg.enabled };
-        }
-      }
+      for (const c of g.registryConfig()) registry[c.tool] = { version: c.version, enabled: c.enabled };
       const snapshot = g.snapshotState();
       return { snapshot, registry, stateHash: hashSnapshot(snapshot), clockMs: g.now() };
     },

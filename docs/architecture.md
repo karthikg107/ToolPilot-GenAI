@@ -102,7 +102,7 @@ Limitations: live SSE events come from the in-process trace recorder, so a multi
 
 - **Start capture.** When replay support is configured, every task records `start`, taken synchronously before its first dispatch:
   - the business-state hash, in the gate's own format (`hashSnapshot`, the same value as `gate.stateHash()` and Dereck's workflow `snapshotHash`)
-  - the registry version, and every tool's version and enabled flag (`registryConfig()` when the gate has it)
+  - the registry version, and every tool's version and enabled flag (the gate's `registryConfig()`)
   - the gate's business clock
 
   The state itself is stored once per hash in `agent_state_snapshots` (migration 2).
