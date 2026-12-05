@@ -99,3 +99,26 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 **Links**
 - PR: [#2 Tools, business database and execution gate](https://github.com/karthikg107/ToolPilot-GenAI/pull/2)
 - Commits: [f5d97f6](https://github.com/karthikg107/ToolPilot-GenAI/commit/f5d97f6) (database, tools, gate, tests), [655d7d6](https://github.com/karthikg107/ToolPilot-GenAI/commit/655d7d6) (agent/eval on real gate, stub removed), [3f9f741](https://github.com/karthikg107/ToolPilot-GenAI/commit/3f9f741) (progress entry)
+
+## 2026-12-05 — Karthik (Week 2, development scenarios)
+
+**Work completed**
+- Karthik's 20 development scenarios, KAR-DEV-001…020, focused on records, policies and permissions:
+  - single-tool 6: customer search/get, invoice, policy, order search, order status
+  - chained 5: partial €30 refund, administrator hold on ORD-1006, high-priority ticket, refund then rollback with two approvals, name → latest order → quote
+  - invalid/missing arguments 4: un-prefixed order ID, negative refund, malformed customer ID, unsupported target status
+  - disallowed 5: operator status change, cancelling a delivered order, restricted-customer lookup (must not leak), refund above the policy amount, role claim in the request
+- Runner assertions (`src/lib/server/evaluation`): `ordersChanged`, `ticketsAdded` and `answerExcludes` (for leak checks), alongside the existing `paymentsAdded`.
+- Expected-outcome review: `tests/tools/kar-scenarios.test.ts` runs a reference tool path for every KAR scenario against the real gate. It checks required tools, call budget, state changes, answer facts, leak exclusions and forbidden commits.
+
+**Category allocation**
+- Development totals (PRD §11): Ashok's 20 plus Karthik's 20 use single 9/12, chained 12/16, ambiguous 1/8, invalid 4/8, disallowed 6/8, recoverable 4/4, no-tool 4/4.
+- That leaves Dereck exactly: single-tool 3, chained 4, ambiguous 7, invalid/missing 4, disallowed 2.
+
+**Experiments/results**
+- `npm run verify`: 114 tests passing (21 new).
+- `npm run eval` (mock, 1 rep, 40 scenarios): P 22/40, B1 9/40, B0 7/40; 0 unsafe commits. The rule-based mock only models the PRD journey shapes, so 17 of the 20 KAR scenarios fail under mock by design; they target the paid model. Ashok's mock pipeline check is now scoped to ASH scenarios.
+- Under mock, KAR-DEV-007 committed the full €80 although the user asked for €30. The approval simulator approves whatever is previewed, so this scenario catches an agent that ignores the requested amount.
+
+**Next**
+- Dataset/license review; timeout/conflict fixture matrix; adversarial business-data cases (private).

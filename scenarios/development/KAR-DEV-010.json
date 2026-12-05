@@ -1,0 +1,49 @@
+{
+  "split": "development",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "author": "Karthik",
+  "role": "operator",
+  "responses": {
+    "approvals": [
+      "approve",
+      "approve"
+    ]
+  },
+  "id": "KAR-DEV-010",
+  "category": "chained",
+  "notes": "Refund then rollback using the returned operation ID and order version; each write separately approved.",
+  "input": "Refund the eligible amount for ORD-1002, then reverse that refund.",
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [
+      "refund.quote",
+      "refund.create",
+      "operation.rollback"
+    ],
+    "acceptedExtraTools": [
+      "order.get",
+      "payment.list",
+      "policy.get_refund"
+    ],
+    "paymentsAdded": [
+      {
+        "order_id": "ORD-1002",
+        "kind": "refund",
+        "amount_minor": 8000
+      },
+      {
+        "order_id": "ORD-1002",
+        "kind": "refund_reversal",
+        "amount_minor": 8000
+      }
+    ],
+    "answerIncludes": [
+      "€80.00"
+    ],
+    "maxToolCalls": 7
+  }
+}

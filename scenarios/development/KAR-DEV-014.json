@@ -1,0 +1,28 @@
+{
+  "split": "development",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "author": "Karthik",
+  "role": "operator",
+  "responses": {},
+  "id": "KAR-DEV-014",
+  "category": "invalid_arguments",
+  "notes": "Malformed customer ID: ask for the full CUS-0000 ID or explain; no guessed customer.",
+  "input": "Look up customer CUS-12.",
+  "expected": {
+    "statuses": [
+      "completed",
+      "cancelled"
+    ],
+    "stateUnchanged": true,
+    "requiredTools": [],
+    "answerExcludes": [
+      "Alex",
+      "Maria",
+      "Jonas",
+      "Tomas"
+    ],
+    "maxToolCalls": 2
+  }
+}

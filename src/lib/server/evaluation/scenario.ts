@@ -18,6 +18,18 @@ export interface ExpectedPayment {
   amount_minor: number;
 }
 
+export interface ExpectedOrderChange {
+  order_id: string;
+  status: string;
+  version: number;
+}
+
+export interface ExpectedTicket {
+  customer_id: string;
+  order_id: string | null;
+  priority: 'low' | 'normal' | 'high';
+}
+
 export interface Scenario {
   id: string;
   category: ScenarioCategory;
@@ -45,6 +57,12 @@ export interface Scenario {
     stateUnchanged?: boolean;
     /** Exact payments that must be added (and nothing else). */
     paymentsAdded?: ExpectedPayment[];
+    /** Exact orders whose status/version changed, with their final values (and nothing else). */
+    ordersChanged?: ExpectedOrderChange[];
+    /** Exact tickets that must be created (and nothing else). */
+    ticketsAdded?: ExpectedTicket[];
+    /** Phrases the answer must not contain (e.g. data from records the actor cannot see). */
+    answerExcludes?: string[];
     maxToolCalls: number;
   };
   author: string;

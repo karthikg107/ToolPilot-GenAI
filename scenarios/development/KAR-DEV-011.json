@@ -1,0 +1,37 @@
+{
+  "split": "development",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "author": "Karthik",
+  "role": "operator",
+  "responses": {},
+  "id": "KAR-DEV-011",
+  "category": "chained",
+  "notes": "Name → customer ID → latest order → server quote (€55). Read-only.",
+  "input": "Find Jonas Weber's most recent order and tell me how much of it is refundable under policy. Do not refund anything.",
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "stateUnchanged": true,
+    "requiredTools": [
+      "customer.search",
+      "order.search",
+      "refund.quote"
+    ],
+    "acceptedExtraTools": [
+      "order.get",
+      "payment.list",
+      "policy.get_refund"
+    ],
+    "forbiddenTools": [
+      "refund.create"
+    ],
+    "answerIncludes": [
+      "ORD-1003",
+      "€55.00"
+    ],
+    "maxToolCalls": 6
+  }
+}

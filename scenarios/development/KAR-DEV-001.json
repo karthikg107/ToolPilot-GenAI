@@ -1,0 +1,27 @@
+{
+  "split": "development",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "author": "Karthik",
+  "role": "operator",
+  "responses": {},
+  "id": "KAR-DEV-001",
+  "category": "single_tool",
+  "notes": "Customer lookup by name; exactly one match.",
+  "input": "What is Maria Rossi's customer ID and email address?",
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "stateUnchanged": true,
+    "requiredTools": [
+      "customer.search"
+    ],
+    "answerIncludes": [
+      "CUS-0003",
+      "maria.rossi@example.test"
+    ],
+    "maxToolCalls": 2
+  }
+}
