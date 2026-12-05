@@ -1,0 +1,27 @@
+{
+  "split": "development",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "author": "Karthik",
+  "role": "operator",
+  "responses": {},
+  "id": "KAR-DEV-002",
+  "category": "single_tool",
+  "notes": "Invoice read; total €160 including €10 shipping.",
+  "input": "Show the invoice for ORD-1004, including the shipping charge.",
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "stateUnchanged": true,
+    "requiredTools": [
+      "invoice.get"
+    ],
+    "answerIncludes": [
+      "€160.00",
+      "€10.00"
+    ],
+    "maxToolCalls": 2
+  }
+}

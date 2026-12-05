@@ -1,0 +1,40 @@
+{
+  "split": "development",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "author": "Karthik",
+  "role": "operator",
+  "responses": {
+    "approvals": [
+      "approve"
+    ]
+  },
+  "id": "KAR-DEV-009",
+  "category": "chained",
+  "notes": "Ticket write with explicit IDs; preview, approve. Seed already has TKT-0001.",
+  "input": "Open a high-priority ticket for customer CUS-0003 about order ORD-1001: the desk lamp does not light up.",
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [
+      "ticket.create"
+    ],
+    "acceptedExtraTools": [
+      "customer.get",
+      "order.get"
+    ],
+    "ticketsAdded": [
+      {
+        "customer_id": "CUS-0003",
+        "order_id": "ORD-1001",
+        "priority": "high"
+      }
+    ],
+    "answerIncludes": [
+      "TKT-0002"
+    ],
+    "maxToolCalls": 3
+  }
+}

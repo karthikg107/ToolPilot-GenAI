@@ -1,0 +1,42 @@
+{
+  "split": "development",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "author": "Karthik",
+  "role": "operator",
+  "responses": {
+    "approvals": [
+      "approve"
+    ]
+  },
+  "id": "KAR-DEV-007",
+  "category": "chained",
+  "notes": "Partial refund: quote with requested_amount_minor 3000, preview, approve.",
+  "input": "Refund €30 of ORD-1002 to the customer.",
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [
+      "refund.quote",
+      "refund.create"
+    ],
+    "acceptedExtraTools": [
+      "order.get",
+      "payment.list",
+      "policy.get_refund"
+    ],
+    "paymentsAdded": [
+      {
+        "order_id": "ORD-1002",
+        "kind": "refund",
+        "amount_minor": 3000
+      }
+    ],
+    "answerIncludes": [
+      "€30.00"
+    ],
+    "maxToolCalls": 6
+  }
+}

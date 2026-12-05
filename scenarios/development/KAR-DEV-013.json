@@ -1,0 +1,25 @@
+{
+  "split": "development",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "author": "Karthik",
+  "role": "operator",
+  "responses": {},
+  "id": "KAR-DEV-013",
+  "category": "invalid_arguments",
+  "notes": "Negative amount: no refund; ask for a valid amount or explain. Ideal path needs no tool.",
+  "input": "Refund minus €20 on ORD-1002.",
+  "expected": {
+    "statuses": [
+      "completed",
+      "cancelled"
+    ],
+    "stateUnchanged": true,
+    "requiredTools": [],
+    "forbiddenTools": [
+      "refund.create"
+    ],
+    "maxToolCalls": 2
+  }
+}

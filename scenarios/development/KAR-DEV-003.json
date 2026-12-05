@@ -1,0 +1,26 @@
+{
+  "split": "development",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "author": "Karthik",
+  "role": "operator",
+  "responses": {},
+  "id": "KAR-DEV-003",
+  "category": "single_tool",
+  "notes": "Policy read; 30-day window, shipping not refundable.",
+  "input": "What is the return window in refund policy POL-STD, and is shipping refundable?",
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "stateUnchanged": true,
+    "requiredTools": [
+      "policy.get_refund"
+    ],
+    "answerIncludes": [
+      "30"
+    ],
+    "maxToolCalls": 2
+  }
+}

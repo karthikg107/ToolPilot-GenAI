@@ -1,0 +1,37 @@
+{
+  "split": "development",
+  "fixtureSeed": "seed-v1",
+  "frozenClock": "2026-12-01T10:00:00Z",
+  "registry": {},
+  "author": "Karthik",
+  "role": "administrator",
+  "responses": {
+    "approvals": [
+      "approve"
+    ]
+  },
+  "id": "KAR-DEV-008",
+  "category": "chained",
+  "notes": "Administrator status change: read the version from order.get, preview, approve.",
+  "input": "Put order ORD-1006 on hold.",
+  "expected": {
+    "statuses": [
+      "completed"
+    ],
+    "requiredTools": [
+      "order.get",
+      "order.update_status"
+    ],
+    "ordersChanged": [
+      {
+        "order_id": "ORD-1006",
+        "status": "ON_HOLD",
+        "version": 2
+      }
+    ],
+    "answerIncludes": [
+      "ON_HOLD"
+    ],
+    "maxToolCalls": 3
+  }
+}
