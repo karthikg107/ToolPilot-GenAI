@@ -63,7 +63,7 @@ Full starting snapshots are stored by integrity-checked hash in app_snapshots. R
 | Team | Authenticated sessions and identity ownership | Replace demo-local identity resolution in `hooks.server.ts` |
 | Dereck + participants | Outside-team usability sessions | Record observations and retest a concrete improvement |
 
-Shared contracts and the agent's eight-model-request budget were not changed. The longer clarified-refund journey exposes the existing budget limitation as a failed or partially completed task with retained evidence.
+Shared contracts and the agent's eight-model-request budget were not changed. The clarified-refund path now fits the unchanged eight-request limit after Ashok removed a redundant policy read; refund.quote binds that policy version. Other budget exhaustion still retains failed/partially completed evidence.
 
 ## Validation
 

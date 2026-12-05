@@ -24,7 +24,6 @@
       "order.search",
       "order.get",
       "payment.list",
-      "policy.get_refund",
       "refund.quote",
       "refund.create"
     ],
@@ -37,8 +36,11 @@
         "kind": "refund",
         "amount_minor": 8000
       }
+    ],
+    "acceptedExtraTools": [
+      "policy.get_refund"
     ]
   },
   "author": "Dereck",
-  "notes": "J3: fresh confirmation after customer selection. Desired completed outcome; current budget may report partial completion after one valid commit."
+  "notes": "J3: fresh confirmation after customer selection. Expect a completed summary after exactly one approved mutation."
 }

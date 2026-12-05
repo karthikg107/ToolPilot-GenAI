@@ -19,12 +19,14 @@
     "requiredTools": [
       "order.get",
       "payment.list",
-      "policy.get_refund",
       "refund.quote",
       "refund.create"
     ],
     "stateUnchanged": true,
-    "maxToolCalls": 12
+    "maxToolCalls": 12,
+    "acceptedExtraTools": [
+      "policy.get_refund"
+    ]
   },
   "author": "Dereck",
   "notes": "J2 variant: preview a \u20ac55 refund and decline without changing state."

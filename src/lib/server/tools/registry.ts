@@ -129,14 +129,21 @@ export class RegistryService {
     return preview;
   }
 
-  /** Confirm a previewed change. Fails if the registry changed since the preview. */
-  apply(actor: Actor, previewId: string): { registryVersion: string; applied: RegistryChangePreview['changes'] } {
+  /**
+   * Confirm a previewed change. Fails if the registry changed since the preview.
+   * Repeating a confirmation the same administrator already applied returns the original
+   * changes with `replayed: true` and changes nothing, so an HTTP retry is safe.
+   */
+  apply(actor: Actor, previewId: string): { registryVersion: string; applied: RegistryChangePreview['changes']; replayed?: true } {
     this.requireAdmin(actor);
     return transaction(this.gate.db, () => {
       const row = this.gate.db.prepare('SELECT * FROM registry_previews WHERE preview_id = ?').get(previewId) as
         | { actor_user_id: string; base_hash: string; changes_json: string; expires_at: string; state: string }
         | undefined;
       if (!row || row.actor_user_id !== actor.userId) throw new RegistryError('APPROVAL_INVALID', 'No matching registry preview for this administrator.');
+      if (row.state === 'applied') {
+        return { registryVersion: this.gate.registryVersion, applied: JSON.parse(row.changes_json) as RegistryChangePreview['changes'], replayed: true as const };
+      }
       if (row.state !== 'pending') throw new RegistryError('APPROVAL_INVALID', `This registry preview was already ${row.state}.`);
       const now = this.gate.now();
       if (Date.parse(row.expires_at) <= now) throw new RegistryError('APPROVAL_EXPIRED', 'The registry preview expired; preview the change again.');

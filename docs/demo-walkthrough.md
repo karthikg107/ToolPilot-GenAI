@@ -22,7 +22,7 @@ Use Node 22.17+, `npm install`, then `npm run dev`. Open the printed local URL. 
 1. Choose **Clarify a customer**.
 2. Verify both Alex records are distinguishable before any mutation.
 3. Cancel to leave all business state unchanged, or select a customer and continue.
-4. Explain the current agent limitation honestly: clarification plus a refund/final summary can exceed the eight-model-request cap. If a valid refund already committed, the result must say **Partially completed**, never pretend nothing happened.
+4. The clarified refund fits the eight-request cap after the redundant policy read was removed. If another task exhausts a budget after a valid commit, it must say **Partially completed**, never pretend nothing happened.
 
 ## Save, change availability, replay and compare (J6)
 

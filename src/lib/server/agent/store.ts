@@ -1,6 +1,7 @@
 import type { ActionPreview, Actor, RunConfig, TaskStatus, TraceEvent } from '../../shared/contracts';
 import type { BudgetLimits, BudgetUsage } from './budget';
 import type { ClarificationOption, ConversationMessage } from './model/types';
+import type { ReplayOrigin, StartCapture } from './replay';
 
 export type PendingAction =
   | { kind: 'clarification'; question: string; options?: ClarificationOption[] }
@@ -55,6 +56,12 @@ export interface TaskState {
   finishedAt?: string;
   updatedAt: string;
   traceSeq: number;
+  /** Business-state hash and tool configuration the run started from (replay support). */
+  start?: StartCapture;
+  /** Why the starting state could not be recorded, when replay support is on but capture failed. */
+  replayUnavailable?: string;
+  /** Set on a fresh replay: the run it replays and the sandbox that executes it. */
+  replay?: ReplayOrigin;
 }
 
 export class StaleTaskError extends Error {

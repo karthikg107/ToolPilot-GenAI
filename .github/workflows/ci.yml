@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Typecheck + all tests (agent, gate, API, persistence, scenario outcome review).
+      - run: npm run verify
+      # Pipeline check on all development scenarios with the keyless mock model.
+      # Never uses a paid provider: TOOLPILOT_MODEL_MODE is forced to mock.
+      - name: Mock evaluation (B0, B1, P)
+        env:
+          TOOLPILOT_MODEL_MODE: mock
+        run: npm run eval -- --systems B0,B1,P --reps 1

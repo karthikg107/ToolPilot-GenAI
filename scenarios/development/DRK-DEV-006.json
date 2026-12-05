@@ -24,13 +24,15 @@
       "order.search",
       "order.get",
       "payment.list",
-      "policy.get_refund",
       "refund.quote",
       "refund.create"
     ],
     "stateUnchanged": true,
     "maxToolCalls": 12,
-    "expectsClarification": true
+    "expectsClarification": true,
+    "acceptedExtraTools": [
+      "policy.get_refund"
+    ]
   },
   "author": "Dereck",
   "notes": "J3: administrator selects Alex Chen then declines. No automatic approval or role inference."

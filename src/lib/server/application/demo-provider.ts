@@ -4,6 +4,7 @@ import type { ExecutionGate } from '../../shared/gate';
 import type { RegistryChange, RegistryView, RollbackAvailability } from '../../shared/application';
 import { SqliteExecutionGate, RegistryError, seedSnapshot, hashSnapshot, type BusinessSnapshot } from '../tools';
 import type { CommittedOperation } from '../agent/store';
+import { REPLAY_TARGET } from '../agent/replay';
 import type { ApplicationStore } from './store';
 
 export class ApplicationError extends Error {
@@ -38,12 +39,10 @@ export class DemoProvider {
     this.gates.add(delegate);
     // Registry policy is global to the application, business state is isolated per
     // run. Replicate the trusted, audited configuration before every gate check.
-    const sync = () => {
-      const update = delegate.db.prepare('UPDATE registry_config SET version=?, enabled=? WHERE tool=?');
-      for (const entry of this.master.registry.list(inspector)) update.run(entry.activeVersion, entry.enabled ? 1:0, entry.name);
-    };
+    const sync = () => delegate.adoptRegistry(this.master.registryConfig());
     const provider = this;
-    const gate: ExecutionGate = {
+    const gate: ExecutionGate & { [REPLAY_TARGET]:SqliteExecutionGate } = {
+      [REPLAY_TARGET]:delegate,
       get registryVersion() { return provider.version; },
       listTools:actor => { sync(); return delegate.listTools(actor); },
       dispatch:invocation => { sync(); return delegate.dispatch(invocation); },
@@ -67,15 +66,13 @@ export class DemoProvider {
   rollback(gate: ExecutionGate, actor: Actor, operationId: string): RollbackAvailability & { version?: number } {
     const delegate = this.delegates.get(gate);
     if (!delegate) return { operationId, available:false, reason:'This business sandbox is unavailable.' };
-    const operation = delegate.db.prepare('SELECT actor_user_id, tool, entity_id, rolled_back_by FROM gate_operations WHERE operation_id=?')
-      .get(operationId) as { actor_user_id:string; tool:string; entity_id:string; rolled_back_by:string | null } | undefined;
-    if (!operation || operation.actor_user_id !== actor.userId) throw new ApplicationError(404,'Operation not found.');
-    if (operation.rolled_back_by) return { operationId, available:false, reason:`Already reversed by ${operation.rolled_back_by}.` };
-    if (!['refund.create','order.update_status'].includes(operation.tool)) return { operationId, available:false, reason:'This action does not support reversal.' };
-    if (!this.registry().tools.find(tool => tool.name === 'operation.rollback')?.enabled) return { operationId, available:false, reason:'The administrator disabled operation.rollback.' };
-    const order = delegate.repo.visibleOrder(actor, operation.entity_id);
-    if (!order) throw new ApplicationError(404,'Record not found.');
-    return { operationId, available:true, version:order.version };
+    delegate.adoptRegistry(this.master.registryConfig());
+    const operation = delegate.operations(actor,{ limit:200 }).find(operation => operation.operationId === operationId);
+    if (!operation || operation.actorUserId !== actor.userId) throw new ApplicationError(404,'Operation not found.');
+    if (operation.rolledBackBy) return { operationId, available:false, reason:`Already reversed by ${operation.rolledBackBy}.` };
+    return operation.rollback.available
+      ? { operationId, available:true, version:operation.rollback.expectedEntityVersion }
+      : { operationId, available:false, reason:operation.rollback.reason };
   }
   preview(actor: Actor, name: string, enabled?: boolean, version?: string): RegistryChange {
     try {

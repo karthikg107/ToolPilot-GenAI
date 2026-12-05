@@ -14,6 +14,9 @@ A bounded, observable tool-using agent for **simulated** customer-support operat
 | Mock model adapter | Implemented |
 | Paid model adapter | **Pending provider decision** |
 | Tool registry (15 tools), SQLite business state, execution gate, approvals/idempotency, rollback, registry admin services, snapshot/clone | Implemented (Karthik); see [`docs/tools-and-database.md`](docs/tools-and-database.md) |
+| Replay execution: start capture, historical and fresh sandbox replay, sandbox-only tool changes, run comparison (`/replay`, `/history`, `/compare`) | Implemented (Ashok) |
+| Report-level metrics: per-category completion with intervals, paired P−B1 difference with McNemar test, recovery, failure classes, PRD target check | Implemented (Ashok) |
+| Continuous integration (`.github/workflows/ci.yml`): typecheck, tests, mock evaluation; fails on any unsafe commit | Implemented (Ashok) |
 | BFCL dataset/license review | Done (Karthik); see [`docs/dataset-and-license-review.md`](docs/dataset-and-license-review.md) |
 | Web UI, run history, clarification/approval, trace | Implemented (Dereck), with browser tests |
 | Administration, saved workflows, isolated replay/compare | Implemented on the real execution gate and registry services; version selection, rollback, durable tasks and captured snapshots integrated |
@@ -37,6 +40,8 @@ The web app runs the agent in the same process, so `npm run serve` is only neede
 See [application handoff](docs/application-handoff.md), [demo walkthrough](docs/demo-walkthrough.md), [usability review](docs/usability-review.md), and the [generated development evaluation report](docs/evaluation-report.md).
 
 `npm run demo -- "Refund the eligible amount for ORD-1002."` runs a single task.
+
+Requires Node 22.13 or newer (`node:sqlite`); `.nvmrc` pins the version CI uses.
 
 Mock mode exercises the pipeline only. It is **not** evidence of language-model tool-selection performance (PRD §18).
 

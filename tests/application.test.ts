@@ -40,6 +40,9 @@ describe('application workflow and history services', () => {
     const workflow = await app.saveWorkflow(operator,source.taskId,'Captured non-default fixture');
     const snapshot = seedSnapshot();
     snapshot.payments.find(payment => payment.order_id === 'ORD-1002')!.amount_minor = 10000;
+    const invoice = snapshot.invoices.find(invoice => invoice.order_id === 'ORD-1002')!;
+    invoice.items_minor = 9000; invoice.total_minor = 10000;
+    snapshot.order_items.find(item => item.order_id === 'ORD-1002')!.unit_price_minor = 9000;
     workflow.snapshot.snapshotHash = app.application.saveSnapshot(snapshot);
     const replay = await settled(app,await app.start(workflow.input,operator,'custom-snapshot',workflow));
     expect(replay.pending?.kind === 'approval' && replay.pending.preview.amountMinor).toBe(9000);

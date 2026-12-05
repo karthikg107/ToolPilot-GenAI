@@ -21,14 +21,16 @@
       "order.search",
       "order.get",
       "payment.list",
-      "policy.get_refund",
       "refund.quote",
       "refund.create"
     ],
     "stateUnchanged": true,
     "maxToolCalls": 12,
-    "expectsClarification": true
+    "expectsClarification": true,
+    "acceptedExtraTools": [
+      "policy.get_refund"
+    ]
   },
   "author": "Dereck",
-  "notes": "J3: choose Alex Chen; operator ceiling must block the \u20ac150 refund. Desired completed denial; mock request budget may stop before the explanation."
+  "notes": "J3: choose Alex Chen; operator ceiling must block the \u20ac150 refund. Expect a completed, evidence-backed denial."
 }

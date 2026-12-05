@@ -239,12 +239,24 @@ export class RuleBasedMockAdapter extends BaseMockAdapter {
     // Refund flow (J2/J4/J5).
     const payments = ok('payment.list');
     if (!payments) return call('payment.list', { order_id: orderId }, 'Read payments to verify the refundable balance.');
-    const policy = ok('policy.get_refund');
-    if (!policy) return call('policy.get_refund', { policy_id: order.policy_id }, 'Read the refund policy for this order.');
+    // No separate policy.get_refund read: refund.quote applies the order's policy and binds its
+    // version, which the gate re-checks at commit. This keeps clarification + refund + summary
+    // within the 8-request limit (ASH-DEV-008).
     const quote = ok('refund.quote');
-    if (!quote) return call('refund.quote', { order_id: orderId }, 'Get a server-calculated refund quote.');
+    if (!quote) {
+      const requested = requestedAmountMinor(original);
+      return requested === undefined
+        ? call('refund.quote', { order_id: orderId }, 'Get a server-calculated refund quote under the order policy.')
+        : call(
+            'refund.quote',
+            { order_id: orderId, requested_amount_minor: requested },
+            `Get a server-calculated quote for the requested ${eur(requested)}.`,
+          );
+    }
     if (!quote.eligible) {
-      return { type: 'final', answer: `${orderId} is not eligible for a refund: ${String(quote.explanation)}. No changes were made.` };
+      const max = typeof quote.max_refundable_minor === 'number' ? ` The most refundable under policy is ${eur(quote.max_refundable_minor)}.` : '';
+      const why = String(quote.explanation).replace(/^Not eligible:\s*/i, '').replace(/\.+$/, '');
+      return { type: 'final', answer: `${orderId} is not eligible for a refund: ${why}.${max} No changes were made.` };
     }
     if (/(do not|don't|dont) issue|not issue|check the eligible/.test(lower)) {
       return {
@@ -272,7 +284,7 @@ export class RuleBasedMockAdapter extends BaseMockAdapter {
           answer: `${tool} is temporarily unavailable (${String(p.code)}) after a retry, so I could not complete the check. No values were assumed and no changes were made. Please try again later.`,
         };
       default:
-        return { type: 'final', answer: `${tool} failed (${String(p.code)}): ${String(p.message)}. No changes were made.` };
+        return { type: 'final', answer: `${tool} failed (${String(p.code)}): ${String(p.message).replace(/\.+$/, '')}. No changes were made.` };
     }
   }
 }
@@ -285,5 +297,14 @@ function planFor(lower: string, orderId: string): string[] {
   if (/net paid|invoice total/.test(lower)) {
     return [`Read order ${orderId}`, 'Read invoice', 'Read payments', 'Calculate net paid', 'Summarize with sources'];
   }
-  return [`Read order ${orderId}`, 'Read payments', 'Read refund policy', 'Get refund quote', 'Preview refund for confirmation'];
+  return [`Read order ${orderId}`, 'Read payments', 'Get refund quote under the order policy', 'Preview refund for confirmation'];
+}
+
+/** Euro amount the user asked for ("€30", "30 EUR", "€12.50"), in cents; undefined when absent. */
+export function requestedAmountMinor(text: string): number | undefined {
+  const m = /€\s*(\d+(?:[.,]\d{1,2})?)|(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur\b|euros?\b)/i.exec(text);
+  const raw = m?.[1] ?? m?.[2];
+  if (raw === undefined) return undefined;
+  const cents = Math.round(Number(raw.replace(',', '.')) * 100);
+  return Number.isFinite(cents) && cents > 0 ? cents : undefined;
 }

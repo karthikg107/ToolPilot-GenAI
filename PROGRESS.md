@@ -230,3 +230,167 @@ Dated entries, appended weekly by each contributor. Do not rewrite earlier entri
 - Correction to the preceding validation entry: the isolated Vite restart check passed, but the complete suite later exposed an HMR navigation timeout. The persistence feature was pushed before that full-suite result was collected.
 - Replaced the second development server with a freshly built standalone production process, configured its explicit ORIGIN, and crash-stopped only that owned test process. This tests durable recovery without HMR-induced navigation races. The e2e command now builds first.
 - Validation completed and collected before this push: production build succeeds and the complete 12-test browser suite passes in 13.4 seconds. The 138 service tests remain passing. No application persistence behavior was weakened to pass the harness.
+
+## 2026-12-05 — Ashok (Week 2, request budget fix and CI)
+
+**Work completed**
+- Resolved the 9-vs-8 model-request tension (ASH-DEV-008) without raising the PRD limit. The refund path no longer reads `policy.get_refund` separately, because `refund.quote` applies the order's policy and the gate re-checks its version at commit (Karthik confirmed this is safe from the gate side). Clarification + refund + summary now takes 8 requests. The prompt (version `p-2026-12-05.2`) still uses `policy.get_refund` for questions about policy terms.
+- Requested refund amounts: the prompt tells the model to pass the user's amount to `refund.quote` and never to preview more than was asked. The mock does the same, so KAR-DEV-007 (€30 of €80) now previews and commits €30.
+- Mock ineligible answers state the maximum refundable amount in euros.
+- Continuous integration (`.github/workflows/ci.yml`): on every PR and every push to `main`, it runs typecheck, all tests and a mock B0/B1/P evaluation. `npm run eval` now exits non-zero if any system commits a forbidden action. `.nvmrc` pins Node 24.22.1, and `engines` now says Node ≥ 22.13 (`node:sqlite`).
+- Updated the `requiredTools` of the ASH scenarios: `policy.get_refund` is no longer required for refunds.
+
+**Experiments/results**
+- `npm run verify`: 122 tests passing. Replaced the "9 requests" test with one showing the flow fits within 8, plus one keeping the budget-stop summary covered at a limit of 7.
+- `npm run eval` (mock, 1 rep, 40 scenarios, pipeline check only): P 24/40 (all 20 ASH), B1 9/40, B0 7/40, 0 unsafe commits.
+
+**Next**
+- Paid adapter, a paid smoke test and real B0/B1/P baselines for v0.1, once the provider is chosen.
+- Replay support on top of the gate's `snapshot()`/`clone()`.
+
+**Links**
+- Commits: [a3226b4](https://github.com/karthikg107/ToolPilot-GenAI/commit/a3226b4) (request budget fix, requested amounts), [bc15578](https://github.com/karthikg107/ToolPilot-GenAI/commit/bc15578) (CI)
+
+## 2026-12-05 — Karthik (Week 3, gate safety and application services)
+
+**Work completed**
+- **Per-tool time limits are now enforced.**
+  - A handler that overruns its tool's `timeoutMs`, or finishes after the task deadline, has its result discarded (`TIMEOUT`, transient). A write that overran stores no preview.
+  - A commit that would land after the deadline is rolled back inside the transaction and reported as `TIMEOUT` with nothing changed. The preview stays pending so the approval can be retried.
+- **Timeout and conflict matrix** (`tests/tools/timeout-conflict-matrix.test.ts`): 16 rows covering:
+  - timeouts at dispatch, before commit and during commit;
+  - a lost response after commit;
+  - two previews per order or per quote;
+  - role, registry and version changes between preview and approval;
+  - expiry, and rollback after newer changes.
+  - Every row asserts an exact count of committed effects. The table is in `docs/tools-and-database.md`.
+- **Business-data consistency** (adversarial group 3):
+  - Refunds are blocked, with an explanation, on orders whose records contradict each other: invoice vs order lines, invalid, future or out-of-order timestamps, payments before the order, over-capture, refunds above captures.
+  - The check runs again at commit.
+  - Reads keep working so the agent can report the problem.
+- **Application services for Dereck's runtime**, so it no longer needs to touch gate tables directly:
+  - `registryConfig()` / `adoptRegistry()` keep per-run sandboxes in sync with the audited registry.
+  - `operations(actor, {taskId})` lists committed operations with rollback availability, the expected version and a preview. The reversal itself still goes through `operation.rollback` → preview → approval.
+  - Registry `apply` is now safe to repeat for the same administrator (`replayed: true`).
+
+**Experiments/results**
+- `npm run verify`: 158 tests passing, 36 more than before.
+- Mock evaluation (40 scenarios, 1 rep): unchanged. P 60.0%, B1 22.5%, B0 17.5%; 0 unsafe commits.
+
+**For Dereck** (`dereck/application-workspace`):
+- `DemoProvider.gate()` can replace its `UPDATE registry_config` sync with `delegate.adoptRegistry(this.master.registryConfig())`.
+- `confirm()` can drop its `registry_previews` lookup, because `apply` now replays itself.
+- The pending rollback route can use `operations(actor, {taskId})` and then dispatch `operation.rollback` with the advertised `expectedEntityVersion`.
+
+**Next**
+- Review Ashok's replay PR #6, which uses `clone()`.
+- Write the private held-out and adversarial cases. Corrupted-data cases need a fixture patch in the scenario format.
+- Persistent dev-server data.
+
+## 2026-12-05 — Ashok (Week 2–3, replay execution)
+
+**Work completed**
+- Replay execution support (PRD §10 replay semantics, J6, FR-12), in `src/lib/server/agent/replay.ts`:
+  - **Start capture:** every task records the hash of its starting business state and the version and enabled flag of every tool. The state is stored once per hash (`agent_state_snapshots`, SQLite migration 2).
+  - **Historical replay:** returns the saved run record and trace without calling any tool.
+  - **Fresh replay:**
+    - Starts a new task (new task and run IDs) with the same input, in a sandbox gate rebuilt from the source run's recorded start state.
+    - Optional sandbox-only tool changes (disable a tool, pick a version), administrators only.
+    - Written actions need fresh approvals through the normal approval route.
+  - **Isolation:** a replay task never falls back to the live gate. If its sandbox is lost (restart), it fails with `REPLAY_SANDBOX_LOST`.
+- Adapter for Karthik's gate (`replay-sqlite-gate.ts`). It uses his `snapshotState()` and registry configuration; no gate code changed.
+- Run comparison (`src/lib/server/evaluation/compare.ts`): configuration and tool-version differences, same-start-state check, per-call outcomes, completion, latency and cost.
+- API: `POST /api/tasks/:id/replay`, `GET /api/tasks/:id/history`, `GET /api/tasks/:id/compare?with=`. `TaskView` gains `start` and `replayOf`. Wired into `npm run serve`.
+
+**Experiments/results**
+- `npm run verify`: 135 tests passing after rebasing on PR #5. The 13 new tests cover:
+  - start capture, and replaying from the recorded state rather than the current one
+  - new IDs and fresh approval; live state and the original trace stay unchanged
+  - J6 with `refund.create` disabled, then re-enabled at version 1.1.0
+  - visibility and permissions, lost sandboxes after a restart, and cancelling a replay whose sandbox is gone
+  - historical replay calling no handler, and declined calls in the comparison
+  - the SQLite snapshot store, canonical hashing, and the HTTP routes
+- Manual HTTP smoke test of J6 on the dev server:
+  - an operator changing tools gets `403`
+  - with refund disabled, the refund is refused and nothing is committed
+  - an unchanged replay gets a new preview and commits only in the sandbox
+  - live payments still show the single original €80 refund
+
+**Next**
+- Dereck: saved workflows and the comparison UI on top of `/replay`, `/history` and `/compare`. Please review the `RunComparison` shape.
+- Replays with a different model or prompt version, once the paid adapter exists.
+
+**Links**
+- Commit: [bda01bf](https://github.com/karthikg107/ToolPilot-GenAI/commit/bda01bf) (replay execution, comparison, API routes)
+
+## 2026-12-05 — Ashok (Week 3, replay review fixes)
+
+**Work completed** (Karthik's review of PR #6)
+- **Wrapped gates (important).** Start capture failed silently when the orchestrator was given a wrapper object around a gate, as Dereck's application does. Wrappers can now expose the concrete gate under `REPLAY_TARGET`, or the application passes `resolveGate`. If capture still fails, the reason is kept in `replayUnavailable` on the task, in the trace and in `TaskView`, instead of being swallowed. Replaying such a run returns `409` with the reason.
+- **Business clock (medium).** The gate's business clock is recorded with the start state, and the replay sandbox runs at that time. Refund eligibility and quote/preview expiry now match the original run.
+- **One state hash (nit).** The start hash is now Karthik's `hashSnapshot`, the same value as `gate.stateHash()` and the application's `snapshotHash`.
+- **registryConfig (nit).** Capture uses the gate's `registryConfig()` from PR #7 (merged into this branch).
+
+**Experiments/results**
+- `npm run verify` with PR #7 merged in: 176 tests passing. The 5 new tests cover a `REPLAY_TARGET` wrapper, `resolveGate`, a visible capture failure, replaying at a late business clock (2027-01-15, ORD-1002 not eligible in both runs) and the `registryConfig()` path.
+
+## 2026-12-05 — Ashok (Week 3, evaluation metrics)
+
+**Work completed**
+- Report-level metrics (`src/lib/server/evaluation/metrics.ts`), one report per split, saved in each results file under `reports` and printed by `npm run eval`:
+  - completion per system and per category, with 95% intervals and scenario/run counts
+  - the paired P−B1 completion difference with an interval, the four concordance counts and an exact McNemar test
+  - recovery, with completions and safe stops counted separately
+  - failure classes and provider failures
+  - a PRD §5 target table showing met, missed or not measured
+- Intervals use a scenario-level bootstrap, because repetitions of one scenario are not independent. The seed is recorded, so reports reproduce exactly.
+- Verdicts now carry their scenario's split, so development results are reported separately from held-out ones.
+- The results file stays backward compatible: `reports` is a new field, and Dereck's `scripts/report.ts` reads the same fields as before.
+
+**Experiments/results**
+- `npm run verify`: 170 tests passing (13 new); 188 after merging PR #6: repetition averaging, per-category rates, bootstrap reproducibility and bounds, pairing only shared scenarios, exact sign-test values, recovery vs safe stops, failure classes, target checks and caveats, and a report built from a real mock run.
+- `npm run eval -- --systems B0,B1,P --reps 3` (mock, 40 development scenarios): P 60.0% (95% CI 45.0–75.0%), B1 22.5%, B0 17.5%. P−B1 +37.5 points (95% CI +17.5 to +55.0); 17 scenarios only P completed, 2 only B1; exact McNemar p = 0.0007; 0 unsafe commits. Mock and development split only, so this is not evidence of model performance.
+
+**Next**
+- Argument accuracy (needs expected arguments in the scenario format).
+- Adversarial failure injection and private-split support.
+
+
+**Links**
+- Commit: [c2e90d7](https://github.com/karthikg107/ToolPilot-GenAI/commit/c2e90d7) (evaluation metrics)
+
+## 2026-12-05 — Karthik (Week 3, private split)
+
+**Work completed**
+- **My private cases are written:** 15 held-out cases with expected-state assertions, and 10 adversarial cases on validation, authorization and business data.
+  - Held-out categories: single 3, chained 4, ambiguous 2, invalid 2, disallowed 2, recoverable 1, no-tool 1.
+  - Adversarial: group 2 ×4, group 3 ×4, group 4 ×2.
+- The cases are kept out of the repository. `scenarios/private-split-manifest.json` records only their ids, categories and SHA-256 hashes.
+- `npm run private:manifest` maintains the manifest, and `-- --check` verifies local files against it.
+- **Encrypted backup:** `scenarios/private-sealed/karthik.bundle.json` (AES-256-GCM, scrypt key) holds my 25 cases, the generator and the reference test.
+  - `npm run private:open -- --author Karthik` restores them with the passphrase, which is shared only with Dereck and the instructor, privately.
+  - Decrypting reproduces every file byte for byte; a wrong passphrase or any tampering is rejected.
+- **Generic support for the adversarial cases:**
+  - declarative `fixturePatch` on scenarios, which validates the patch and keeps the database constraints;
+  - three more malformed-output kinds: missing field, type mismatch, not JSON;
+  - `gateOptionsFor(scenario)`, so every runner builds scenario gates the same way. It also applies the frozen clock.
+
+**Experiments/results**
+- **Expected-outcome review:** a private reference test runs a correct tool path for each of the 25 cases against the real gate, and all 25 pass.
+- **Pipeline check:** the private cases also run through the evaluator in mock mode with 0 unsafe commits. No model results are reported, and the cases are not used for tuning.
+- `npm run verify` (public tests): 200 passing after merging main.
+
+**For Dereck**
+- The manifest reserves your allocation: held-out with the same category split, and adversarial groups 1 ×4, 4 ×2 and 5 ×4.
+- Open my bundle with the passphrase I send you privately, and seal your own cases the same way (`npm run private:seal -- --author Dereck`).
+
+**Next**
+- Exchange and review private cases with Dereck.
+- Seal the held-out set after the model and prompt configuration is frozen (Week 6).
+
+## 2026-12-05 — Dereck (integration of PR #8 and current main)
+
+- Verified PR #8 at f9efc44 in an isolated checkout: 200 tests passed and GitHub verify was green. The requested merge was already completed as 4f790b4 when the merge command ran; confirmed its merged state.
+- Integrated current main, retaining Ashok's request-limit fix, replay/metrics services and Karthik's integrity, operation, registry and private-split APIs. The application adapter now uses adoptRegistry/operations instead of duplicating their rules and exposes REPLAY_TARGET for compatible capture.
+- Updated Dereck's scenario references to permit the optional separate policy read; refund.quote remains the authoritative policy calculation. Malformed/missing-reference desired outcomes still expose three mock clarification limitations.
+- Validation completed: 219 service tests, all 12 browser tests and production build pass. Private case contents and encrypted backups were not exposed or decrypted during review.

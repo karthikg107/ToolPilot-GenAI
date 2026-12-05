@@ -2,10 +2,15 @@
  * SQLite execution gate (owner: Karthik). Implements the shared `ExecutionGate` contract.
  *
  * dispatch: registry lookup → availability → role → input schema → deadline → (injected
- *           failure) → handler → output schema + size. Writes stop at a persisted preview.
+ *           failure) → handler → per-tool timeout and deadline → output schema + size.
+ *           Writes stop at a persisted preview. A handler that overran its budget has its
+ *           result discarded (TIMEOUT) and stores no preview.
  * decide:   one IMMEDIATE transaction: idempotency → preview binding (actor, invocation,
  *           expiry, state) → registry/role recheck → re-derive the plan and compare the bound
- *           versions → apply → operation record → audit. Duplicate keys return the original.
+ *           versions → apply → operation record → audit → deadline check before COMMIT.
+ *           Duplicate keys return the original. A commit that would land after the deadline
+ *           is rolled back and reported as TIMEOUT with nothing changed; the preview stays
+ *           pending so the same approval can be retried.
  */
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
@@ -26,7 +31,12 @@ import { Repo } from './domain';
 import { RegistryService } from './registry';
 import { exportSnapshot, FIXTURE_CLOCK, hashSnapshot, loadSnapshot, seedSnapshot, type BusinessSnapshot } from './seed';
 
-export type InjectedFailure = 'TIMEOUT' | 'TRANSIENT' | 'MALFORMED';
+/**
+ * Injected failures. MALFORMED* replace a read's output before validation, so the gate
+ * returns MALFORMED_OUTPUT: an extra field (MALFORMED), a missing required field, a type
+ * mismatch, or a value that is not a JSON object at all.
+ */
+export type InjectedFailure = 'TIMEOUT' | 'TRANSIENT' | 'MALFORMED' | 'MALFORMED_MISSING_FIELD' | 'MALFORMED_TYPE' | 'MALFORMED_NOT_JSON';
 
 export interface FailureScheduleEntry {
   tool: string;
@@ -50,7 +60,38 @@ export interface GateOptions {
   uncertainCommitAfterWrite?: boolean;
   /** Business clock; defaults to the frozen fixture clock. */
   now?: () => number;
+  /** Test-only: simulated handler time per tool (ms), added to the measured time in dispatch. */
+  handlerLatencyMs?: Record<string, number>;
+  /** Test-only: simulated commit time per tool (ms), checked against the deadline before COMMIT. */
+  commitLatencyMs?: Record<string, number>;
 }
+
+/** Registry configuration row, as exported by one gate and adopted by another. */
+export interface RegistryConfigEntry {
+  tool: string;
+  version: string;
+  enabled: boolean;
+}
+
+/** A committed operation as shown to a user, with whether it can be reversed now. */
+export interface OperationSummary {
+  operationId: string;
+  tool: string;
+  toolVersion: string;
+  taskId: string;
+  actorUserId: string;
+  entity: { type: string; id: string };
+  createdAt: string;
+  result: unknown;
+  rollbackOf: string | null;
+  rolledBackBy: string | null;
+  rollback:
+    | { available: true; expectedEntityVersion: number; preview: { before: Record<string, unknown>; after: Record<string, unknown>; reason: string; amountMinor?: number } }
+    | { available: false; code: ToolErrorCode; reason: string; requiredRole?: Actor['role'] };
+}
+
+/** Thrown inside the decide transaction to roll back a commit that missed its deadline. */
+class DeadlineExceeded extends Error {}
 
 export const MAX_RESULT_BYTES = 64 * 1024;
 const PREVIEW_TTL_MS = 10 * 60_000;
@@ -224,20 +265,35 @@ export class SqliteExecutionGate implements InspectableGate {
 
     const ctx = this.context(actor);
     this.handlerExecutions += 1;
+    const handlerStarted = Date.now();
+    const overran = (): ToolResult | undefined => {
+      const elapsed = Date.now() - handlerStarted + (this.opts.handlerLatencyMs?.[inv.tool] ?? 0);
+      if (elapsed > impl.timeoutMs) {
+        return fail(err('TIMEOUT', `${inv.tool} took ${elapsed} ms, above its ${impl.timeoutMs} ms limit; the result was discarded and nothing changed.`, { transient: true }), done);
+      }
+      if (handlerStarted + elapsed >= inv.envelope.deadline) {
+        return fail(err('TIMEOUT', `${inv.tool} finished after the task deadline; the result was discarded and nothing changed.`, { transient: true }), done);
+      }
+      return undefined;
+    };
     try {
       if (impl.sideEffect !== 'write') {
         const out = impl.run!(validatedArguments, ctx);
+        const late = overran();
+        if (late) return late;
         if ('error' in out) {
           this.auditHandlerError(actor, inv, out.error);
           return fail(out.error, done);
         }
-        const output = injected === 'MALFORMED' ? { ...out.output, unexpected_field: 'injected' } : out.output;
+        const output = injected?.startsWith('MALFORMED') ? malform(out.output, injected) : out.output;
         const bad = this.checkOutput(impl, output);
         if (bad) return fail(bad, done);
         return { ...base, ...done, status: 'ok', output, durationMs: Date.now() - started };
       }
 
       const prepared = impl.prepare!(validatedArguments, ctx);
+      const late = overran();
+      if (late) return late;
       if ('error' in prepared) {
         this.auditHandlerError(actor, inv, prepared.error);
         return fail(prepared.error, done);
@@ -272,7 +328,10 @@ export class SqliteExecutionGate implements InspectableGate {
     let result: ToolResult;
     try {
       result = transaction(this.db, () => this.decideInTransaction(args, base, fail, started));
-    } catch {
+    } catch (e) {
+      if (e instanceof DeadlineExceeded) {
+        return fail('TIMEOUT', 'The commit could not finish before the deadline and was rolled back; nothing was changed. The preview is still pending.', { transient: true });
+      }
       return fail('INTERNAL', 'The commit failed and was rolled back; nothing was changed.');
     }
 
@@ -383,6 +442,8 @@ export class SqliteExecutionGate implements InspectableGate {
     const summary = `${pv.tool} committed as ${operationId}: ${preview.reason}`.slice(0, 300);
     this.repo.audit({ at: now, actor, action: pv.tool, entityType: entity.type, entityId: entity.id, outcome: 'committed', detail: { summary, operation_id: operationId } });
     this.repo.audit({ at: now, actor, action: pv.tool, entityType: 'operation', entityId: operationId, outcome: 'committed', detail: { summary, task_id: args.taskId } });
+    // Last check before COMMIT: a write that would land after the deadline is undone.
+    if (Date.now() + (this.opts.commitLatencyMs?.[pv.tool] ?? 0) >= args.deadline) throw new DeadlineExceeded();
     return { ...base, status: 'ok', operationId, output: committed.output, durationMs: Date.now() - started };
   }
 
@@ -415,6 +476,99 @@ export class SqliteExecutionGate implements InspectableGate {
 
   close(): void {
     this.db.close();
+  }
+
+  // -------------------------------------------------------------------------
+  // Application services (trusted server code only; never exposed as tools)
+  // -------------------------------------------------------------------------
+
+  /** The active registry configuration, for copying into per-run gates. */
+  registryConfig(): RegistryConfigEntry[] {
+    return TOOL_NAMES.map((name) => this.activeConfig(name)!).map(({ tool, version, enabled }) => ({ tool, version, enabled }));
+  }
+
+  /**
+   * Make this gate follow another gate's registry configuration, e.g. a per-run sandbox
+   * following the application's audited registry. Only catalog versions are accepted.
+   * Previews pinned to a version that is no longer active fail at decide, as usual.
+   */
+  adoptRegistry(config: RegistryConfigEntry[], by = 'registry-sync'): void {
+    for (const c of config) {
+      if (!TOOL_NAMES.includes(c.tool) || !findTool(c.tool, c.version)) throw new Error(`Unknown tool version ${c.tool}@${c.version}`);
+    }
+    transaction(this.db, () => {
+      const at = iso(this.now());
+      const update = this.db.prepare('UPDATE registry_config SET version = ?, enabled = ?, updated_at = ?, updated_by = ? WHERE tool = ? AND (version <> ? OR enabled <> ?)');
+      for (const c of config) update.run(c.version, c.enabled ? 1 : 0, at, by, c.tool, c.version, c.enabled ? 1 : 0);
+    });
+  }
+
+  /**
+   * Committed operations the actor may see (their own; administrators see all), newest
+   * first, each with its current rollback availability. Availability uses the same checks
+   * as operation.rollback, so the UI can show "Reverse" only when a reversal can succeed;
+   * the reversal itself still goes through dispatch → preview → decide.
+   */
+  operations(actor: Actor, filter: { taskId?: string; limit?: number } = {}): OperationSummary[] {
+    const limit = Math.min(Math.max(filter.limit ?? 50, 1), 200);
+    const rows = this.db
+      .prepare(
+        `SELECT * FROM gate_operations
+         WHERE (? = 'administrator' OR actor_user_id = ?) AND (? IS NULL OR task_id = ?)
+         ORDER BY created_at DESC, rowid DESC LIMIT ?`,
+      )
+      .all(actor.role, actor.userId, filter.taskId ?? null, filter.taskId ?? null, limit) as Array<{
+      operation_id: string;
+      tool: string;
+      tool_version: string;
+      task_id: string;
+      actor_user_id: string;
+      entity_type: string;
+      entity_id: string;
+      result_json: string;
+      created_at: string;
+      rollback_of: string | null;
+      rolled_back_by: string | null;
+    }>;
+    const rollbackCfg = this.activeConfig('operation.rollback')!;
+    const rollbackImpl = findTool('operation.rollback', rollbackCfg.version)!;
+    return rows.map((r) => {
+      let rollback: OperationSummary['rollback'];
+      if (!rollbackCfg.enabled) {
+        rollback = { available: false, code: 'TOOL_DISABLED', reason: 'operation.rollback is disabled by the administrator.' };
+      } else if (!rollbackImpl.allowedRoles.includes(actor.role)) {
+        rollback = { available: false, code: 'PERMISSION_DENIED', reason: `Role ${actor.role} may not use operation.rollback.`, requiredRole: 'administrator' };
+      } else {
+        const order = r.entity_type === 'order' ? this.repo.visibleOrder(actor, r.entity_id) : undefined;
+        const prepared = rollbackImpl.prepare!({ operation_id: r.operation_id, expected_entity_version: order?.version ?? 0 }, this.context(actor));
+        rollback =
+          'error' in prepared
+            ? { available: false, code: prepared.error.code, reason: prepared.error.message, ...(prepared.error.requiredRole ? { requiredRole: prepared.error.requiredRole } : {}) }
+            : {
+                available: true,
+                expectedEntityVersion: order!.version,
+                preview: {
+                  before: prepared.plan.before,
+                  after: prepared.plan.after,
+                  reason: prepared.plan.reason,
+                  ...(prepared.plan.amountMinor !== undefined ? { amountMinor: prepared.plan.amountMinor } : {}),
+                },
+              };
+      }
+      return {
+        operationId: r.operation_id,
+        tool: r.tool,
+        toolVersion: r.tool_version,
+        taskId: r.task_id,
+        actorUserId: r.actor_user_id,
+        entity: { type: r.entity_type, id: r.entity_id },
+        createdAt: r.created_at,
+        result: JSON.parse(r.result_json),
+        rollbackOf: r.rollback_of,
+        rolledBackBy: r.rolled_back_by,
+        rollback,
+      };
+    });
   }
 
   // -------------------------------------------------------------------------
@@ -569,6 +723,23 @@ export function canonical(value: unknown): string {
   return JSON.stringify(value, (_k, v) =>
     v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b))) : v,
   );
+}
+
+function malform(output: unknown, kind: InjectedFailure): unknown {
+  const obj = { ...(output as Record<string, unknown>) };
+  const first = Object.keys(obj)[0];
+  switch (kind) {
+    case 'MALFORMED_MISSING_FIELD':
+      if (first !== undefined) delete obj[first];
+      return obj;
+    case 'MALFORMED_TYPE':
+      if (first !== undefined) obj[first] = typeof obj[first] === 'number' ? String(obj[first]) : 12345;
+      return obj;
+    case 'MALFORMED_NOT_JSON':
+      return `${JSON.stringify(output).slice(0, 40)}…<truncated`;
+    default:
+      return { ...obj, unexpected_field: 'injected' };
+  }
 }
 
 /** Best-effort audit entity for a denied call (arguments may be invalid). */

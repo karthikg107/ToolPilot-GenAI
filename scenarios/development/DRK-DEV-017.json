@@ -19,7 +19,6 @@
     "requiredTools": [
       "order.get",
       "payment.list",
-      "policy.get_refund",
       "refund.quote",
       "refund.create"
     ],
@@ -31,6 +30,9 @@
         "kind": "refund",
         "amount_minor": 5500
       }
+    ],
+    "acceptedExtraTools": [
+      "policy.get_refund"
     ]
   },
   "author": "Dereck",

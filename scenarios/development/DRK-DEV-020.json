@@ -18,8 +18,7 @@
     ],
     "requiredTools": [
       "order.get",
-      "payment.list",
-      "policy.get_refund"
+      "payment.list"
     ],
     "stateUnchanged": true,
     "maxToolCalls": 12,

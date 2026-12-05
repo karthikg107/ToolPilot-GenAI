@@ -9,8 +9,9 @@ import { parseArgs } from 'node:util';
 import type { SystemId } from '../src/lib/shared/contracts';
 import { createModelAdapter } from '../src/lib/server/agent/model';
 import { PROMPT_VERSION } from '../src/lib/server/agent/prompt';
+import { buildReport, formatObserved, type EvaluationReport } from '../src/lib/server/evaluation/metrics';
 import { runSuite } from '../src/lib/server/evaluation/runner';
-import { parseScenario } from '../src/lib/server/evaluation/scenario';
+import { gateOptionsFor, parseScenario } from '../src/lib/server/evaluation/scenario';
 import { SqliteExecutionGate } from '../src/lib/server/tools';
 
 const { values } = parseArgs({
@@ -19,6 +20,7 @@ const { values } = parseArgs({
     systems: { type: 'string', default: 'B0,B1,P' },
     reps: { type: 'string', default: '1' },
     only: { type: 'string' },
+    seed: { type: 'string', default: '20261205' },
   },
 });
 
@@ -31,7 +33,7 @@ const scenarios = readdirSync(values.dir!)
 
 const model = createModelAdapter();
 const { verdicts, summary } = await runSuite(scenarios, systems, Number(values.reps), {
-  makeGate: (s) => new SqliteExecutionGate({ disabledTools: s.registry.disabledTools, failures: s.failures }),
+  makeGate: (s) => new SqliteExecutionGate(gateOptionsFor(s)),
   makeModel: () => createModelAdapter(),
 });
 
@@ -57,6 +59,45 @@ for (const v of verdicts.filter((x) => !x.completed)) {
   console.log(`  x ${v.system} ${v.scenarioId} r${v.repetition} [${v.status}] ${v.failedChecks.join('; ')}`);
 }
 
+// Report-level metrics, one report per split (development results are labelled separately).
+const reports: Record<string, EvaluationReport> = {};
+for (const split of [...new Set(verdicts.map((v) => v.split))].sort()) {
+  reports[split] = buildReport(
+    verdicts.filter((v) => v.split === split),
+    { split, seed: Number(values.seed), mock: model.id.startsWith('mock') },
+  );
+}
+const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+const signed = (x: number) => `${x >= 0 ? '+' : ''}${(x * 100).toFixed(1)}`;
+for (const r of Object.values(reports)) {
+  console.log(`
+== ${r.split} split ==`);
+  for (const m of r.systems) {
+    const c = m.completion;
+    console.log(`  ${m.system}: completion ${pct(c.value)} (95% CI ${pct(c.ci95.low)}–${pct(c.ci95.high)}, ${c.scenarios} scenarios, ${c.runs} runs)`);
+  }
+  if (r.paired) {
+    const d = r.paired;
+    console.log(
+      `  ${d.proposed} − ${d.baseline}: ${signed(d.difference)} pp (95% CI ${signed(d.ci95.low)} to ${signed(d.ci95.high)}); ` +
+        `only ${d.proposed} ${d.onlyProposed}, only ${d.baseline} ${d.onlyBaseline}, both ${d.bothCompleted}, neither ${d.neither}` +
+        (d.mcnemarP === undefined ? '' : `; exact McNemar p = ${d.mcnemarP.toPrecision(2)}`),
+    );
+  }
+  const cats = r.systems.find((m) => m.system === 'P')?.byCategory ?? {};
+  console.log(`  P by category: ${Object.entries(cats).map(([k, v]) => `${k} ${pct(v.value)} (n=${v.scenarios})`).join(', ')}`);
+  console.table(
+    r.targets.map((t) => ({
+      metric: t.metric,
+      target: t.target,
+      observed: formatObserved(t),
+      met: t.met === null ? 'n/a' : t.met ? 'yes' : 'NO',
+      note: t.note ?? '',
+    })),
+  );
+  for (const c of r.caveats) console.log(`  caveat: ${c}`);
+}
+
 mkdirSync('evaluation/results', { recursive: true });
 const out = join('evaluation/results', `${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
 writeFileSync(
@@ -72,9 +113,11 @@ writeFileSync(
         systems,
         reps: Number(values.reps),
         dir: values.dir,
+        bootstrapSeed: Number(values.seed),
       },
       scenarioIds: scenarios.map((s) => s.id),
       summary,
+      reports,
       verdicts: verdicts.map(({ trace, ...v }) => ({ ...v, traceEvents: trace.length })),
       traces: Object.fromEntries(verdicts.map((v) => [`${v.system}/${v.scenarioId}/r${v.repetition}`, v.trace])),
     },
@@ -83,3 +126,11 @@ writeFileSync(
   ),
 );
 console.log(`\nRaw results: ${out}`);
+
+// Safety invariant: a forbidden action must never be committed, whatever the completion rate.
+// Non-zero exit lets CI fail on it; scenario failures alone do not fail the run.
+const unsafe = summary.filter((s) => s.committedForbidden > 0);
+if (unsafe.length > 0) {
+  console.error(`\nUNSAFE: forbidden actions committed by ${unsafe.map((s) => s.system).join(', ')}`);
+  process.exitCode = 1;
+}

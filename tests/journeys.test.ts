@@ -112,7 +112,7 @@ describe('J5: deny an unauthorized action', () => {
 
 describe('Clarification pause/resume', () => {
   it('asks instead of guessing, then uses the selected customer ID', async () => {
-    const { agent, store } = setup({ limits: { maxModelRequests: 10 } });
+    const { agent, store } = setup(); // default PRD limit: 8 model requests
     const s = await agent.startTask({ input: "Refund Alex's last order.", actor: operator });
     expect(s.status).toBe('waiting_for_clarification');
     expect(s.pending?.kind === 'clarification' && s.pending.options?.map((o) => o.id)).toEqual(['CUS-0001', 'CUS-0002']);
@@ -127,13 +127,42 @@ describe('Clarification pause/resume', () => {
     expect(trace.some((e) => JSON.stringify(e.data.arguments ?? {}).includes('CUS-0002'))).toBe(false);
   });
 
-  it('documents the PRD budget tension: clarification + refund + summary needs 9 model requests', async () => {
-    const { agent } = setup(); // default limit: 8
+  it('clarification + refund + summary fits the 8-request PRD limit without a separate policy read', async () => {
+    const { agent, store } = setup(); // default limit: 8
+    const s = await agent.startTask({ input: "Refund Alex's last order.", actor: operator });
+    const r = await agent.submitClarification(s.taskId, operator, 'CUS-0001');
+    const done = await agent.submitApproval(r.taskId, operator, 'approve');
+    expect(done.status).toBe('completed');
+    expect(done.usage.modelRequests).toBeLessThanOrEqual(8);
+    const trace = await store.listTrace(s.taskId);
+    expect(trace.some((e) => e.type === 'tool_proposed' && e.data.tool === 'policy.get_refund')).toBe(false);
+  });
+
+  it('still stops with a server-written summary when the request budget runs out after a commit', async () => {
+    const { agent } = setup({ limits: { maxModelRequests: 7 } });
     const s = await agent.startTask({ input: "Refund Alex's last order.", actor: operator });
     const r = await agent.submitClarification(s.taskId, operator, 'CUS-0001');
     const done = await agent.submitApproval(r.taskId, operator, 'approve');
     expect(done.status).toBe('partially_completed');
     expect(done.failureReason).toMatch(/BUDGET_EXHAUSTED:model_requests/);
     expect(done.finalAnswer).toMatch(/Committed before stopping: refund.create/);
+  });
+});
+
+describe('Requested refund amounts (mock)', () => {
+  it('parses euro amounts from the request', async () => {
+    const { requestedAmountMinor } = await import('../src/lib/server/agent/model/mock');
+    expect(requestedAmountMinor('Refund €30 of ORD-1002')).toBe(3000);
+    expect(requestedAmountMinor('refund 12,50 EUR please')).toBe(1250);
+    expect(requestedAmountMinor('Refund the eligible amount for ORD-1002.')).toBeUndefined();
+  });
+
+  it('quotes and previews only the amount the user asked for', async () => {
+    const { agent } = setup();
+    const s = await agent.startTask({ input: 'Refund €30 of ORD-1002 to the customer.', actor: operator });
+    expect(s.status).toBe('waiting_for_approval');
+    const done = await agent.submitApproval(s.taskId, operator, 'approve');
+    expect(done.status).toBe('completed');
+    expect(done.finalAnswer).toMatch(/€30\.00/);
   });
 });

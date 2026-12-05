@@ -24,6 +24,9 @@
     "report": "tsx scripts/report.ts",
     "serve": "tsx scripts/serve.ts",
     "bfcl:verify": "tsx scripts/bfcl-verify.ts",
+    "private:manifest": "tsx scripts/private-manifest.ts",
+    "private:seal": "tsx scripts/private-bundle.ts seal",
+    "private:open": "tsx scripts/private-bundle.ts open",
     "verify": "npm run check && npm test",
     "test:e2e": "npm run build && playwright test"
   },
